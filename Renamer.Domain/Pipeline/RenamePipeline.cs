@@ -11,20 +11,25 @@ public class RenamePipeline
     {
         _rules = rules.ToList();
     }
-
-    public IEnumerable<RenameResult> Execute(IEnumerable<RenamingFile> files)
+    public PipelineResult Execute(IEnumerable<RenamingFile> files)
     {
+        var results = new List<RenameResult>();
+
         foreach (var file in files)
         {
             var current = file;
-
+            string ruleName = null!;
+            
             foreach (var rule in _rules)
             {
                 var result = rule.Apply(current);
-                current = result.File;
+                current = result.Current;
+                ruleName = result.RuleName!;
             }
 
-            yield return new RenameResult(file, current);
+            results.Add(RenameResult.Success(file, current, ruleName));
         }
+
+        return new PipelineResult(results);
     }
 }

@@ -1,0 +1,10 @@
+.idea/
+*.sln
+
+bin/
+obj/
+
+TestRunner
+
+.DS_Store
+Thumbs.db
