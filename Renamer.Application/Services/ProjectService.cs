@@ -1,6 +1,6 @@
 namespace Renamer.Application.Services;
 
-public class RenameService
+public class ProjectService
 {
     
 }
