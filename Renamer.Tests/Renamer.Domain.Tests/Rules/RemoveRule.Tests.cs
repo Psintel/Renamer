@@ -10,7 +10,7 @@ public class RemoveRule_Tests
     {
         var rule = new RemoveRule(options);
         var file = new RenamingFile { Name = fileName, Path = "/dummy/path" };
-        return rule.Apply(file).Current;
+        return rule.Apply(file).File;
     }
 
     [Theory]

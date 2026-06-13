@@ -19,14 +19,14 @@ public class RenamePipeline_Tests
         
         firstRuleMock
             .Setup(m => m.Apply(originalFile)) 
-            .Returns(RenameResult.Success(originalFile, fileAfterRule1, "FirstMockRule"));
+            .Returns(RuleResult.Success(fileAfterRule1));
         
         var secondRuleMock = new Mock<IRenameRule>();
         secondRuleMock.Setup(m => m.Name).Returns("SecondMockRule");
 
         secondRuleMock
             .Setup(m => m.Apply(fileAfterRule1)) 
-            .Returns(RenameResult.Success(fileAfterRule1, fileAfterRule2, "SecondMockRule"));
+            .Returns(RuleResult.Success(fileAfterRule2));
         
         var rules = new List<IRenameRule>
         {
@@ -44,7 +44,7 @@ public class RenamePipeline_Tests
 
         var finalResult = pipelineResult.Results.First();
         
-        Assert.Equal("ChangedFile2.txt", finalResult.Current.Name);
+        Assert.Equal("ChangedFile2.txt", finalResult.Final.Name);
         
         firstRuleMock.Verify(m => m.Apply(originalFile), Times.Once);
         secondRuleMock.Verify(m => m.Apply(fileAfterRule1), Times.Once);
