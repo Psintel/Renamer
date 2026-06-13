@@ -1,38 +1,25 @@
+using Renamer.Domain.Enums;
+
 namespace Renamer.Domain.Models;
 
 public class RenameResult
 {
     public RenamingFile Original { get; }
-    public RenamingFile Current { get; }
-    public string? RuleName { get; }
-    public RenameStatus Status { get; }
-    public string? ErrorMessage { get; }
+    public RenamingFile Final { get; }
 
-    private RenameResult(RenamingFile original, RenamingFile current, RenameStatus status, string? ruleName = null,
-        string? errorMessage = null)
+    public bool IsFailed { get; }
+
+    public IReadOnlyList<string> Errors { get; }
+
+    public RenameResult(
+        RenamingFile original,
+        RenamingFile final,
+        bool isFailed,
+        IEnumerable<string>? errors = null)
     {
         Original = original;
-        Current = current;
-        Status = status;
-        RuleName = ruleName;
-        ErrorMessage = errorMessage;
+        Final = final;
+        IsFailed = isFailed;
+        Errors = errors?.ToList() ?? new List<string>();
     }
-    public static RenameResult Success(
-        RenamingFile original,
-        RenamingFile current,
-        string ruleName)
-        => new(original, current, RenameStatus.Success, ruleName);
-
-    public static RenameResult Skipped(RenamingFile file)
-        => new(file, file, RenameStatus.Skipped);
-
-    public static RenameResult Conflict(
-        RenamingFile original,
-        RenamingFile attempted)
-        => new(original, attempted, RenameStatus.Conflict);
-
-    public static RenameResult Error(
-        RenamingFile original,
-        string message)
-        => new(original, original, RenameStatus.Error, errorMessage: message);
 }

@@ -5,18 +5,22 @@ namespace Renamer.Domain.Rules;
 public abstract class RenameRuleBase : IRenameRule
 {
     public abstract string Name { get; }
-
     public bool IsEnabled { get; set; } = true;
 
-    public RenameResult Apply(RenamingFile file)
+    public RuleResult Apply(RenamingFile file)
     {
         if (!IsEnabled)
-            return RenameResult.Skipped(file);
+            return RuleResult.Skipped(file);
 
-        var newFile = ApplyInternal(file);
-
-        return RenameResult.Success(file, newFile, Name);
+        try
+        {
+            return ApplyInternal(file);
+        }
+        catch (Exception e)
+        {
+            return RuleResult.Failed(file, e.Message);
+        }
     }
 
-    protected abstract RenamingFile ApplyInternal(RenamingFile file);
+    protected abstract RuleResult ApplyInternal(RenamingFile file);
 }

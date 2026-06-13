@@ -12,19 +12,19 @@ public class RemoveRule : RenameRuleBase
     {
         _options = options;
     }
-    protected override RenamingFile ApplyInternal(RenamingFile file)
+    protected override RuleResult ApplyInternal(RenamingFile file)
     {
         var name = file.Name;
 
         (int start, int length)? range = CalculateRange(name, _options);
 
         if (range == null)
-            return file;
+            return RuleResult.Failed(file, "Invalid range for Remove");
 
         var (start, length) = range.Value;
         
         var newName = name.Remove(start, length);
-        return new RenamingFile() { Name = newName, Path = file.Path };
+        return RuleResult.Success(new RenamingFile() {Name = newName, Path = file.Path});
     }
     private (int start, int length)? CalculateRange(string name, RemoveRuleOptions options)
     {

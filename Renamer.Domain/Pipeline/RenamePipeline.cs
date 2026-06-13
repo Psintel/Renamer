@@ -1,3 +1,4 @@
+using Renamer.Domain.Enums;
 using Renamer.Domain.Models;
 using Renamer.Domain.Rules;
 
@@ -15,19 +16,32 @@ public class RenamePipeline
     {
         var results = new List<RenameResult>();
 
-        foreach (var file in files)
+        foreach (var originalFile in files)
         {
-            var current = file;
-            string ruleName = null!;
-            
+            var current = originalFile;
+
+            var ruleErrors = new List<string>();
+            var failed = false;
+
             foreach (var rule in _rules)
             {
-                var result = rule.Apply(current);
-                current = result.Current;
-                ruleName = result.RuleName!;
+                var ruleResult = rule.Apply(current);
+
+                if (ruleResult.Status == RuleExecutionStatus.Failed)
+                {
+                    ruleErrors.Add($"{rule.Name}: {ruleResult.ErrorMessage}");
+                    failed = true;
+                    break;
+                }
+
+                current = ruleResult.File;
             }
 
-            results.Add(RenameResult.Success(file, current, ruleName));
+            results.Add(new RenameResult(
+                originalFile,
+                current,
+                failed,
+                ruleErrors));
         }
 
         return new PipelineResult(results);
