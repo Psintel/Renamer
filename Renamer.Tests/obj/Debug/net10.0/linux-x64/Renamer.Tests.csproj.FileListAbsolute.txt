@@ -100,3 +100,5 @@
 /home/psintel/RiderProjects/Renamer/Renamer.Tests/bin/Debug/net10.0/linux-x64/Castle.Core.dll
 /home/psintel/RiderProjects/Renamer/Renamer.Tests/bin/Debug/net10.0/linux-x64/Moq.dll
 /home/psintel/RiderProjects/Renamer/Renamer.Tests/bin/Debug/net10.0/linux-x64/System.Diagnostics.EventLog.dll
+/home/psintel/RiderProjects/Renamer/Renamer.Tests/bin/Debug/net10.0/linux-x64/Renamer.Application.dll
+/home/psintel/RiderProjects/Renamer/Renamer.Tests/bin/Debug/net10.0/linux-x64/Renamer.Application.pdb

@@ -21,6 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Renamer.Application\Renamer.Application.csproj" />
     <ProjectReference Include="..\Renamer.Domain\Renamer.Domain.csproj" />
   </ItemGroup>
 
