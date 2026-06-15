@@ -33,7 +33,7 @@ public class RenameService
 
     public void Execute(PreviewResult previewResult)
     {
-        if (!previewResult.HasConflicts && !previewResult.HasErrors)
+        if (previewResult is { HasConflicts: false, HasErrors: false })
         {
             foreach (var item in previewResult.Items)
             {
@@ -46,8 +46,9 @@ public class RenameService
     {
         return result.Results
             .Select(r => new PreviewItem(
-                Path.Combine(r.Original.Path, r.Original.Name),
-                Path.Combine(r.Current.Path, r.Current.Name)))
+                Path.Join(r.Original.Path, r.Original.Name),
+                Path.Join(r.Final.Path, r.Final.Name), 
+                isError: r.IsFailed))
             .ToList();
     }
     private void DetectConflicts(List<PreviewItem> previewItems)

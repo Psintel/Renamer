@@ -13,17 +13,24 @@ public static class RuleFactory
         {
             "Remove" => new RemoveRule(new RemoveRuleOptions
             {
-                ModeFrom = Enum.Parse<RemoveModeFrom>(dto.Parameters["ModeFrom"]),
-                Position = Int32.Parse(dto.Parameters["Position"]),
-                Separator = dto.Parameters["Separator"],
-                ModeTo = Enum.Parse<RemoveModeTo>(dto.Parameters["ModeTo"]),
-                Count = Int32.Parse(dto.Parameters["Count"]),
-                SeparatorTo = dto.Parameters["SeparatorTo"],
-                ToTheEnd = bool.Parse(dto.Parameters["ToTheEnd"]),
-                SkipExtension = bool.Parse(dto.Parameters["SkipExtension"]),
-                ReverseCounter = bool.Parse(dto.Parameters["ReverseCounter"]),
-                DontRemoveSeparators = bool.Parse(dto.Parameters["DontRemoveSeparators"]),
+                ModeFrom = dto.Parameters.GetEnum<RemoveModeFrom>("ModeFrom") 
+                           ?? throw new ArgumentException("ModeFrom is required"),
+
+                Position = dto.Parameters.GetInt("Position"),
+                Separator = dto.Parameters.GetString("Separator"),
+
+                ModeTo = dto.Parameters.GetEnum<RemoveModeTo>("ModeTo") 
+                         ?? throw new ArgumentException("ModeTo is required"),
+
+                Count = dto.Parameters.GetInt("Count"),
+                SeparatorTo = dto.Parameters.GetString("SeparatorTo"),
+                ToTheEnd = dto.Parameters.GetBool("ToTheEnd"),
+
+                SkipExtension = dto.Parameters.GetBool("SkipExtension") ?? false,
+                ReverseCounter = dto.Parameters.GetBool("ReverseCounter") ?? false,
+                DontRemoveSeparators = dto.Parameters.GetBool("DontRemoveSeparators") ?? false,
             }),
+
             _ => throw new NotSupportedException($"Rule {dto.Type} not supported")
         };
     }

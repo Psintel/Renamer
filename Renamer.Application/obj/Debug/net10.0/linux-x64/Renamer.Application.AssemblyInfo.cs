@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Renamer.Application")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ad673b63ade546d0417008f2f5ffb1b403421257")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ee38dd1e31df0a9c7ca6c8bedf5b4991442d0eb4")]
 [assembly: System.Reflection.AssemblyProductAttribute("Renamer.Application")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Renamer.Application")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

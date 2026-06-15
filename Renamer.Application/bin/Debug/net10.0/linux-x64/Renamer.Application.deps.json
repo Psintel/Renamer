@@ -8,14 +8,30 @@
     ".NETCoreApp,Version=v10.0": {},
     ".NETCoreApp,Version=v10.0/linux-x64": {
       "Renamer.Application/1.0.0": {
+        "dependencies": {
+          "Renamer.Domain": "1.0.0"
+        },
         "runtime": {
           "Renamer.Application.dll": {}
+        }
+      },
+      "Renamer.Domain/1.0.0": {
+        "runtime": {
+          "Renamer.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
         }
       }
     }
   },
   "libraries": {
     "Renamer.Application/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "Renamer.Domain/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""
