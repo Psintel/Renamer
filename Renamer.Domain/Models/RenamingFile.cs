@@ -13,6 +13,6 @@ public class RenamingFile
     public RenamingFile(string path)
     {
         Name = System.IO.Path.GetFileName(path);
-        Path = System.IO.Path.GetFileNameWithoutExtension(path);
+        Path = System.IO.Path.GetDirectoryName(path);
     }
 }
