@@ -1,6 +1,6 @@
 namespace Renamer.Domain.Enums;
 
-public enum IRuleExecutionStatus
+public enum RuleExecutionStatus
 {
     Success,
     Skipped,

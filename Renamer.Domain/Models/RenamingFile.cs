@@ -2,8 +2,8 @@ namespace Renamer.Domain.Models;
 
 public class RenamingFile
 {
-    public string Path { get; set; }
-    public string Name { get; set; }
+    public string Path { get; }
+    public string Name { get; }
 
     public RenamingFile()
     {
@@ -14,5 +14,11 @@ public class RenamingFile
     {
         Name = System.IO.Path.GetFileName(path);
         Path = System.IO.Path.GetDirectoryName(path);
+    }
+
+    public RenamingFile(string path, string name)
+    {
+        Name = name;
+        Path = path;
     }
 }

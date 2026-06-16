@@ -1,3 +1,4 @@
+using Renamer.Domain.Enums;
 using Renamer.Domain.Models;
 using Renamer.Domain.Rules.RemoveRule.Modes;
 
@@ -16,29 +17,43 @@ public class RemoveRule : RenameRuleBase
     {
         var name = file.Name;
 
-        (int start, int length)? range = CalculateRange(name, _options);
+        var rangeResult = CalculateRange(name, _options);
 
-        if (range == null)
-            return RuleResult.Failed(file, "Invalid range for Remove");
-
-        var (start, length) = range.Value;
+        if (!rangeResult.IsSuccess)
+        {
+            return RuleResult.Failed(file, new RuleError(
+                Name, 
+                rangeResult.ErrorCode.Value, 
+                $"{Name} failed due to invalid range configuration"));
+        }
         
-        var newName = name.Remove(start, length);
-        return RuleResult.Success(new RenamingFile() {Name = newName, Path = file.Path});
+        var newName = name.Remove(rangeResult.Start, rangeResult.Length);
+        return RuleResult.Success(new RenamingFile(newName, file.Path));
     }
-    private (int start, int length)? CalculateRange(string name, RemoveRuleOptions options)
+    private RangeResult CalculateRange(string name, RemoveRuleOptions options)
     {
         var workingName = options.SkipExtension
             ? Path.GetFileNameWithoutExtension(name)
             : name;
 
         int start = CalculateStartIndex(workingName, options);
-        if (start < 0) return null;
+        
+        if (start < 0)
+        {
+            return RangeResult.Failure(RuleErrorCode.InvalidSeparator);
+        }
 
         int end = CalculateEndIndex(workingName, options, start);
-        if (end < start) return null;
+        if (end < 0)
+        {
+            return  RangeResult.Failure(RuleErrorCode.InvalidSeparator);
+        }
+        else if (end < start)
+        {
+            return RangeResult.Failure(RuleErrorCode.InvalidRange);
+        }
 
-        return (start, end - start);
+        return RangeResult.Success(start, end - start);
     }
     private int CalculateStartIndex(string name, RemoveRuleOptions options)
     {
@@ -94,5 +109,30 @@ public class RemoveRule : RenameRuleBase
             return name.IndexOf(separator);
 
         return name.LastIndexOf(separator);
+    }
+    private class RangeResult
+    {
+        public int Start { get; }
+        public int Length { get; }
+        public RuleErrorCode? ErrorCode { get; }
+
+        public bool IsSuccess => ErrorCode is null;
+
+        private RangeResult(int start, int length)
+        {
+            Start = start;
+            Length = length;
+        }
+
+        private RangeResult(RuleErrorCode errorCode)
+        {
+            ErrorCode = errorCode;
+        }
+
+        public static RangeResult Success(int start, int length)
+            => new(start, length);
+
+        public static RangeResult Failure(RuleErrorCode errorCode)
+            => new(errorCode);
     }
 }

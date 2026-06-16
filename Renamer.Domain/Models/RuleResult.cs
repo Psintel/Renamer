@@ -6,13 +6,13 @@ public class RuleResult
 {
     public RenamingFile File { get; }
     public RuleExecutionStatus Status { get; }
-    public string? ErrorMessage { get; }
+    public RuleError? Error { get; }
     
-    private RuleResult(RenamingFile file, RuleExecutionStatus status, string? errorMessage = null)
+    private RuleResult(RenamingFile file, RuleExecutionStatus status, RuleError? error = null)
     {
         File = file;
         Status = status;
-        Status = status;
+        Error = error;
     }
 
     public static RuleResult Success(RenamingFile file)
@@ -21,6 +21,6 @@ public class RuleResult
     public static RuleResult Skipped(RenamingFile file)
         => new(file, RuleExecutionStatus.Skipped);
     
-    public static RuleResult Failed(RenamingFile file, string error)
+    public static RuleResult Failed(RenamingFile file, RuleError error)
         => new(file, RuleExecutionStatus.Failed, error); 
 }

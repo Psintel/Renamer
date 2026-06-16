@@ -6,20 +6,15 @@ public class RenameResult
 {
     public RenamingFile Original { get; }
     public RenamingFile Final { get; }
-
-    public bool IsFailed { get; }
-
-    public IReadOnlyList<string> Errors { get; }
+    public RuleResult RuleResult { get; }
 
     public RenameResult(
         RenamingFile original,
         RenamingFile final,
-        bool isFailed,
-        IEnumerable<string>? errors = null)
+        RuleResult ruleResult)
     {
         Original = original;
         Final = final;
-        IsFailed = isFailed;
-        Errors = errors?.ToList() ?? new List<string>();
+        RuleResult = ruleResult;
     }
 }

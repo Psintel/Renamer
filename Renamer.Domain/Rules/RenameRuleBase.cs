@@ -10,16 +10,11 @@ public abstract class RenameRuleBase : IRenameRule
     public RuleResult Apply(RenamingFile file)
     {
         if (!IsEnabled)
+        {
             return RuleResult.Skipped(file);
+        }
 
-        try
-        {
-            return ApplyInternal(file);
-        }
-        catch (Exception e)
-        {
-            return RuleResult.Failed(file, e.Message);
-        }
+        return ApplyInternal(file);
     }
 
     protected abstract RuleResult ApplyInternal(RenamingFile file);

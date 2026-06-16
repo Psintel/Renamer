@@ -1,7 +1,6 @@
 using Renamer.Domain.Enums;
-using Renamer.Domain.Models;
 
-namespace Renamer.Domain.Pipeline;
+namespace Renamer.Domain.Models;
 
 public class PipelineResult
 {
