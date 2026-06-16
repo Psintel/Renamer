@@ -12,7 +12,7 @@ public class PipelineResult
     public PipelineResult(IEnumerable<RenameResult> results)
     {
         Results = results.ToList();
-        Failed = Results.Any(r => r.IsFailed);
-        HasErrors = Results.Any(r => r.Errors.Any());
+        Failed = Results.Any(r => r.RuleResult.Status == RuleExecutionStatus.Failed);
+        HasErrors = Results.Any(r => r.RuleResult.Error.Code != null);
     }
 }

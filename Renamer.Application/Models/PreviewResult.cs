@@ -3,13 +3,13 @@ namespace Renamer.Application.Models;
 public class PreviewResult
 {
     public IReadOnlyList<PreviewItem> Items { get; }
-    public bool HasConflicts { get; }
+    public bool IsFailed { get; }
     public bool HasErrors { get; }
 
     public PreviewResult(IEnumerable<PreviewItem> items)
     {
         Items = items.ToList();
-        HasConflicts = Items.Any(x => x.IsConflict);
-        HasErrors = Items.Any(x => x.IsError);
+        IsFailed = Items.Any(x => x.IsFailed);
+        HasErrors = Items.Any(x => x.HasErrors);
     }
 }

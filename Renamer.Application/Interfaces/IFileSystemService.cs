@@ -1,7 +1,8 @@
+using Renamer.Application.Models;
+
 namespace Renamer.Application.Interfaces;
 
 public interface IFileSystemService
 {
-    bool FileExists(string path);
-    void Rename(string oldPath, string newPath);
+    Task<ExecutionResult> RenameAsync(string originalPath, string newPath);
 }

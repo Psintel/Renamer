@@ -1,37 +1,32 @@
+using System.Text.Json;
 using Renamer.Application.DTOs;
+using Renamer.Application.Interfaces;
 using Renamer.Domain.Rules;
 using Renamer.Domain.Rules.RemoveRule;
-using Renamer.Domain.Rules.RemoveRule.Modes;
 
 namespace Renamer.Application.Services;
 
-public static class RuleFactory
+public class RuleFactory : IRuleFactory
 {
-    public static IRenameRule Create(RuleDto dto)
+    private readonly Dictionary<string, Func<JsonElement, IRenameRule>> _registry;
+
+    public RuleFactory()
     {
-        return dto.Type switch
+        _registry = new()
         {
-            "Remove" => new RemoveRule(new RemoveRuleOptions
-            {
-                ModeFrom = dto.Parameters.GetEnum<RemoveModeFrom>("ModeFrom") 
-                           ?? throw new ArgumentException("ModeFrom is required"),
-
-                Position = dto.Parameters.GetInt("Position"),
-                Separator = dto.Parameters.GetString("Separator"),
-
-                ModeTo = dto.Parameters.GetEnum<RemoveModeTo>("ModeTo") 
-                         ?? throw new ArgumentException("ModeTo is required"),
-
-                Count = dto.Parameters.GetInt("Count"),
-                SeparatorTo = dto.Parameters.GetString("SeparatorTo"),
-                ToTheEnd = dto.Parameters.GetBool("ToTheEnd"),
-
-                SkipExtension = dto.Parameters.GetBool("SkipExtension") ?? false,
-                ReverseCounter = dto.Parameters.GetBool("ReverseCounter") ?? false,
-                DontRemoveSeparators = dto.Parameters.GetBool("DontRemoveSeparators") ?? false,
-            }),
-
-            _ => throw new NotSupportedException($"Rule {dto.Type} not supported")
+            { "Remove", CreateRemoveText },
         };
+    }
+    public IRenameRule CreateRule(RuleDto dto)
+    {
+        if (!_registry.TryGetValue(dto.Type, out var creator))
+            throw new NotSupportedException($"Rule {dto.Type} not registered.");
+
+        return creator(dto.Options);
+    }
+    private IRenameRule CreateRemoveText(JsonElement options)
+    {
+        var opts = options.Deserialize<RemoveRuleOptions>()!;
+        return new RemoveRule(opts);
     }
 }
