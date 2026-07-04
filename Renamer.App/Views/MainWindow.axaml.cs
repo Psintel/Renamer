@@ -1,6 +1,6 @@
 using Avalonia.Controls;
 
-namespace Renamer.App;
+namespace Renamer.App.Views;
 
 public partial class MainWindow : Window
 {

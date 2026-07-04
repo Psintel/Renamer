@@ -1,9 +1,71 @@
-<Window xmlns="https://github.com/avaloniaui"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-        x:Class="Renamer.App.MainWindowPlaceholder"
-        Title="Renamer.App">
-    Welcome to Avalonia!
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    x:Class="Renamer.App.Views.MainWindow"
+    Width="900"
+    Height="600"
+    Title="Renamer">
+
+    <DockPanel Margin="10">
+
+        <!-- Top Buttons -->
+        <StackPanel DockPanel.Dock="Top"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    Margin="0,0,0,10">
+
+            <Button Content="Add File"
+                    Command="{Binding AddFileCommand}"
+                    Width="100"/>
+
+            <Button Content="Preview"
+                    Command="{Binding PreviewCommand}"
+                    Width="100"/>
+        </StackPanel>
+
+        <!-- Main Content -->
+        <Grid ColumnDefinitions="1*,1*" RowDefinitions="Auto,*">
+
+            <!-- Files Label -->
+            <TextBlock Text="Files"
+                       FontWeight="Bold"
+                       Grid.Column="0"
+                       Margin="0,0,0,5"/>
+
+            <!-- Preview Label -->
+            <TextBlock Text="Preview"
+                       FontWeight="Bold"
+                       Grid.Column="1"
+                       Margin="0,0,0,5"/>
+
+            <!-- Files List -->
+            <ListBox Grid.Row="1"
+                     Grid.Column="0"
+                     ItemsSource="{Binding Files}" />
+
+            <!-- Preview List -->
+            <ListBox Grid.Row="1"
+                     Grid.Column="1"
+                     ItemsSource="{Binding Preview}">
+
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="{Binding OriginalPath}" />
+                            <TextBlock Text="{Binding NewPath}"
+                                       Foreground="Gray"/>
+
+                            <TextBlock Text="{Binding ErrorMessage}"
+                                       Foreground="Red"
+                                       IsVisible="{Binding IsError}"/>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+
+            </ListBox>
+
+        </Grid>
+
+    </DockPanel>
+
 </Window>
