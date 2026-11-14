@@ -1,24 +1,16 @@
 namespace Renamer.Domain.Models;
 
-public class RenamingFile
+public sealed class RenamingFile
 {
-    public string Path { get; }
+    public string DirectoryPath { get; }
     public string Name { get; }
 
-    public RenamingFile()
+    public RenamingFile(string directoryPath, string name)
     {
-        
-    }
-
-    public RenamingFile(string path)
-    {
-        Name = System.IO.Path.GetFileName(path);
-        Path = System.IO.Path.GetDirectoryName(path);
-    }
-
-    public RenamingFile(string path, string name)
-    {
+        DirectoryPath = directoryPath;
         Name = name;
-        Path = path;
     }
+
+    public RenamingFile WithName(string name)
+        => new(DirectoryPath, name);
 }

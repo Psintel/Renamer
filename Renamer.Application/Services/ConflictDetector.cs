@@ -4,13 +4,29 @@ namespace Renamer.Application.Services;
 
 public static class ConflictDetector
 {
-    public static void Detect(List<PreviewItem> previewItems)
+    public static IReadOnlyList<PreviewItem> FindConflicts(IEnumerable<PreviewItem> items)
     {
-        var duplicates = previewItems.GroupBy(x => x.NewPath).Where(x => x.Count() > 1).SelectMany(x => x);
+        var source = items.ToList();
 
-        foreach (var duplicateItem in duplicates)
+        var conflictingPaths = source
+            .GroupBy(x => x.NewPath, PathComparison.Comparer)
+            .Where(x => x.Count() > 1)
+            .Select(g => g.Key)
+            .ToHashSet(PathComparison.Comparer);
+
+        return source.Select(x => x with
         {
-            duplicateItem.IsConflict = true;
-        }
+            IsConflict = conflictingPaths.Contains(x.NewPath)
+        }).ToList();
+    }
+    public static IReadOnlyList<PathCollision> DetectCollisions(IEnumerable<RenameOperation> operations, StringComparer comparer)
+    {
+        return operations
+            .GroupBy(x => x.DestinationPath, comparer)
+            .Where(x => x.Count() > 1)
+            .Select(group => new PathCollision(
+                group.Key,
+                group.Select(x => x.SourcePath).ToList()))
+            .ToList();
     }
 }

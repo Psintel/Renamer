@@ -11,7 +11,7 @@ public abstract class RenameRuleBase : IRenameRule
     {
         if (!IsEnabled)
         {
-            return RuleResult.Skipped(file);
+            return RuleResult.Skipped(file,  Name);
         }
 
         return ApplyInternal(file);

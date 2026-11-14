@@ -5,22 +5,24 @@ namespace Renamer.Domain.Models;
 public class RuleResult
 {
     public RenamingFile File { get; }
-    public RuleExecutionStatus Status { get; }
+    public RenameStatus Status { get; }
+    public string RuleName { get; }
     public RuleError? Error { get; }
     
-    private RuleResult(RenamingFile file, RuleExecutionStatus status, RuleError? error = null)
+    private RuleResult(RenamingFile file, RenameStatus status, string ruleName, RuleError? error = null)
     {
         File = file;
         Status = status;
+        RuleName = ruleName;
         Error = error;
     }
 
-    public static RuleResult Success(RenamingFile file)
-        => new(file, RuleExecutionStatus.Success);
+    public static RuleResult Success(RenamingFile file, string ruleName)
+        => new(file, RenameStatus.Success, ruleName);
     
-    public static RuleResult Skipped(RenamingFile file)
-        => new(file, RuleExecutionStatus.Skipped);
+    public static RuleResult Skipped(RenamingFile file, string ruleName)
+        => new(file, RenameStatus.Skipped, ruleName);
     
-    public static RuleResult Failed(RenamingFile file, RuleError error)
-        => new(file, RuleExecutionStatus.Failed, error); 
+    public static RuleResult Failed(RenamingFile file, string ruleName, RuleError error)
+        => new(file, RenameStatus.Failed, ruleName, error); 
 }

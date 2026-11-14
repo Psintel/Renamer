@@ -2,7 +2,7 @@ using Renamer.Domain.Rules.RemoveRule.Modes;
 
 namespace Renamer.Domain.Rules.RemoveRule;
 
-public class RemoveRuleOptions
+public class RemoveRuleOptions : IRuleOptions
 {
     public RemoveModeFrom ModeFrom { get; set; }
     public int? Position { get; set; }
@@ -11,7 +11,7 @@ public class RemoveRuleOptions
     public RemoveModeTo ModeTo { get; set; }
     public int? Count { get; set; }
     public string? SeparatorTo { get; set; }
-    public bool? ToTheEnd { get; set; }
+    public bool ToTheEnd { get; set; }
 
     public bool SkipExtension { get; set; }
     public bool ReverseCounter { get; set; }

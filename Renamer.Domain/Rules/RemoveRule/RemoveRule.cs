@@ -15,124 +15,241 @@ public class RemoveRule : RenameRuleBase
     }
     protected override RuleResult ApplyInternal(RenamingFile file)
     {
-        var name = file.Name;
+        var validationError = ValidateOptions();
 
-        var rangeResult = CalculateRange(name, _options);
-
-        if (!rangeResult.IsSuccess)
+        if (validationError is not null)
         {
-            return RuleResult.Failed(file, new RuleError(
-                Name, 
-                rangeResult.ErrorCode.Value, 
-                $"{Name} failed due to invalid range configuration"));
+            return RuleResult.Failed(file, Name, validationError);
         }
         
-        var newName = name.Remove(rangeResult.Start, rangeResult.Length);
-        return RuleResult.Success(new RenamingFile(newName, file.Path));
-    }
-    private RangeResult CalculateRange(string name, RemoveRuleOptions options)
-    {
-        var workingName = options.SkipExtension
-            ? Path.GetFileNameWithoutExtension(name)
-            : name;
+        var range = CalculateRange(file.Name);
 
-        int start = CalculateStartIndex(workingName, options);
+        if (range.Status == RangeStatus.Skipped)
+            return RuleResult.Skipped(file, Name);
+
+        if (range.Status == RangeStatus.Failed)
+            return RuleResult.Failed(file, Name, range.RuleError!);
+
+        var newName = file.Name.Remove(range.Start.Value, range.Length.Value);
+
+        return RuleResult.Success(file.WithName(newName), Name);
+    }
+    private RangeResult CalculateRange(string name)
+    {
+        var workingName = GetWorkingName(name);
         
-        if (start < 0)
+        var start = CalculateStartIndex(workingName);
+
+        if (start is null)
         {
-            return RangeResult.Failure(RuleErrorCode.InvalidSeparator);
+            return RangeResult.Skipped(new RuleError(RuleErrorCode.Skipped, "Skipped"));
         }
 
-        int end = CalculateEndIndex(workingName, options, start);
-        if (end < 0)
+        if (start < 0 || start > workingName.Length)
         {
-            return  RangeResult.Failure(RuleErrorCode.InvalidSeparator);
-        }
-        else if (end < start)
-        {
-            return RangeResult.Failure(RuleErrorCode.InvalidRange);
+            return RangeResult.Failure(
+                new RuleError(
+                    RuleErrorCode.InvalidRange,
+                    "Start index is outside the file name"));
         }
 
-        return RangeResult.Success(start, end - start);
+        var end = CalculateEndIndex(workingName, start.Value);
+
+        if (end is null)
+        {
+            return RangeResult.Skipped(new RuleError(RuleErrorCode.Skipped, "Skipped"));
+        }
+
+        if (end < start || end > workingName.Length)
+        {
+            return RangeResult.Failure(
+                new RuleError(
+                    RuleErrorCode.InvalidRange,
+                    "End index is outside the valid range"));
+        }
+
+        return RangeResult.Success(
+            start.Value,
+            end.Value - start.Value);
     }
-    private int CalculateStartIndex(string name, RemoveRuleOptions options)
+    private int? CalculateStartIndex(string name)
     {
-        return options.ModeFrom switch
+        return _options.ModeFrom switch
         {
-            RemoveModeFrom.Position => options.Position ?? 0,
-            RemoveModeFrom.Separator => GetStartSeparatorIndex(name, options),
-            _ => 0
+            RemoveModeFrom.Position => _options.Position ?? 0,
+            RemoveModeFrom.Separator => GetStartSeparatorIndex(name),
+            _ => throw new ArgumentOutOfRangeException()
         };
     }
-
-    private int CalculateEndIndex(string name, RemoveRuleOptions options, int start)
+    private int? CalculateEndIndex(string name, int? start)
     {
-        return options.ModeTo switch
+        return _options.ModeTo switch
         {
-            RemoveModeTo.Count => start + (options.Count ?? 0),
-            RemoveModeTo.Separator => GetEndSeparatorIndex(name, options),
-            RemoveModeTo.ToTheEnd => name.Length,
-            _ => 0
+            RemoveModeTo.Count =>
+                start + (_options.Count ?? 0),
+
+            RemoveModeTo.Separator =>
+                GetEndSeparatorIndex(name, start.Value),
+
+            RemoveModeTo.ToTheEnd =>
+                name.Length,
+
+            _ => throw new ArgumentOutOfRangeException()
         };
     }
-
-    private int GetStartSeparatorIndex(string name, RemoveRuleOptions options)
+    private int? GetEndSeparatorIndex(string name, int start)
     {
-        int index = FindSeparatorIndex(name, options.Separator, options.ReverseCounter);
-        
-        if (options.DontRemoveSeparators)
-        {
-            index += 1;
-        }
-        
-        return index;
-    }
-    private int GetEndSeparatorIndex(string name, RemoveRuleOptions options)
-    {
-        int index = FindSeparatorIndex(name, options.SeparatorTo!, options.ReverseCounter);
+        var separator = _options.SeparatorTo!;
 
-        if (options.DontRemoveSeparators)
+        var index = FindSeparatorIndex(name, separator);
+
+        if (index is null)
         {
-            index -= 1;
+            return null;
         }
 
-        if (index < 0) return -1; 
-        
-        return index + options.SeparatorTo!.Length; 
+        if (index == start)
+        {
+            index = FindNextSeparatorIndex(name, separator, start);
+
+            if (index is null)
+            {
+                return null;
+            }
+        }
+
+        return _options.DontRemoveSeparators ? index : index + separator.Length;
     }
-    private int FindSeparatorIndex(string name, string separator, bool reverse)
+    
+    private int? FindNextSeparatorIndex(
+        string name,
+        string separator,
+        int currentIndex)
     {
-        if (string.IsNullOrEmpty(separator))
-            return -1;
+        int index;
 
-        if (!reverse)
-            return name.IndexOf(separator);
+        if (_options.ReverseCounter)
+        {
+            var searchFrom = currentIndex - 1;
 
-        return name.LastIndexOf(separator);
+            if (searchFrom < 0)
+                return null;
+
+            index = name.LastIndexOf(
+                separator,
+                searchFrom,
+                StringComparison.Ordinal);
+        }
+        else
+        {
+            var searchFrom = currentIndex + separator.Length;
+
+            if (searchFrom >= name.Length)
+                return null;
+
+            index = name.IndexOf(
+                separator,
+                searchFrom,
+                StringComparison.Ordinal);
+        }
+
+        return index >= 0 ? index : null;
+    }
+
+    private int? GetStartSeparatorIndex(string name)
+    {
+        var separator = _options.Separator!;
+
+        var index = FindSeparatorIndex(name, separator);
+
+        if (index is null)
+        {
+            return null;
+        }
+        
+        return _options.DontRemoveSeparators ? index + separator.Length : index;
+    }
+    private int? FindSeparatorIndex(string name, string separator)
+    {
+        var index = _options.ReverseCounter
+            ? name.LastIndexOf(separator, StringComparison.Ordinal)
+            : name.IndexOf(separator, StringComparison.Ordinal);
+
+        return index >= 0 ? index : null;
+    }
+
+    private RuleError? ValidateOptions()
+    {
+        if (_options.ModeFrom == RemoveModeFrom.Position &&
+            (_options.Position is null || _options.Position is < 0))
+        {
+            return new RuleError(
+                RuleErrorCode.InvalidRange,
+                "Position cannot be negative");
+        }
+
+        if (_options.ModeFrom == RemoveModeFrom.Separator &&
+            string.IsNullOrEmpty(_options.Separator))
+        {
+            return new RuleError(
+                RuleErrorCode.InvalidSeparator,
+                "Start separator cannot be empty");
+        }
+
+        if (_options.ModeTo == RemoveModeTo.Count && (_options.Count is < 0 || _options.Count is null))
+        {
+            return new RuleError(
+                RuleErrorCode.InvalidRange,
+                "Count cannot be negative");
+        }
+
+        if (_options.ModeTo == RemoveModeTo.Separator &&
+            string.IsNullOrEmpty(_options.SeparatorTo))
+        {
+            return new RuleError(
+                RuleErrorCode.InvalidSeparator,
+                "End separator cannot be empty");
+        }
+
+        return null;
+    }
+
+    private string GetWorkingName(string name)
+    {
+        return _options.SkipExtension ? Path.GetFileNameWithoutExtension(name) : name;
+    }
+    private enum RangeStatus
+    {
+        Success,
+        Skipped,
+        Failed
     }
     private class RangeResult
     {
-        public int Start { get; }
-        public int Length { get; }
-        public RuleErrorCode? ErrorCode { get; }
+        public RangeStatus Status { get; set; }
+        public int? Start { get; }
+        public int? Length { get; }
+        public RuleError? RuleError { get; }
 
-        public bool IsSuccess => ErrorCode is null;
-
-        private RangeResult(int start, int length)
+        private RangeResult(RangeStatus status, int? start, int? length)
         {
+            Status = status;
             Start = start;
             Length = length;
         }
 
-        private RangeResult(RuleErrorCode errorCode)
+        private RangeResult(RangeStatus status, RuleError ruleError)
         {
-            ErrorCode = errorCode;
+            Status = status;
+            RuleError = ruleError;
         }
 
-        public static RangeResult Success(int start, int length)
-            => new(start, length);
+        public static RangeResult Success(int? start, int? length)
+            => new(RangeStatus.Success, start, length);
 
-        public static RangeResult Failure(RuleErrorCode errorCode)
-            => new(errorCode);
+        public static RangeResult Skipped(RuleError ruleError)
+            => new(RangeStatus.Skipped, ruleError);
+        public static RangeResult Failure(RuleError ruleError)
+            => new(RangeStatus.Failed, ruleError);
     }
 }

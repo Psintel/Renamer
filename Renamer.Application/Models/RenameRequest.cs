@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Renamer.Application.DTOs;
 
 namespace Renamer.Application.Models;

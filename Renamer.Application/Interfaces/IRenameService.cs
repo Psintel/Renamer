@@ -4,6 +4,6 @@ namespace Renamer.Application.Interfaces;
 
 public interface IRenameService
 {
-    Task<PreviewResult> PreviewAsync(RenameRequest request);
-    Task<ExecutionResult> ExecuteAsync(PreviewResult preview);
+    PreviewResult Preview(RenameRequest request);
+    ExecutionResult Execute(RenameRequest preview);
 }

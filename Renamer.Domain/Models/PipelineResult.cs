@@ -5,13 +5,10 @@ namespace Renamer.Domain.Models;
 public class PipelineResult
 {
     public IReadOnlyList<RenameResult> Results { get; }
-    public bool Failed { get; }
-    public bool HasErrors { get; }
+    public bool HasFailures => Results.Any(x => x.Status == RenameStatus.Failed);
 
     public PipelineResult(IEnumerable<RenameResult> results)
     {
         Results = results.ToList();
-        Failed = Results.Any(r => r.RuleResult.Status == RuleExecutionStatus.Failed);
-        HasErrors = Results.Any(r => r.RuleResult.Error.Code != null);
     }
 }

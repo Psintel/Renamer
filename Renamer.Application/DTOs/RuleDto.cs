@@ -1,12 +1,9 @@
-using System.Text.Json;
+using Renamer.Domain.Rules;
 
 namespace Renamer.Application.DTOs;
 
 public class RuleDto
 {
-    public string Type { get; set; } = string.Empty;
-
-    public JsonElement Options { get; set; }
-
-    public bool IsEnabled { get; set; } = true;
+    public required IRuleOptions Options { get; set; }
+    public bool IsEnabled { get; set; }
 }
