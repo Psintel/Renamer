@@ -83,9 +83,13 @@ public class RuleListViewModel : ViewModelBase
 
         // Avalonia DataGrid currently does not refresh reliably
         // on ObservableCollection.Move, so emit Remove + Add instead.
-        var item = _rules[oldIndex];
 
         var selected = SelectedRule;
+
+        if (selected is null)
+        {
+            return;
+        }
 
         _rules.RemoveAt(oldIndex);
         _rules.Insert(newIndex, selected);

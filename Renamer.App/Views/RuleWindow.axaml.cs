@@ -6,12 +6,10 @@ namespace Renamer.App.Views;
 
 public partial class RuleWindow : Window
 {
-    public RemoveRuleEditorViewModel Editor { get; set; }
     public RuleWindow(RemoveRuleEditorViewModel editorViewModel)
     {
         InitializeComponent();
         DataContext = editorViewModel;
-        Editor = editorViewModel;
     }
 
     private void Apply_Click(object? sender, RoutedEventArgs e)

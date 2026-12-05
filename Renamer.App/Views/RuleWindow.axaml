@@ -41,7 +41,12 @@
                             <NumericUpDown
                                 Grid.Row="0"
                                 Grid.Column="1"
+                                Increment="1"
+                                Maximum="999"
                                 Minimum="1"
+                                ParsingNumberStyle="Integer"
+                                FormatString="0"
+                                ClipValueToMinMax="True"
                                 Value="{Binding Position}"/>
 
                             <RadioButton
@@ -80,7 +85,12 @@
                             <NumericUpDown
                                 Grid.Row="0"
                                 Grid.Column="1"
+                                Increment="1"
+                                Maximum="999"
                                 Minimum="1"
+                                ParsingNumberStyle="Integer"
+                                FormatString="0"
+                                ClipValueToMinMax="True"
                                 Value="{Binding Count}"/>
 
                             <RadioButton
@@ -94,7 +104,7 @@
                                 Grid.Row="1"
                                 Grid.Column="1"
                                 Text="{Binding SeparatorTo}"
-                                Watermark="Separator"/>
+                                PlaceholderText="Separator"/>
 
                             <RadioButton
                                 Grid.Row="2"
@@ -149,6 +159,7 @@
 
             <Button
                 Content="Apply"
+                IsEnabled="{Binding !HasErrors}"
                 Width="90"
                 Click="Apply_Click"/>
 

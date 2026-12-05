@@ -12,6 +12,7 @@ namespace Renamer.App.ViewModels;
 
 public class FileListViewModel : ViewModelBase, IDisposable
 {
+    public event EventHandler? FilesChanged;
     private readonly ObservableCollection<FileRowViewModel> _files = new();
     public ReadOnlyObservableCollection<FileRowViewModel> Files { get; }
     
@@ -42,12 +43,14 @@ public class FileListViewModel : ViewModelBase, IDisposable
         _files.Add(row);
 
         RefreshSelectedCount();
+        
+        FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
 
     public void DeleteSelected()
     {
-        var rows = _files.Where(x => x.IsSelected);
+        var rows = _files.Where(x => x.IsSelected).ToList();
 
         foreach (var row in rows)
         {
@@ -56,6 +59,8 @@ public class FileListViewModel : ViewModelBase, IDisposable
         }
         
         RefreshSelectedCount();
+        
+        FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void SelectAll()
@@ -76,7 +81,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
 
     public void Update(PreviewResult preview)
     {
-        var rows = _files.ToDictionary(x => x.OriginalPath);
+        var rows = _files.ToDictionary(x => x.OriginalPath, PathComparison.Comparer);
         
         foreach (var item in preview.Items)
         {
@@ -99,6 +104,8 @@ public class FileListViewModel : ViewModelBase, IDisposable
             row.FailedRule = item.Status == RenameStatus.Failed ? item.RuleName : null;
             row.IsConflict = item.IsConflict;
         }
+        
+        FilesChanged?.Invoke(this, EventArgs.Empty);
     }
     private void RefreshSelectedCount()
     {

@@ -16,4 +16,18 @@ public class RemoveRuleOptions : IRuleOptions
     public bool SkipExtension { get; set; }
     public bool ReverseCounter { get; set; }
     public bool DontRemoveSeparators { get; set; }
+
+    public IRuleOptions Copy() => new RemoveRuleOptions
+    {
+        ModeFrom = ModeFrom,
+        Position = Position,
+        Separator = Separator,
+        ModeTo = ModeTo,
+        Count = Count,
+        SeparatorTo = SeparatorTo,
+        ToTheEnd = ToTheEnd,
+        SkipExtension = SkipExtension,
+        ReverseCounter = ReverseCounter,
+        DontRemoveSeparators = DontRemoveSeparators,
+    };
 }

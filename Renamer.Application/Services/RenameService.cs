@@ -62,7 +62,7 @@ public class RenameService : IRenameService
             throw new IOException();
         }
 
-        var renameBatches = _renamePlanner.BuildPlan(renameOperations, CreateTemporaryPath);
+        var renameBatches = _renamePlanner.BuildPlan(renameOperations, _fileSystem.GenerateTemporaryPath);
 
         var tracker = new FileLocationTracker(renameOperations, PathComparison.Comparer);
 
@@ -81,13 +81,7 @@ public class RenameService : IRenameService
 
         return BuildExecutionResult(pipelineResult, renameOperations, batchResults, tracker);
     }
-
-    private static string CreateTemporaryPath(string sourcePath)
-    {
-        var directory = Path.GetDirectoryName(sourcePath);
-
-        return Path.Combine(directory, $".renamer-{Guid.NewGuid():N}.tmp");
-    }
+    
 
     private ExecutionResult BuildExecutionResult(
         PipelineResult pipelineResult,

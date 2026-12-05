@@ -48,7 +48,7 @@ public class RuleRowViewModel : ViewModelBase
     {
         return new RuleDto
         {
-            Options = Rule.Options,
+            Options = Rule.Options.Copy(),
             IsEnabled = IsEnabled
         };
     }

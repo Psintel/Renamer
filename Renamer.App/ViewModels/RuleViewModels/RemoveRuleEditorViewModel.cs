@@ -1,25 +1,36 @@
+using System.ComponentModel.DataAnnotations;
+using CommunityToolkit.Mvvm.ComponentModel;
 using Renamer.Application.DTOs;
 using Renamer.Domain.Rules.RemoveRule;
 using Renamer.Domain.Rules.RemoveRule.Modes;
 
 namespace Renamer.App.ViewModels.RuleViewModels;
 
-public class RemoveRuleEditorViewModel : ViewModelBase
+public partial class RemoveRuleEditorViewModel : ObservableValidator
 {
+    public RemoveRuleEditorViewModel()
+    {
+        ValidateAllProperties();
+        ErrorsChanged += (_, e) => OnPropertyChanged(nameof(HasErrors));
+    } 
     private RemoveModeFrom _modeFrom;
     public RemoveModeFrom ModeFrom
     {
         get => _modeFrom;
         set
         {
-            if (!SetField(ref _modeFrom, value))
+            if (!SetProperty(ref _modeFrom, value))
                 return;
 
             OnPropertyChanged(nameof(FromPosition));
             OnPropertyChanged(nameof(FromSeparator));
         }
     }
-    public int? Position { get; set; }
+    [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required]
+    [Range(1,999)]
+    public partial int? Position { get; set; }
     public string? Separator { get; set; }
 
     private RemoveModeTo _modeTo;
@@ -28,7 +39,7 @@ public class RemoveRuleEditorViewModel : ViewModelBase
         get => _modeTo;
         set
         {
-            if (!SetField(ref _modeTo, value))
+            if (!SetProperty(ref _modeTo, value))
                 return;
 
             OnPropertyChanged(nameof(ToCount));
@@ -36,7 +47,11 @@ public class RemoveRuleEditorViewModel : ViewModelBase
             OnPropertyChanged(nameof(ToTheEnd));
         }
     }
-    public int? Count { get; set; }
+    [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Required]
+    [Range(1,999)]
+    public partial int? Count { get; set; }
     public string? SeparatorTo { get; set; }
     public bool ToTheEnd
     {
@@ -52,12 +67,7 @@ public class RemoveRuleEditorViewModel : ViewModelBase
     public bool ReverseCounter { get; set; }
     public bool DontRemoveSeparators { get; set; }
 
-    public RemoveRuleEditorViewModel()
-    {
-        
-    }
-
-    public RemoveRuleEditorViewModel(RemoveRuleOptions options)
+    public RemoveRuleEditorViewModel(RemoveRuleOptions options) : this()
     {
         ModeFrom = options.ModeFrom;
         Position = options.Position + 1;
@@ -74,7 +84,6 @@ public class RemoveRuleEditorViewModel : ViewModelBase
     {
         return new RuleDto()
         {
-            
             Options = new RemoveRuleOptions()
             {
                 ModeFrom = ModeFrom,

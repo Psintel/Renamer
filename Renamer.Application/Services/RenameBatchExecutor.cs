@@ -23,7 +23,7 @@ public sealed class RenameBatchExecutor
             return new BatchExecutionResult(
                 completed,
                 batch.Operations[0],
-                "File exists");
+                "Batch cannot be executed");
         }
         
         foreach (var operation in batch.Operations)
@@ -36,7 +36,7 @@ public sealed class RenameBatchExecutor
 
                 completed.Add(operation);
             }
-            catch (IOException ex)
+            catch (Exception ex)
             {
                 return new BatchExecutionResult(
                     completed,

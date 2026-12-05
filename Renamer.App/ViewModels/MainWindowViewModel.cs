@@ -37,6 +37,7 @@ public class MainWindowViewModel : ViewModelBase
         DeleteRuleCommand = new RelayCommand(DeleteRule);
 
         RuleList.RulesChanged += (_,_) => PreviewFiles();
+        FileList.FilesChanged += (_,_) => PreviewFiles();
     }
 
     private void PreviewFiles()

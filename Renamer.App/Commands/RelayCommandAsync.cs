@@ -30,6 +30,10 @@ public class RelayCommandAsync : ICommand
             RaiseCanExecuteChanged();
             await _execute();
         }
+        catch (Exception ex)
+        {
+            
+        }
         finally
         {
             _isExecuting = false;

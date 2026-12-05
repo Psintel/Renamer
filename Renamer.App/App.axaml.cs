@@ -1,5 +1,7 @@
 using System;
+using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Logging;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Renamer.App.Interfaces;
@@ -44,16 +46,21 @@ public partial class App : Avalonia.Application
 
     private void ConfigureServices(IServiceCollection services,  MainWindow mainWindow)
     {
-        services.AddScoped<IRenameService, RenameService>();
-        services.AddScoped<IRuleFactory, RuleFactory>();
-        services.AddScoped<IFileMapper, FileMapper>();
-        services.AddScoped<IFileSystem, PhysicalFileSystem>();
-        services.AddScoped<RenameBatchExecutor, RenameBatchExecutor>();
-        services.AddScoped<RenamePlanner, RenamePlanner>();
+        services.AddSingleton<IRenameService, RenameService>();
+        services.AddSingleton<IRuleFactory, RuleFactory>();
+        services.AddSingleton<IFileMapper, FileMapper>();
+        services.AddSingleton<IFileSystem, PhysicalFileSystem>();
+        services.AddSingleton<RenameBatchExecutor, RenameBatchExecutor>();
+        services.AddSingleton<RenamePlanner, RenamePlanner>();
         services.AddSingleton(PathComparison.Comparer);
         
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<IFileDialogService>(
             new FileDialogService(mainWindow));
     }
+
+    public static AppBuilder BuildAvaloniaApp()
+        => AppBuilder.Configure<App>()
+            .UsePlatformDetect()
+            .LogToTrace(LogEventLevel.Warning, LogArea.Binding);
 }

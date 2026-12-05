@@ -88,7 +88,7 @@
 
             <DataGrid.Columns>
 
-                    <!--DataGricCheckBox doesn't working-->
+                    <!--DataGridCheckBox doesn't work-->
                     <DataGridTemplateColumn
                             Header="Enabled"
                             Width="70"
@@ -133,7 +133,6 @@
                           AutoGenerateColumns="False"
                           IsReadOnly="True"
                           CanUserSortColumns="True"
-                          x:CompileBindings="False"        
                           x:DataType="vm:MainWindowViewModel">
 
                         <DataGrid.Columns>
