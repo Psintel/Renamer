@@ -1,12 +1,34 @@
 <Window xmlns="https://github.com/avaloniaui" 
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
-        xmlns:vm="clr-namespace:Renamer.App.ViewModels" 
+        xmlns:vm="clr-namespace:Renamer.App.ViewModels"
+        xmlns:conv="clr-namespace:Renamer.App.Services"
         x:Class="Renamer.App.Views.MainWindow" 
         x:DataType="vm:MainWindowViewModel" 
         Width="1100" Height="750" Title="Renamer">
-        <Grid RowDefinitions="Auto,Auto,Auto,2*,3*"
-                      Margin="10"
-                      RowSpacing="12">
+    
+    <Window.Styles>
+        <Style Selector="Button.sort-header">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="4,2"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Focusable" Value="False"/>
+        </Style>
+
+        <Style Selector="Button.sort-header:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#14000000"/>
+        </Style>
+
+        <Style Selector="TextBlock.sort-arrow">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="Opacity" Value="0.75"/>
+        </Style>
+    </Window.Styles>
+    <Grid RowDefinitions="Auto,Auto,Auto,2*,3*"
+          Margin="10"
+          RowSpacing="12">
                 
 
     <!-- ========================= -->
@@ -122,53 +144,117 @@
     </Border>
 
     <!-- ========================= -->
-    <!-- ROW 5 — Files Preview Table -->
-    <!-- ========================= -->
-        <Border Grid.Row="4"
-                BorderBrush="Gray"
-                BorderThickness="1"
-                Padding="5">
+<!-- ROW 5 — Files Preview Table -->
+<!-- ========================= -->
+<Border Grid.Row="4"
+        BorderBrush="Gray"
+        BorderThickness="1"
+        Padding="5">
+    <TableView ItemsSource="{CompiledBinding FileList.Files}"
+               x:DataType="vm:MainWindowViewModel">
 
-                <DataGrid ItemsSource="{CompiledBinding FileList.Files}"
-                          AutoGenerateColumns="False"
-                          IsReadOnly="True"
-                          CanUserSortColumns="True"
-                          x:DataType="vm:MainWindowViewModel">
+        <TableView.Columns>
 
-                        <DataGrid.Columns>
-                                <DataGridTemplateColumn
-                                        Header="Enabled"
-                                        Width="70"
-                                        CanUserSort="False">
+            <!-- Enabled — not sortable -->
+            <TableViewColumn Header="Enabled" Width="70" CanUserResize="False">
+                <TableViewColumn.CellTemplate>
+                    <DataTemplate x:DataType="vm:FileRowViewModel">
+                        <CheckBox HorizontalAlignment="Center"
+                                  IsChecked="{CompiledBinding IsSelected, Mode=TwoWay}"/>
+                    </DataTemplate>
+                </TableViewColumn.CellTemplate>
+            </TableViewColumn>
 
-                                        <DataGridTemplateColumn.CellTemplate>
-                                                <DataTemplate>
-                                                        <CheckBox
-                                                                HorizontalAlignment="Center"
-                                                                IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
-                                                </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
+            <!-- Original -->
+            <TableViewColumn Header="Original" Width="1*"
+                             x:DataType="vm:FileRowViewModel"
+                             Binding="{CompiledBinding OriginalPath}">
+                <TableViewColumn.HeaderTemplate>
+                    <DataTemplate>
+                        <Button Classes="sort-header"
+                                Command="{ReflectionBinding $parent[TableView].DataContext.FileList.SortByCommand}"
+                                CommandParameter="{x:Static vm:SortColumns.OriginalPath}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Original path"/>
+                                <TextBlock Classes="sort-arrow"
+                                           Text="{ReflectionBinding $parent[TableView].DataContext.FileList.SortState,
+                                      Converter={x:Static conv:SortArrowConverter.Instance},
+                                      ConverterParameter={x:Static vm:SortColumns.OriginalPath}}"/>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </TableViewColumn.HeaderTemplate>
+            </TableViewColumn>
 
-                                </DataGridTemplateColumn>
+            <!-- New -->
+            <TableViewColumn Header="New" Width="1*"
+                             x:DataType="vm:FileRowViewModel"
+                             Binding="{CompiledBinding NewPath}">
+                <TableViewColumn.HeaderTemplate>
+                    <DataTemplate>
+                        <Button Classes="sort-header"
+                                Command="{ReflectionBinding $parent[TableView].DataContext.FileList.SortByCommand}"
+                                CommandParameter="{x:Static vm:SortColumns.NewPath}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="New Path"/>
+                                <TextBlock Classes="sort-arrow"
+                                    Text="{ReflectionBinding $parent[TableView].DataContext.FileList.SortState,
+                                    Converter={x:Static conv:SortArrowConverter.Instance},
+                                    ConverterParameter={x:Static vm:SortColumns.NewPath}}"
+                                    />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </TableViewColumn.HeaderTemplate>
+            </TableViewColumn>
 
-                                <DataGridTextColumn Header="Original"
-                                                    Binding="{Binding OriginalPath}"
-                                                    IsReadOnly="True" />
+            <!-- Status -->
+            <TableViewColumn Header="Status" Width="120"
+                             x:DataType="vm:FileRowViewModel"
+                             Binding="{CompiledBinding RowStatus}">
+                <TableViewColumn.HeaderTemplate>
+                    <DataTemplate>
+                        <Button Classes="sort-header"
+                                Command="{ReflectionBinding $parent[TableView].DataContext.FileList.SortByCommand}"
+                                CommandParameter="{x:Static vm:SortColumns.RowStatus}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Status"/>
+                                <TextBlock Classes="sort-arrow"
+                                           Text="{ReflectionBinding $parent[TableView].DataContext.FileList.SortState,
+                                    Converter={x:Static conv:SortArrowConverter.Instance},
+                                    ConverterParameter={x:Static vm:SortColumns.RowStatus}}"
+                                />
+                                </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </TableViewColumn.HeaderTemplate>
+            </TableViewColumn>
 
-                                <DataGridTextColumn Header="New"
-                                                    Binding="{Binding NewPath}"
-                                                    IsReadOnly="True" />
-                                
-                                <DataGridTextColumn Header="Status"
-                                                    Binding="{Binding RowStatus}"
-                                                    IsReadOnly="True" />
-                                <DataGridTextColumn
-                                                        Header="Error"
-                                                        Binding="{Binding ErrorMessage}"
-                                                        IsReadOnly="True"/>
-                        </DataGrid.Columns>
-                </DataGrid>
-        </Border>
+            <!-- Error -->
+            <TableViewColumn Header="Error" Width="1*"
+                             x:DataType="vm:FileRowViewModel"
+                             Binding="{CompiledBinding ErrorMessage}">
+                <TableViewColumn.HeaderTemplate>
+                    <DataTemplate>
+                        <Button Classes="sort-header"
+                                Command="{ReflectionBinding $parent[TableView].DataContext.FileList.SortByCommand}"
+                                CommandParameter="{x:Static vm:SortColumns.ErrorMessage}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="Error"/>
+                                <TextBlock Classes="sort-arrow"
+                                           Text="{ReflectionBinding $parent[TableView].DataContext.FileList.SortState,
+                                    Converter={x:Static conv:SortArrowConverter.Instance},
+                                    ConverterParameter={x:Static vm:SortColumns.ErrorMessage}}"
+                                />
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </TableViewColumn.HeaderTemplate>
+            </TableViewColumn>
+
+        </TableView.Columns>
+    </TableView>
+</Border>
 
 </Grid>
 </Window>
