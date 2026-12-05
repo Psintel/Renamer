@@ -13,7 +13,9 @@ public class MainWindowViewModel : ViewModelBase
 {
     private readonly IRenameService _renameService;
     private readonly IFileDialogService _fileDialogService;
-    
+
+    private bool _isPreviewing;
+
     public FileListViewModel FileList { get; } = new();
     public RuleListViewModel RuleList { get; } = new();
     
@@ -42,15 +44,27 @@ public class MainWindowViewModel : ViewModelBase
 
     private void PreviewFiles()
     {
-        var request = new RenameRequest
-        {
-            FilePaths = FileList.Files.Select(f => f.OriginalPath).ToList(),
-            Rules = RuleList.GetRules()
-        };
+        if (_isPreviewing)
+            return;
 
-        var result = _renameService.Preview(request);
-        
-        FileList.Update(result);
+        _isPreviewing = true;
+
+        try
+        {
+            var request = new RenameRequest
+            {
+                FilePaths = FileList.Files.Select(f => f.OriginalPath).ToList(),
+                Rules = RuleList.GetRules()
+            };
+
+            var result = _renameService.Preview(request);
+
+            FileList.Update(result);
+        }
+        finally
+        {
+            _isPreviewing = false;
+        }
     }
     private async Task AddFile()
     {

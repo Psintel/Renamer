@@ -18,8 +18,7 @@
         <TabItem Header="Remove">
             <ScrollViewer>
                 <StackPanel Margin="24" Spacing="20">
-
-                    <!-- Откуда удалять -->
+                    
                     <StackPanel Spacing="8">
                         <TextBlock
                             Text="Start"
@@ -47,6 +46,7 @@
                                 ParsingNumberStyle="Integer"
                                 FormatString="0"
                                 ClipValueToMinMax="True"
+                                IsEnabled="{Binding FromPosition}"
                                 Value="{Binding Position}"/>
 
                             <RadioButton
@@ -59,11 +59,11 @@
                             <TextBox
                                 Grid.Row="1"
                                 Grid.Column="1"
+                                IsEnabled="{Binding FromSeparator}"
                                 Text="{Binding Separator}"/>
                         </Grid>
                     </StackPanel>
-
-                    <!-- Сколько / до какого места -->
+                    
                     <StackPanel Spacing="8">
                         <TextBlock
                             Text="End"
@@ -91,6 +91,7 @@
                                 ParsingNumberStyle="Integer"
                                 FormatString="0"
                                 ClipValueToMinMax="True"
+                                IsEnabled="{Binding ToCount}"
                                 Value="{Binding Count}"/>
 
                             <RadioButton
@@ -103,6 +104,7 @@
                             <TextBox
                                 Grid.Row="1"
                                 Grid.Column="1"
+                                IsEnabled="{Binding ToSeparator}"
                                 Text="{Binding SeparatorTo}"
                                 PlaceholderText="Separator"/>
 
@@ -114,8 +116,7 @@
                                 IsChecked="{Binding ToTheEnd}"/>
                         </Grid>
                     </StackPanel>
-
-                    <!-- Дополнительные параметры -->
+                    
                     <StackPanel Spacing="8">
                         <TextBlock
                             Text="Options"
