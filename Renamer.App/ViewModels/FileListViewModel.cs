@@ -104,8 +104,11 @@ public class FileListViewModel : ViewModelBase, IDisposable
             row.FailedRule = item.Status == RenameStatus.Failed ? item.RuleName : null;
             row.IsConflict = item.IsConflict;
         }
-        
-        FilesChanged?.Invoke(this, EventArgs.Empty);
+
+        // FilesChanged is not raised here on purpose: Update only refreshes the
+        // preview of the already known files, it does not change the file list.
+        // Raising it would send the notification straight back into the preview
+        // that produced this result and loop until the stack overflows.
     }
     private void RefreshSelectedCount()
     {

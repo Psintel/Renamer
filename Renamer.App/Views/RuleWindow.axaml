@@ -47,6 +47,7 @@
                                 ParsingNumberStyle="Integer"
                                 FormatString="0"
                                 ClipValueToMinMax="True"
+                                IsEnabled="{Binding FromPosition}"
                                 Value="{Binding Position}"/>
 
                             <RadioButton
@@ -59,6 +60,7 @@
                             <TextBox
                                 Grid.Row="1"
                                 Grid.Column="1"
+                                IsEnabled="{Binding FromSeparator}"
                                 Text="{Binding Separator}"/>
                         </Grid>
                     </StackPanel>
@@ -91,6 +93,7 @@
                                 ParsingNumberStyle="Integer"
                                 FormatString="0"
                                 ClipValueToMinMax="True"
+                                IsEnabled="{Binding ToCount}"
                                 Value="{Binding Count}"/>
 
                             <RadioButton
@@ -103,6 +106,7 @@
                             <TextBox
                                 Grid.Row="1"
                                 Grid.Column="1"
+                                IsEnabled="{Binding ToSeparator}"
                                 Text="{Binding SeparatorTo}"
                                 PlaceholderText="Separator"/>
 

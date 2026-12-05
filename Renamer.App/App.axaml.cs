@@ -1,7 +1,6 @@
 using System;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Logging;
 using Avalonia.Markup.Xaml;
 using Microsoft.Extensions.DependencyInjection;
 using Renamer.App.Interfaces;
@@ -58,9 +57,4 @@ public partial class App : Avalonia.Application
         services.AddSingleton<IFileDialogService>(
             new FileDialogService(mainWindow));
     }
-
-    public static AppBuilder BuildAvaloniaApp()
-        => AppBuilder.Configure<App>()
-            .UsePlatformDetect()
-            .LogToTrace(LogEventLevel.Warning, LogArea.Binding);
 }
