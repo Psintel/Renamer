@@ -18,6 +18,19 @@
 - [ ] `RelayCommandAsync.Execute` swallows every exception (`catch (Exception ex) { }`) — replace
       it with the notification system, otherwise a failed file dialog is invisible.
 
+## File list (TableView)
+
+- [ ] The file table is a `TableView` now. Its `ItemsPanel` is the default `StackPanel`, so the
+      rows are not virtualized like they were in the `DataGrid` — add a `VirtualizingStackPanel`
+      when the lists get long.
+- [ ] The header of a sortable column is a `Button` that is placed in `TableViewColumn.Header`.
+      It must not be a `HeaderTemplate`: the `ContentPresenter` of the header sets the
+      `DataContext` of the template to the text of the header, and every binding of the template
+      stops working (the title stays empty, the arrow never appears and the command of the
+      button gets no parameter).
+- [ ] The sorting of the table is implemented in `FileListViewModel` (`SortState`,
+      `SortByCommand`, `ApplySort`), `TableView` has no sorting of its own.
+
 ## Renaming
 
 - [ ] The "Apply" button of the main window only previews; `IRenameService.Execute` is not

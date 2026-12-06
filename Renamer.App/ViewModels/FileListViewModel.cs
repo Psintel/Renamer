@@ -1,8 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
+using System.Windows.Input;
+using Renamer.App.Commands;
 using Renamer.App.Models;
 using Renamer.Application.Models;
 using Renamer.Application.Services;
@@ -19,6 +22,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
     public FileListViewModel()
     {
         Files = new ReadOnlyObservableCollection<FileRowViewModel>(_files);
+        SortByCommand = new RelayCommand<string>(SortBy);
     }
     private int _selectedCount;
     public int SelectedCount
@@ -26,6 +30,30 @@ public class FileListViewModel : ViewModelBase, IDisposable
         get => _selectedCount;
         private set => SetField(ref _selectedCount, value);
     }
+
+    private FileRowViewModel? _selectedFile;
+    public FileRowViewModel? SelectedFile
+    {
+        get => _selectedFile;
+        set => SetField(ref _selectedFile, value);
+    }
+
+    /// <summary>
+    /// The column the list is sorted by and the direction of the sorting.
+    /// </summary>
+    private SortState _sortState = new(null, false);
+    public SortState SortState
+    {
+        get => _sortState;
+        private set => SetField(ref _sortState, value);
+    }
+
+    /// <summary>
+    /// Sorts the list by the column with the given key. Clicking the header of the column
+    /// the list is already sorted by reverses the direction, clicking the header of another
+    /// column starts sorting from the beginning.
+    /// </summary>
+    public ICommand SortByCommand { get; }
 
     public void AddFile(string path)
     {
@@ -41,6 +69,9 @@ public class FileListViewModel : ViewModelBase, IDisposable
         row.PropertyChanged += OnRowPropertyChanged;
 
         _files.Add(row);
+
+        // The new file has to be put into the position it belongs to.
+        ApplySort();
 
         RefreshSelectedCount();
         
@@ -105,6 +136,9 @@ public class FileListViewModel : ViewModelBase, IDisposable
             row.IsConflict = item.IsConflict;
         }
 
+        // The order of the list can depend on the preview, so the list is sorted again.
+        ApplySort();
+
         // FilesChanged is not raised here on purpose: Update only refreshes the
         // preview of the already known files, it does not change the file list.
         // Raising it would send the notification straight back into the preview
@@ -113,6 +147,78 @@ public class FileListViewModel : ViewModelBase, IDisposable
     private void RefreshSelectedCount()
     {
         SelectedCount = _files.Count(f => f.IsSelected);
+    }
+
+    private void SortBy(string? column)
+    {
+        if (string.IsNullOrEmpty(column))
+        {
+            return;
+        }
+
+        var descending = SortState.Column == column && !SortState.Descending;
+
+        SortState = new SortState(column, descending);
+
+        ApplySort();
+    }
+
+    private void ApplySort()
+    {
+        var comparison = CreateComparison();
+
+        if (comparison is null)
+        {
+            return;
+        }
+
+        // The rows are moved instead of the collection being replaced, so the selection
+        // of the table and the state of the rows are kept.
+        var sorted = _files
+            .OrderBy(f => f, Comparer<FileRowViewModel>.Create(comparison))
+            .ToList();
+
+        for (var i = 0; i < sorted.Count; i++)
+        {
+            var current = _files.IndexOf(sorted[i]);
+
+            if (current != i)
+            {
+                _files.Move(current, i);
+            }
+        }
+    }
+
+    private Comparison<FileRowViewModel>? CreateComparison()
+    {
+        Comparison<FileRowViewModel>? ascending = SortState.Column switch
+        {
+            SortColumns.OriginalPath => (a, b) => PathComparison.Comparer.Compare(a.OriginalPath, b.OriginalPath),
+            SortColumns.NewPath => (a, b) => PathComparison.Comparer.Compare(a.NewPath, b.NewPath),
+            SortColumns.RowStatus => (a, b) => a.RowStatus.CompareTo(b.RowStatus),
+            SortColumns.ErrorDescription => (a, b) => CompareNullsLast(a.ErrorMessage, b.ErrorMessage),
+            _ => null
+        };
+
+        if (ascending is null)
+        {
+            return null;
+        }
+
+        return SortState.Descending
+            ? (a, b) => ascending(b, a)
+            : ascending;
+    }
+
+    private static int CompareNullsLast(string? x, string? y)
+    {
+        return (x is null, y is null) switch
+        {
+            (true, true) => 0,
+            (true, false) => 1,
+            (false, true) => -1,
+            _ => PathComparison.Comparer.Compare(x, y)
+        };
     }
 
     private void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
