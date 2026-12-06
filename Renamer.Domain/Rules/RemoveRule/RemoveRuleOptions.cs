@@ -11,7 +11,6 @@ public class RemoveRuleOptions : IRuleOptions
     public RemoveModeTo ModeTo { get; set; }
     public int? Count { get; set; }
     public string? SeparatorTo { get; set; }
-    public bool ToTheEnd { get; set; }
 
     public bool SkipExtension { get; set; }
     public bool ReverseCounter { get; set; }
@@ -25,7 +24,6 @@ public class RemoveRuleOptions : IRuleOptions
         ModeTo = ModeTo,
         Count = Count,
         SeparatorTo = SeparatorTo,
-        ToTheEnd = ToTheEnd,
         SkipExtension = SkipExtension,
         ReverseCounter = ReverseCounter,
         DontRemoveSeparators = DontRemoveSeparators,

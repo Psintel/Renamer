@@ -13,11 +13,13 @@ public class MainWindowViewModel : ViewModelBase
 {
     private readonly IRenameService _renameService;
     private readonly IFileDialogService _fileDialogService;
-    
+
+    private bool _isPreviewing;
+
     public FileListViewModel FileList { get; } = new();
     public RuleListViewModel RuleList { get; } = new();
     
-    public ICommand AddFileCommand { get; }
+    public ICommand AddFilesCommand { get; }
     public ICommand RemoveFilesCommand { get; }
     public ICommand PreviewCommand { get; }
     public ICommand MoveRuleUpCommand { get; }
@@ -29,7 +31,7 @@ public class MainWindowViewModel : ViewModelBase
         _renameService = renameService;
         _fileDialogService = fileDialogService;
 
-        AddFileCommand = new RelayCommandAsync(AddFile);
+        AddFilesCommand = new RelayCommandAsync(AddFiles);
         RemoveFilesCommand = new RelayCommand(RemoveFiles);
         PreviewCommand = new RelayCommand(PreviewFiles);
         MoveRuleUpCommand = new RelayCommand(MoveRuleUp);
@@ -42,24 +44,33 @@ public class MainWindowViewModel : ViewModelBase
 
     private void PreviewFiles()
     {
-        var request = new RenameRequest
-        {
-            FilePaths = FileList.Files.Select(f => f.OriginalPath).ToList(),
-            Rules = RuleList.GetRules()
-        };
+        if (_isPreviewing)
+            return;
 
-        var result = _renameService.Preview(request);
-        
-        FileList.Update(result);
+        _isPreviewing = true;
+
+        try
+        {
+            var request = new RenameRequest
+            {
+                FilePaths = FileList.Files.Select(f => f.OriginalPath).ToList(),
+                Rules = RuleList.GetRules()
+            };
+
+            var result = _renameService.Preview(request);
+
+            FileList.Update(result);
+        }
+        finally
+        {
+            _isPreviewing = false;
+        }
     }
-    private async Task AddFile()
+    private async Task AddFiles()
     {
         var files = await _fileDialogService.OpenFilesAsync();
 
-        foreach (var file in files)
-        {
-            FileList.AddFile(file);
-        }
+        FileList.AddFiles(files);
     }
 
     private void RemoveFiles()

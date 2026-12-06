@@ -1,0 +1,48 @@
+using System;
+using System.ComponentModel.DataAnnotations;
+
+namespace Renamer.App.Validation;
+
+
+[AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
+public sealed class RequiredWhenAttribute : ValidationAttribute
+{
+    private readonly string _propertyName;
+    private readonly object? _value;
+
+    public RequiredWhenAttribute(string propertyName, object? value)
+    {
+        _propertyName = propertyName;
+        _value = value;
+
+        ErrorMessage = "The {0} field is required.";
+    }
+
+    protected override ValidationResult? IsValid(
+        object? value,
+        ValidationContext validationContext)
+    {
+        var instance = validationContext.ObjectInstance;
+        
+        var property = instance.GetType().GetProperty(_propertyName);
+
+        if (property is null)
+            return ValidationResult.Success;
+
+        if (!Equals(property.GetValue(instance), _value))
+            return ValidationResult.Success;
+
+        var isEmpty = value switch
+        {
+            null => true,
+            string text => string.IsNullOrWhiteSpace(text),
+            _ => false
+        };
+
+        return isEmpty
+            ? new ValidationResult(
+                FormatErrorMessage(validationContext.DisplayName),
+                [validationContext.MemberName])
+            : ValidationResult.Success;
+    }
+}

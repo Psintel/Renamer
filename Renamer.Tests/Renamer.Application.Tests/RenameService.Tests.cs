@@ -207,7 +207,7 @@ public class RenameService_Tests
                e => Assert.Equal(new FileExecutionResult(
                     "/photo/test__1.txt", "/photo/test1.txt", ExecutionStatus.Renamed), e),
                e => Assert.Equal(new FileExecutionResult(
-                    "/photo/test__2.txt", "/photo/test__2.txt", ExecutionStatus.Failed, "File exists"), e),
+                    "/photo/test__2.txt", "/photo/test__2.txt", ExecutionStatus.Failed, "Batch cannot be executed"), e),
                e => Assert.Equal(new FileExecutionResult(
                     "/photo/test__3.txt", "/photo/test3.txt", ExecutionStatus.Renamed), e));
 
