@@ -32,6 +32,16 @@ public class RemoveRule : RenameRuleBase
 
         var newName = file.Name.Remove(range.Start.Value, range.Length.Value);
 
+        if (string.IsNullOrEmpty(newName))
+        {
+            return RuleResult.Failed(
+                file,
+                Name,
+                new RuleError(
+                    RuleErrorCode.EmptyResult,
+                    "Removing the range would leave an empty name"));
+        }
+
         return RuleResult.Success(file.WithName(newName), Name);
     }
     private RangeResult CalculateRange(string name)

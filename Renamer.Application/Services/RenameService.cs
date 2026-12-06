@@ -59,7 +59,9 @@ public class RenameService : IRenameService
 
         if (collisions.Any())
         {
-            throw new IOException();
+            throw new IOException(
+                "The following files would be overwritten: " +
+                string.Join(", ", collisions.Select(x => x.DestinationPath)));
         }
 
         var renameBatches = _renamePlanner.BuildPlan(renameOperations, _fileSystem.GenerateTemporaryPath);

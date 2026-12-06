@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Renamer.App.Validation;
 using Renamer.Application.DTOs;
 using Renamer.Domain.Rules.RemoveRule;
 using Renamer.Domain.Rules.RemoveRule.Modes;
@@ -11,48 +12,57 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
     public RemoveRuleEditorViewModel()
     {
         ValidateAllProperties();
-        ErrorsChanged += (_, e) => OnPropertyChanged(nameof(HasErrors));
-    } 
-    private RemoveModeFrom _modeFrom;
-    public RemoveModeFrom ModeFrom
-    {
-        get => _modeFrom;
-        set
-        {
-            if (!SetProperty(ref _modeFrom, value))
-                return;
-
-            OnPropertyChanged(nameof(FromPosition));
-            OnPropertyChanged(nameof(FromSeparator));
-        }
     }
+
+    [ObservableProperty]
+    public partial RemoveModeFrom ModeFrom { get; set; }
+
+    partial void OnModeFromChanged(RemoveModeFrom value)
+    {
+        OnPropertyChanged(nameof(FromPosition));
+        OnPropertyChanged(nameof(FromSeparator));
+
+        // The mode decides which of the inputs is required, so the inputs that
+        // changed their meaning have to be validated again.
+        ValidateProperty(Position, nameof(Position));
+        ValidateProperty(Separator, nameof(Separator));
+    }
+
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [Required]
-    [Range(1,999)]
+    [RequiredWhen(nameof(ModeFrom), RemoveModeFrom.Position)]
+    [Range(1, 999)]
     public partial int? Position { get; set; }
-    public string? Separator { get; set; }
 
-    private RemoveModeTo _modeTo;
-    public RemoveModeTo ModeTo
-    {
-        get => _modeTo;
-        set
-        {
-            if (!SetProperty(ref _modeTo, value))
-                return;
-
-            OnPropertyChanged(nameof(ToCount));
-            OnPropertyChanged(nameof(ToSeparator));
-            OnPropertyChanged(nameof(ToTheEnd));
-        }
-    }
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [Required]
-    [Range(1,999)]
+    [RequiredWhen(nameof(ModeFrom), RemoveModeFrom.Separator)]
+    public partial string? Separator { get; set; }
+
+    [ObservableProperty]
+    public partial RemoveModeTo ModeTo { get; set; }
+
+    partial void OnModeToChanged(RemoveModeTo value)
+    {
+        OnPropertyChanged(nameof(ToCount));
+        OnPropertyChanged(nameof(ToSeparator));
+        OnPropertyChanged(nameof(ToTheEnd));
+
+        ValidateProperty(Count, nameof(Count));
+        ValidateProperty(SeparatorTo, nameof(SeparatorTo));
+    }
+
+    [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [RequiredWhen(nameof(ModeTo), RemoveModeTo.Count)]
+    [Range(1, 999)]
     public partial int? Count { get; set; }
-    public string? SeparatorTo { get; set; }
+
+    [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [RequiredWhen(nameof(ModeTo), RemoveModeTo.Separator)]
+    public partial string? SeparatorTo { get; set; }
+
     public bool ToTheEnd
     {
         get => ModeTo == RemoveModeTo.ToTheEnd;
@@ -63,16 +73,20 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
         }
     }
 
-    public bool SkipExtension { get; set; }
-    public bool ReverseCounter { get; set; }
-    public bool DontRemoveSeparators { get; set; }
+    [ObservableProperty]
+    public partial bool SkipExtension { get; set; }
+
+    [ObservableProperty]
+    public partial bool ReverseCounter { get; set; }
+
+    [ObservableProperty]
+    public partial bool DontRemoveSeparators { get; set; }
 
     public RemoveRuleEditorViewModel(RemoveRuleOptions options) : this()
     {
         ModeFrom = options.ModeFrom;
         Position = options.Position + 1;
         Separator = options.Separator;
-        ToTheEnd = options.ToTheEnd;
         SkipExtension = options.SkipExtension;
         ReverseCounter = options.ReverseCounter;
         DontRemoveSeparators = options.DontRemoveSeparators;
@@ -80,6 +94,7 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
         Count = options.Count;
         SeparatorTo = options.SeparatorTo;
     }
+
     public RuleDto CreateRuleDto()
     {
         return new RuleDto()
@@ -89,7 +104,6 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
                 ModeFrom = ModeFrom,
                 Position = Position - 1,
                 Separator = Separator,
-                ToTheEnd = ToTheEnd,
                 SkipExtension = SkipExtension,
                 ReverseCounter = ReverseCounter,
                 Count = Count,
@@ -99,6 +113,7 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
             }
         };
     }
+
     public bool FromPosition
     {
         get => ModeFrom == RemoveModeFrom.Position;
@@ -118,6 +133,7 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
                 ModeFrom = RemoveModeFrom.Separator;
         }
     }
+
     public bool ToSeparator
     {
         get => ModeTo == RemoveModeTo.Separator;
@@ -127,6 +143,7 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
                 ModeTo = RemoveModeTo.Separator;
         }
     }
+
     public bool ToCount
     {
         get => ModeTo == RemoveModeTo.Count;

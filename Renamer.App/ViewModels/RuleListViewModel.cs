@@ -81,21 +81,19 @@ public class RuleListViewModel : ViewModelBase
         if (oldIndex == newIndex)
             return;
 
+        if (oldIndex < 0 || oldIndex >= _rules.Count)
+            return;
+
         // Avalonia DataGrid currently does not refresh reliably
         // on ObservableCollection.Move, so emit Remove + Add instead.
 
-        var selected = SelectedRule;
-
-        if (selected is null)
-        {
-            return;
-        }
+        var item = _rules[oldIndex];
 
         _rules.RemoveAt(oldIndex);
-        _rules.Insert(newIndex, selected);
+        _rules.Insert(newIndex, item);
 
-        SelectedRule = selected;
-        
+        SelectedRule = item;
+
         RulesChanged?.Invoke(this, EventArgs.Empty);
     }
 

@@ -267,4 +267,19 @@ public class RemoveRule_Tests
         var result = ApplyRule("Do[c[um]e]nt.docx", options);
         Assert.Equal(RenameStatus.Failed, result.Status);
     }
+
+    [Fact]
+    public void Apply_RemovesWholeName_ReturnsFailed()
+    {
+        var options = new RemoveRuleOptions
+        {
+            ModeFrom = RemoveModeFrom.Position,
+            Position = 0,
+            ModeTo = RemoveModeTo.ToTheEnd
+        };
+        var result = ApplyRule("Document.docx", options);
+
+        Assert.Equal(RenameStatus.Failed, result.Status);
+        Assert.Equal(RuleErrorCode.EmptyResult, result.Error.Code);
+    }
 }
