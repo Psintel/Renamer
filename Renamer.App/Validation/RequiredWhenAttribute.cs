@@ -3,7 +3,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Renamer.App.Validation;
 
-
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public sealed class RequiredWhenAttribute : ValidationAttribute
 {

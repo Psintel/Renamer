@@ -1,34 +1,37 @@
 <Window xmlns="https://github.com/avaloniaui" 
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
-        xmlns:vm="clr-namespace:Renamer.App.ViewModels"
-        xmlns:conv="clr-namespace:Renamer.App.Services"
+        xmlns:vm="clr-namespace:Renamer.App.ViewModels" 
+        xmlns:conv="clr-namespace:Renamer.App.Services" 
         x:Class="Renamer.App.Views.MainWindow" 
         x:DataType="vm:MainWindowViewModel" 
         Width="1100" Height="750" Title="Renamer">
-    
+
     <Window.Styles>
+        <!-- The header of a sortable column is a button, it has to look like a plain text. -->
         <Style Selector="Button.sort-header">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Padding" Value="4,2"/>
-            <Setter Property="MinHeight" Value="0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
         </Style>
 
         <Style Selector="Button.sort-header:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-            <Setter Property="Background" Value="#14000000"/>
+            <Setter Property="Background" Value="#14000000" />
         </Style>
 
         <Style Selector="TextBlock.sort-arrow">
-            <Setter Property="VerticalAlignment" Value="Center"/>
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="Opacity" Value="0.75"/>
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="Opacity" Value="0.75" />
         </Style>
     </Window.Styles>
+
     <Grid RowDefinitions="Auto,Auto,Auto,2*,3*"
-          Margin="10"
-          RowSpacing="12">
+                      Margin="10"
+                      RowSpacing="12">
                 
 
     <!-- ========================= -->
@@ -144,117 +147,121 @@
     </Border>
 
     <!-- ========================= -->
-<!-- ROW 5 — Files Preview Table -->
-<!-- ========================= -->
-<Border Grid.Row="4"
-        BorderBrush="Gray"
-        BorderThickness="1"
-        Padding="5">
-    <TableView ItemsSource="{CompiledBinding FileList.Files}"
-               x:DataType="vm:MainWindowViewModel">
+    <!-- ROW 5 — Files Preview Table -->
+    <!-- ========================= -->
+        <Border Grid.Row="4"
+                BorderBrush="Gray"
+                BorderThickness="1"
+                Padding="5">
 
-        <TableView.Columns>
+                <TableView ItemsSource="{CompiledBinding FileList.Files}"
+                           SelectedItem="{Binding FileList.SelectedFile, Mode=TwoWay}"
+                           SelectionMode="Single">
 
-            <!-- Enabled — not sortable -->
-            <TableViewColumn Header="Enabled" Width="70" CanUserResize="False">
-                <TableViewColumn.CellTemplate>
-                    <DataTemplate x:DataType="vm:FileRowViewModel">
-                        <CheckBox HorizontalAlignment="Center"
-                                  IsChecked="{CompiledBinding IsSelected, Mode=TwoWay}"/>
-                    </DataTemplate>
-                </TableViewColumn.CellTemplate>
-            </TableViewColumn>
+                        <TableView.Columns>
 
-            <!-- Original -->
-            <TableViewColumn Header="Original" Width="1*"
-                             x:DataType="vm:FileRowViewModel"
-                             Binding="{CompiledBinding OriginalPath}">
-                <TableViewColumn.HeaderTemplate>
-                    <DataTemplate>
-                        <Button Classes="sort-header"
-                                Command="{ReflectionBinding $parent[TableView].DataContext.FileList.SortByCommand}"
-                                CommandParameter="{x:Static vm:SortColumns.OriginalPath}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="Original path"/>
-                                <TextBlock Classes="sort-arrow"
-                                           Text="{ReflectionBinding $parent[TableView].DataContext.FileList.SortState,
-                                      Converter={x:Static conv:SortArrowConverter.Instance},
-                                      ConverterParameter={x:Static vm:SortColumns.OriginalPath}}"/>
-                            </StackPanel>
-                        </Button>
-                    </DataTemplate>
-                </TableViewColumn.HeaderTemplate>
-            </TableViewColumn>
+                                <!-- Enabled — not sortable -->
+                                <TableViewColumn Width="70">
+                                        <TableViewColumn.Header>
+                                                <TextBlock Text="Enabled" />
+                                        </TableViewColumn.Header>
 
-            <!-- New -->
-            <TableViewColumn Header="New" Width="1*"
-                             x:DataType="vm:FileRowViewModel"
-                             Binding="{CompiledBinding NewPath}">
-                <TableViewColumn.HeaderTemplate>
-                    <DataTemplate>
-                        <Button Classes="sort-header"
-                                Command="{ReflectionBinding $parent[TableView].DataContext.FileList.SortByCommand}"
-                                CommandParameter="{x:Static vm:SortColumns.NewPath}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="New Path"/>
-                                <TextBlock Classes="sort-arrow"
-                                    Text="{ReflectionBinding $parent[TableView].DataContext.FileList.SortState,
-                                    Converter={x:Static conv:SortArrowConverter.Instance},
-                                    ConverterParameter={x:Static vm:SortColumns.NewPath}}"
-                                    />
-                            </StackPanel>
-                        </Button>
-                    </DataTemplate>
-                </TableViewColumn.HeaderTemplate>
-            </TableViewColumn>
+                                        <TableViewColumn.CellTemplate>
+                                                <DataTemplate x:DataType="vm:FileRowViewModel">
+                                                        <CheckBox
+                                                                HorizontalAlignment="Center"
+                                                                IsChecked="{Binding IsSelected, Mode=TwoWay}"/>
+                                                </DataTemplate>
+                                        </TableViewColumn.CellTemplate>
+                                </TableViewColumn>
 
-            <!-- Status -->
-            <TableViewColumn Header="Status" Width="120"
-                             x:DataType="vm:FileRowViewModel"
-                             Binding="{CompiledBinding RowStatus}">
-                <TableViewColumn.HeaderTemplate>
-                    <DataTemplate>
-                        <Button Classes="sort-header"
-                                Command="{ReflectionBinding $parent[TableView].DataContext.FileList.SortByCommand}"
-                                CommandParameter="{x:Static vm:SortColumns.RowStatus}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="Status"/>
-                                <TextBlock Classes="sort-arrow"
-                                           Text="{ReflectionBinding $parent[TableView].DataContext.FileList.SortState,
-                                    Converter={x:Static conv:SortArrowConverter.Instance},
-                                    ConverterParameter={x:Static vm:SortColumns.RowStatus}}"
-                                />
-                                </StackPanel>
-                        </Button>
-                    </DataTemplate>
-                </TableViewColumn.HeaderTemplate>
-            </TableViewColumn>
+                                <!-- Original path -->
+                                <TableViewColumn Width="3*">
+                                        <TableViewColumn.Header>
+                                                <Button Classes="sort-header"
+                                                        Command="{Binding FileList.SortByCommand}"
+                                                        CommandParameter="{x:Static vm:SortColumns.OriginalPath}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="Original path" />
+                                                                <TextBlock Classes="sort-arrow"
+                                                                           Text="{Binding FileList.SortState, Converter={x:Static conv:SortArrowConverter.Instance}, ConverterParameter={x:Static vm:SortColumns.OriginalPath}}" />
+                                                        </StackPanel>
+                                                </Button>
+                                        </TableViewColumn.Header>
 
-            <!-- Error -->
-            <TableViewColumn Header="Error" Width="1*"
-                             x:DataType="vm:FileRowViewModel"
-                             Binding="{CompiledBinding ErrorMessage}">
-                <TableViewColumn.HeaderTemplate>
-                    <DataTemplate>
-                        <Button Classes="sort-header"
-                                Command="{ReflectionBinding $parent[TableView].DataContext.FileList.SortByCommand}"
-                                CommandParameter="{x:Static vm:SortColumns.ErrorMessage}">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <TextBlock Text="Error"/>
-                                <TextBlock Classes="sort-arrow"
-                                           Text="{ReflectionBinding $parent[TableView].DataContext.FileList.SortState,
-                                    Converter={x:Static conv:SortArrowConverter.Instance},
-                                    ConverterParameter={x:Static vm:SortColumns.ErrorMessage}}"
-                                />
-                            </StackPanel>
-                        </Button>
-                    </DataTemplate>
-                </TableViewColumn.HeaderTemplate>
-            </TableViewColumn>
+                                        <TableViewColumn.CellTemplate>
+                                                <DataTemplate x:DataType="vm:FileRowViewModel">
+                                                        <TextBlock Text="{Binding OriginalPath}" />
+                                                </DataTemplate>
+                                        </TableViewColumn.CellTemplate>
+                                </TableViewColumn>
 
-        </TableView.Columns>
-    </TableView>
-</Border>
+                                <!-- New path -->
+                                <TableViewColumn Width="3*">
+                                        <TableViewColumn.Header>
+                                                <Button Classes="sort-header"
+                                                        Command="{Binding FileList.SortByCommand}"
+                                                        CommandParameter="{x:Static vm:SortColumns.NewPath}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="New Path" />
+                                                                <TextBlock Classes="sort-arrow"
+                                                                           Text="{Binding FileList.SortState, Converter={x:Static conv:SortArrowConverter.Instance}, ConverterParameter={x:Static vm:SortColumns.NewPath}}" />
+                                                        </StackPanel>
+                                                </Button>
+                                        </TableViewColumn.Header>
+
+                                        <TableViewColumn.CellTemplate>
+                                                <DataTemplate x:DataType="vm:FileRowViewModel">
+                                                        <TextBlock Text="{Binding NewPath}" />
+                                                </DataTemplate>
+                                        </TableViewColumn.CellTemplate>
+                                </TableViewColumn>
+
+                                <!-- Status -->
+                                <TableViewColumn Width="1*">
+                                        <TableViewColumn.Header>
+                                                <Button Classes="sort-header"
+                                                        Command="{Binding FileList.SortByCommand}"
+                                                        CommandParameter="{x:Static vm:SortColumns.RowStatus}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="Status" />
+                                                                <TextBlock Classes="sort-arrow"
+                                                                           Text="{Binding FileList.SortState, Converter={x:Static conv:SortArrowConverter.Instance}, ConverterParameter={x:Static vm:SortColumns.RowStatus}}" />
+                                                        </StackPanel>
+                                                </Button>
+                                        </TableViewColumn.Header>
+
+                                        <TableViewColumn.CellTemplate>
+                                                <DataTemplate x:DataType="vm:FileRowViewModel">
+                                                        <TextBlock Text="{Binding RowStatus}" />
+                                                </DataTemplate>
+                                        </TableViewColumn.CellTemplate>
+                                </TableViewColumn>
+
+                                <!-- Error -->
+                                <TableViewColumn Width="2*">
+                                        <TableViewColumn.Header>
+                                                <Button Classes="sort-header"
+                                                        Command="{Binding FileList.SortByCommand}"
+                                                        CommandParameter="{x:Static vm:SortColumns.ErrorDescription}">
+                                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                                                <TextBlock Text="Error" />
+                                                                <TextBlock Classes="sort-arrow"
+                                                                           Text="{Binding FileList.SortState, Converter={x:Static conv:SortArrowConverter.Instance}, ConverterParameter={x:Static vm:SortColumns.ErrorDescription}}" />
+                                                        </StackPanel>
+                                                </Button>
+                                        </TableViewColumn.Header>
+
+                                        <TableViewColumn.CellTemplate>
+                                                <DataTemplate x:DataType="vm:FileRowViewModel">
+                                                        <TextBlock Text="{Binding ErrorMessage}" />
+                                                </DataTemplate>
+                                        </TableViewColumn.CellTemplate>
+                                </TableViewColumn>
+
+                        </TableView.Columns>
+                </TableView>
+        </Border>
 
 </Grid>
 </Window>

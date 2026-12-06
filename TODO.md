@@ -33,6 +33,8 @@
 - [ ] Naming convention.
 - [ ] Threading: the preview and the rename run on the UI thread, a long rename freezes the window.
 - [ ] Include files' checkboxes into pipeline.
+- [ ] `RelayCommandAsync` catch exceptions
+- [ ] Adding folder adds all containtment
 
 ## Rules of the house
 

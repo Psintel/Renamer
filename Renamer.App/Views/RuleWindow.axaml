@@ -18,7 +18,8 @@
         <TabItem Header="Remove">
             <ScrollViewer>
                 <StackPanel Margin="24" Spacing="20">
-                    
+
+                    <!-- Откуда удалять -->
                     <StackPanel Spacing="8">
                         <TextBlock
                             Text="Start"
@@ -63,7 +64,8 @@
                                 Text="{Binding Separator}"/>
                         </Grid>
                     </StackPanel>
-                    
+
+                    <!-- Сколько / до какого места -->
                     <StackPanel Spacing="8">
                         <TextBlock
                             Text="End"
@@ -116,7 +118,8 @@
                                 IsChecked="{Binding ToTheEnd}"/>
                         </Grid>
                     </StackPanel>
-                    
+
+                    <!-- Дополнительные параметры -->
                     <StackPanel Spacing="8">
                         <TextBlock
                             Text="Options"

@@ -1,0 +1,149 @@
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using Avalonia.Data.Converters;
+using Renamer.App.Models;
+using Renamer.App.Services;
+using Renamer.App.ViewModels;
+
+namespace Renamer.Tests.Renamer.App.Tests;
+
+public class FileListViewModel_Tests
+{
+    [Fact]
+    public void SortingByOriginalPath_OrdersRowsAscending()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFile("/tmp/b.txt");
+        viewModel.AddFile("/tmp/a.txt");
+
+        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+
+        Assert.Equal(
+            new[] { Path.GetFullPath("/tmp/a.txt"), Path.GetFullPath("/tmp/b.txt") },
+            viewModel.Files.Select(x => x.OriginalPath));
+
+        Assert.Equal(SortColumns.OriginalPath, viewModel.SortState.Column);
+        Assert.False(viewModel.SortState.Descending);
+    }
+
+    [Fact]
+    public void SortingByTheSameColumnTwice_OrdersRowsDescending()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFile("/tmp/b.txt");
+        viewModel.AddFile("/tmp/a.txt");
+
+        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+
+        Assert.Equal(
+            new[] { Path.GetFullPath("/tmp/b.txt"), Path.GetFullPath("/tmp/a.txt") },
+            viewModel.Files.Select(x => x.OriginalPath));
+
+        Assert.True(viewModel.SortState.Descending);
+    }
+
+    [Fact]
+    public void SortingByAnotherColumn_StartsFromTheBeginning()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFile("/tmp/a.txt");
+        viewModel.AddFile("/tmp/b.txt");
+
+        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+        viewModel.SortByCommand.Execute(SortColumns.NewPath);
+
+        Assert.False(viewModel.SortState.Descending);
+        Assert.Equal(SortColumns.NewPath, viewModel.SortState.Column);
+    }
+
+    [Fact]
+    public void AddingAFile_PutsItIntoTheSortedPosition()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFile("/tmp/b.txt");
+        viewModel.AddFile("/tmp/c.txt");
+
+        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+
+        viewModel.AddFile("/tmp/a.txt");
+
+        Assert.Equal(
+            new[]
+            {
+                Path.GetFullPath("/tmp/a.txt"),
+                Path.GetFullPath("/tmp/b.txt"),
+                Path.GetFullPath("/tmp/c.txt")
+            },
+            viewModel.Files.Select(x => x.OriginalPath));
+    }
+
+    [Fact]
+    public void SortingKeepsTheSelectedRows()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFile("/tmp/b.txt");
+        viewModel.AddFile("/tmp/a.txt");
+
+        var row = viewModel.Files.First();
+
+        row.IsSelected = false;
+
+        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+
+        Assert.False(viewModel.Files.Last().IsSelected);
+        Assert.Equal(1, viewModel.SelectedCount);
+    }
+
+    [Fact]
+    public void SortArrowConverter_ShowsTheArrowOfTheSortedColumnOnly()
+    {
+        IValueConverter converter = SortArrowConverter.Instance;
+
+        var state = new SortState(SortColumns.OriginalPath, false);
+
+        Assert.Equal(
+            "\u25B2",
+            converter.Convert(state, typeof(string), SortColumns.OriginalPath, CultureInfo.InvariantCulture));
+
+        Assert.Equal(
+            string.Empty,
+            converter.Convert(state, typeof(string), SortColumns.NewPath, CultureInfo.InvariantCulture));
+
+        var descending = new SortState(SortColumns.OriginalPath, true);
+
+        Assert.Equal(
+            "\u25BC",
+            converter.Convert(descending, typeof(string), SortColumns.OriginalPath, CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void SortArrowConverter_WorksWithAMultiBinding()
+    {
+        IMultiValueConverter converter = SortArrowConverter.Instance;
+
+        var values = new List<object?>
+        {
+            new SortState(SortColumns.OriginalPath, false),
+            SortColumns.OriginalPath
+        };
+
+        Assert.Equal(
+            "\u25B2",
+            converter.Convert(values, typeof(string), null, CultureInfo.InvariantCulture));
+
+        values[1] = SortColumns.NewPath;
+
+        Assert.Equal(
+            string.Empty,
+            converter.Convert(values, typeof(string), null, CultureInfo.InvariantCulture));
+    }
+}

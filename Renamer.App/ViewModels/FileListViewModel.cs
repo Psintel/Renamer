@@ -4,7 +4,8 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
-using CommunityToolkit.Mvvm.Input;
+using System.Windows.Input;
+using Renamer.App.Commands;
 using Renamer.App.Models;
 using Renamer.Application.Models;
 using Renamer.Application.Services;
@@ -15,34 +16,14 @@ namespace Renamer.App.ViewModels;
 public class FileListViewModel : ViewModelBase, IDisposable
 {
     public event EventHandler? FilesChanged;
-
     private readonly ObservableCollection<FileRowViewModel> _files = new();
     public ReadOnlyObservableCollection<FileRowViewModel> Files { get; }
     
-    private string? _sortColumn;
-    public string? SortColumn
-    {
-        get => _sortColumn;
-        private set { if (SetField(ref _sortColumn, value)) OnPropertyChanged(nameof(SortState)); }
-    }
-
-    private bool _sortDescending;
-    public bool SortDescending
-    {
-        get => _sortDescending;
-        private set { if (SetField(ref _sortDescending, value)) OnPropertyChanged(nameof(SortState)); }
-    }
-    
-    public string SortState => $"{SortColumn}:{SortDescending}";
-
-    public IRelayCommand<string> SortByCommand { get; }
-
     public FileListViewModel()
     {
         Files = new ReadOnlyObservableCollection<FileRowViewModel>(_files);
         SortByCommand = new RelayCommand<string>(SortBy);
     }
-
     private int _selectedCount;
     public int SelectedCount
     {
@@ -50,36 +31,57 @@ public class FileListViewModel : ViewModelBase, IDisposable
         private set => SetField(ref _selectedCount, value);
     }
 
+    private FileRowViewModel? _selectedFile;
+    public FileRowViewModel? SelectedFile
+    {
+        get => _selectedFile;
+        set => SetField(ref _selectedFile, value);
+    }
+    
+    private SortState _sortState = new(null, false);
+    public SortState SortState
+    {
+        get => _sortState;
+        private set => SetField(ref _sortState, value);
+    }
+    
+    public ICommand SortByCommand { get; }
+
     public void AddFile(string path)
     {
         var fullPath = Path.GetFullPath(path);
-
+        
         if (_files.Any(x => PathComparison.Comparer.Equals(x.OriginalPath, fullPath)))
         {
             return;
         }
 
         var row = new FileRowViewModel(fullPath);
+
         row.PropertyChanged += OnRowPropertyChanged;
+
         _files.Add(row);
-        ApplySort(); 
+        
+        ApplySort();
 
         RefreshSelectedCount();
-
+        
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
+
 
     public void DeleteSelected()
     {
         var rows = _files.Where(x => x.IsSelected).ToList();
+
         foreach (var row in rows)
         {
             row.PropertyChanged -= OnRowPropertyChanged;
             _files.Remove(row);
         }
-
+        
         RefreshSelectedCount();
-
+        
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -102,16 +104,16 @@ public class FileListViewModel : ViewModelBase, IDisposable
     public void Update(PreviewResult preview)
     {
         var rows = _files.ToDictionary(x => x.OriginalPath, PathComparison.Comparer);
-
+        
         foreach (var item in preview.Items)
         {
             if (!rows.TryGetValue(item.OriginalPath, out var row))
             {
                 continue;
             }
-
+            
             row.NewPath = item.NewPath;
-
+            
             row.RowStatus = item.Status switch
             {
                 RenameStatus.Failed => RowStatus.Failed,
@@ -119,74 +121,43 @@ public class FileListViewModel : ViewModelBase, IDisposable
                 RenameStatus.Success => RowStatus.Success,
                 _ => RowStatus.Pending
             };
+
             row.ErrorMessage = item.RuleError?.Message;
             row.FailedRule = item.Status == RenameStatus.Failed ? item.RuleName : null;
             row.IsConflict = item.IsConflict;
         }
-        
+
+        // The order of the list can depend on the preview, so the list is sorted again.
         ApplySort();
-        
+
+        // FilesChanged is not raised here on purpose: Update only refreshes the
+        // preview of the already known files, it does not change the file list.
+        // Raising it would send the notification straight back into the preview
+        // that produced this result and loop until the stack overflows.
     }
-    
+    private void RefreshSelectedCount()
+    {
+        SelectedCount = _files.Count(f => f.IsSelected);
+    }
 
     private void SortBy(string? column)
     {
-        if (column is null)
+        if (string.IsNullOrEmpty(column))
         {
             return;
         }
 
-        if (SortColumn == column)
-        {
-            SortDescending = !SortDescending;
-        }
-        else
-        {
-            SortColumn = column;
-            SortDescending = false; 
-        }
+        var descending = SortState.Column == column && !SortState.Descending;
+
+        SortState = new SortState(column, descending);
 
         ApplySort();
     }
 
-    private Comparison<FileRowViewModel>? CreateComparison()
-    {
-        if (SortColumn is null)
-        {
-            return null;
-        }
-
-        Comparison<FileRowViewModel>? ascending = SortColumn switch
-        {
-            SortColumns.OriginalPath => (a, b) => string.Compare(a.OriginalPath, b.OriginalPath, PathComparison.Mode),
-            SortColumns.NewPath      => (a, b) => string.Compare(a.NewPath, b.NewPath, PathComparison.Mode),
-            SortColumns.RowStatus    => (a, b) => a.RowStatus.CompareTo(b.RowStatus),
-            SortColumns.ErrorMessage => (a, b) => CompareNullsLast(a.ErrorMessage, b.ErrorMessage),
-            _ => null
-        };
-
-        if (ascending is null)
-        {
-            return null;
-        }
-
-        return SortDescending
-            ? (a, b) => ascending(b, a)
-            : ascending;
-    }
-        
-    private static int CompareNullsLast(string? x, string? y)
-        => (x is null, y is null) switch
-        {
-            (true, true)   => 0,
-            (true, false)  => 1,
-            (false, true)  => -1,
-            _              => string.Compare(x, y, PathComparison.Mode)
-        };
-
     private void ApplySort()
     {
         var comparison = CreateComparison();
+
         if (comparison is null)
         {
             return;
@@ -195,10 +166,11 @@ public class FileListViewModel : ViewModelBase, IDisposable
         var sorted = _files
             .OrderBy(f => f, Comparer<FileRowViewModel>.Create(comparison))
             .ToList();
-        
+
         for (var i = 0; i < sorted.Count; i++)
         {
             var current = _files.IndexOf(sorted[i]);
+
             if (current != i)
             {
                 _files.Move(current, i);
@@ -206,9 +178,36 @@ public class FileListViewModel : ViewModelBase, IDisposable
         }
     }
 
-    private void RefreshSelectedCount()
+    private Comparison<FileRowViewModel>? CreateComparison()
     {
-        SelectedCount = _files.Count(f => f.IsSelected);
+        Comparison<FileRowViewModel>? ascending = SortState.Column switch
+        {
+            SortColumns.OriginalPath => (a, b) => PathComparison.Comparer.Compare(a.OriginalPath, b.OriginalPath),
+            SortColumns.NewPath => (a, b) => PathComparison.Comparer.Compare(a.NewPath, b.NewPath),
+            SortColumns.RowStatus => (a, b) => a.RowStatus.CompareTo(b.RowStatus),
+            SortColumns.ErrorDescription => (a, b) => CompareNullsLast(a.ErrorMessage, b.ErrorMessage),
+            _ => null
+        };
+
+        if (ascending is null)
+        {
+            return null;
+        }
+
+        return SortState.Descending
+            ? (a, b) => ascending(b, a)
+            : ascending;
+    }
+
+    private static int CompareNullsLast(string? x, string? y)
+    {
+        return (x is null, y is null) switch
+        {
+            (true, true) => 0,
+            (true, false) => 1,
+            (false, true) => -1,
+            _ => PathComparison.Comparer.Compare(x, y)
+        };
     }
 
     private void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs e)

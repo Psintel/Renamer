@@ -13,7 +13,7 @@ using Renamer.Infrastructure.FileSystem;
 
 namespace Renamer.App;
 
-public class App : Avalonia.Application
+public partial class App : Avalonia.Application
 {
     public static IServiceProvider Services { get; private set; } = null!;
 
