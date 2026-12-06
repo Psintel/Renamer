@@ -47,25 +47,19 @@ public class FileListViewModel : ViewModelBase, IDisposable
     
     public ICommand SortByCommand { get; }
 
-    public void AddFile(string path)
+    public void AddFiles(IEnumerable<string> paths)
     {
-        var fullPath = Path.GetFullPath(path);
-        
-        if (_files.Any(x => PathComparison.Comparer.Equals(x.OriginalPath, fullPath)))
-        {
-            return;
-        }
-
-        var row = new FileRowViewModel(fullPath);
-
-        row.PropertyChanged += OnRowPropertyChanged;
-
-        _files.Add(row);
-        
+        paths.Select(x => Path.GetFullPath(x))
+            .Except(_files.Select(x => x.OriginalPath))
+            .ToList()
+            .ForEach(x =>
+            {
+                var row = new FileRowViewModel(x);
+                row.PropertyChanged += OnRowPropertyChanged;
+                _files.Add(row);
+            });
         ApplySort();
-
         RefreshSelectedCount();
-        
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -83,22 +77,6 @@ public class FileListViewModel : ViewModelBase, IDisposable
         RefreshSelectedCount();
         
         FilesChanged?.Invoke(this, EventArgs.Empty);
-    }
-
-    public void SelectAll()
-    {
-        foreach (var row in _files)
-        {
-            row.IsSelected = true;
-        }
-    }
-
-    public void DeselectAll()
-    {
-        foreach (var row in _files)
-        {
-            row.IsSelected = false;
-        }
     }
 
     public void Update(PreviewResult preview)
@@ -127,13 +105,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
             row.IsConflict = item.IsConflict;
         }
 
-        // The order of the list can depend on the preview, so the list is sorted again.
         ApplySort();
-
-        // FilesChanged is not raised here on purpose: Update only refreshes the
-        // preview of the already known files, it does not change the file list.
-        // Raising it would send the notification straight back into the preview
-        // that produced this result and loop until the stack overflows.
     }
     private void RefreshSelectedCount()
     {

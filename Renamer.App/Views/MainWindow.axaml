@@ -103,47 +103,43 @@
             BorderBrush="Gray"
             BorderThickness="1"
             Padding="5">
-
-            <DataGrid
-                    ItemsSource="{Binding RuleList.Rules}"
-                    SelectedItem="{Binding RuleList.SelectedRule}"
-                    AutoGenerateColumns="False"
-                    IsReadOnly="False"
-                    SelectionMode="Single">
-
-            <DataGrid.Columns>
-
-                    <!--DataGridCheckBox doesn't work-->
-                    <DataGridTemplateColumn
-                            Header="Enabled"
-                            Width="70"
-                            CanUserSort="False">
-
-                            <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                            <CheckBox
-                                                    HorizontalAlignment="Center"
-                                                    IsChecked="{Binding IsEnabled, Mode=TwoWay}"/>
-                                    </DataTemplate>
-                            </DataGridTemplateColumn.CellTemplate>
-
-                    </DataGridTemplateColumn>
-
-                    <DataGridTextColumn
-                            Header="Rule"
-                            Binding="{Binding Name}"
-                            IsReadOnly="True"
-                            CanUserSort="False"/>
-
-                    <DataGridTextColumn
-                            Header="Description"
-                            Binding="{Binding Description}"
-                            IsReadOnly="True"
-                            CanUserSort="False"/>
-
-            </DataGrid.Columns>
-        </DataGrid>
-
+            <TableView ItemsSource="{Binding RuleList.Rules}"
+                       SelectedItem="{Binding RuleList.SelectedRule, Mode=TwoWay}"
+                       SelectionMode="Single">
+                    <TableView.Columns>
+                            <TableViewColumn Width="70">
+                                    <TableViewColumn.Header>
+                                            <TextBlock Text="Enabled"/>
+                                    </TableViewColumn.Header>
+                                    <TableViewColumn.CellTemplate>
+                                            <DataTemplate x:DataType="vm:RuleRowViewModel">
+                                                    <CheckBox HorizontalAlignment="Center"
+                                                              IsChecked="{Binding IsEnabled, Mode=TwoWay}"/>
+                                            </DataTemplate>
+                                    </TableViewColumn.CellTemplate>
+                            </TableViewColumn>
+                            <TableViewColumn Width="120">
+                                    <TableViewColumn.Header>
+                                            <TextBlock Text="Rule"/>
+                                    </TableViewColumn.Header>
+                                    <TableViewColumn.CellTemplate>
+                                            <DataTemplate x:DataType="vm:RuleRowViewModel">
+                                                    <TextBlock Text="{Binding Name}"/>
+                                            </DataTemplate>
+                                    </TableViewColumn.CellTemplate>
+                            </TableViewColumn>
+                            <TableViewColumn Width="1*">
+                                    <TableViewColumn.Header>
+                                            <TextBlock Text="Description"/>
+                                    </TableViewColumn.Header>
+                                    <TableViewColumn.CellTemplate>
+                                            <DataTemplate x:DataType="vm:RuleRowViewModel">
+                                                    <TextBlock Text="{Binding Description}"/>
+                                            </DataTemplate>
+                                    </TableViewColumn.CellTemplate>
+                            </TableViewColumn>
+                    </TableView.Columns>
+            </TableView>
     </Border>
 
     <!-- ========================= -->
@@ -254,7 +250,7 @@
 
                                         <TableViewColumn.CellTemplate>
                                                 <DataTemplate x:DataType="vm:FileRowViewModel">
-                                                        <TextBlock Text="{Binding ErrorMessage}" />
+                                                        <TextBlock Text="{Binding ErrorDescription}" />
                                                 </DataTemplate>
                                         </TableViewColumn.CellTemplate>
                                 </TableViewColumn>

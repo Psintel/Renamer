@@ -84,12 +84,9 @@ public class RuleListViewModel : ViewModelBase
         if (oldIndex < 0 || oldIndex >= _rules.Count)
             return;
 
-        var item = _rules[oldIndex];
-
-        _rules.RemoveAt(oldIndex);
-        _rules.Insert(newIndex, item);
-
-        SelectedRule = item;
+        var selected = SelectedRule;
+        _rules.Move(oldIndex, newIndex);
+        SelectedRule = selected;
 
         RulesChanged?.Invoke(this, EventArgs.Empty);
     }

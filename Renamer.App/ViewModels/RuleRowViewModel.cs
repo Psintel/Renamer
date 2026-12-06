@@ -7,14 +7,6 @@ namespace Renamer.App.ViewModels;
 public class RuleRowViewModel : ViewModelBase
 {
     public RuleDto Rule { get; private set; }
-    
-    private bool _isSelected;
-
-    public bool IsSelected
-    {
-        get => _isSelected; 
-        set => SetField(ref  _isSelected, value);
-    }
 
     private bool _isEnabled;
     public bool IsEnabled

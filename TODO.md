@@ -17,7 +17,6 @@
 - [ ] `RenameBatchExecutor.CanExecuteBatch` checks only the destination of the first operation of
       a batch, the rest of the chain is discovered as a failure in the middle of the rename.
 - [ ] `RenameService.Execute` throws an `IOException` on collisions — decide what the UI does with it.
-- [ ] `FileListViewModel.AddFile` calls `Path.GetFullPath` without handling an invalid path.
 
 ## Rules
 
@@ -34,7 +33,6 @@
 - [ ] Threading: the preview and the rename run on the UI thread, a long rename freezes the window.
 - [ ] Include files' checkboxes into pipeline.
 - [ ] `RelayCommandAsync` catch exceptions
-- [ ] Adding folder adds all containtment
 
 ## Rules of the house
 

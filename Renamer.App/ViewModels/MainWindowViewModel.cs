@@ -70,10 +70,7 @@ public class MainWindowViewModel : ViewModelBase
     {
         var files = await _fileDialogService.OpenFilesAsync();
 
-        foreach (var file in files)
-        {
-            FileList.AddFile(file);
-        }
+        FileList.AddFiles(files);
     }
 
     private void RemoveFiles()

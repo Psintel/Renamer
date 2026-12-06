@@ -21,9 +21,7 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
     {
         OnPropertyChanged(nameof(FromPosition));
         OnPropertyChanged(nameof(FromSeparator));
-
-        // The mode decides which of the inputs is required, so the inputs that
-        // changed their meaning have to be validated again.
+        
         ValidateProperty(Position, nameof(Position));
         ValidateProperty(Separator, nameof(Separator));
     }
