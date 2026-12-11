@@ -36,6 +36,18 @@
       name group, including files that are not moving — decide who is guilty.
       Done: only the files that are really renamed are guilty, a file that
       keeps its name is the victim of the conflict.
+- [x] The conflict is visible only as the text of the "Error" column — the row
+      itself does not stand out. Done: the cells of the row carry the classes
+      bound to the status of the row (`IsConflicted`, `IsFailed`), a conflicted
+      row is amber, a failed row is red. The headless window test checks that
+      the row of the conflict carries the class and the row without the
+      conflict does not.
+- [x] The rename refuses to start when the preview has conflicts and offers no
+      way to rename the rest of the files. Done: the dialog of the conflicts
+      asks "Rename the rest" or "Cancel". On the confirmation the conflicted
+      paths are excluded from the request of the execution, their rows keep the
+      name with the status `Skipped` and the reason, and the summary reports
+      them ("Conflicts skipped: N").
 
 ## Files pipeline
 - [x] Excluded files (checkbox off): reset NewPath to OriginalPath and show
