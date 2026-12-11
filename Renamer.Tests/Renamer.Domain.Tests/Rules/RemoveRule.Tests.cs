@@ -269,6 +269,23 @@ public class RemoveRule_Tests
     }
 
     [Fact]
+    public void Apply_CountIsGreaterThanTheName_ReturnsFailed()
+    {
+        var options = new RemoveRuleOptions
+        {
+            ModeFrom = RemoveModeFrom.Position,
+            Position = 0,
+            ModeTo = RemoveModeTo.Count,
+            Count = 100
+        };
+        var result = ApplyRule("Document.docx", options);
+
+        Assert.Equal(RenameStatus.Failed, result.Status);
+        Assert.Equal(RuleErrorCode.InvalidRange, result.Error.Code);
+        Assert.Equal("End index is outside the valid range", result.Error.Message);
+    }
+
+    [Fact]
     public void Apply_RemovesWholeName_ReturnsFailed()
     {
         var options = new RemoveRuleOptions

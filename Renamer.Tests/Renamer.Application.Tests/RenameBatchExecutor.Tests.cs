@@ -5,7 +5,7 @@ using Renamer.Application.Services;
 
 namespace Renamer.Tests.Renamer.Application.Tests;
 
-public class Application_RenameBatchExecutor_Tests
+public class RenameBatchExecutor_Tests
 {
     //Disable CanExecute (get real filesystem not mock)
     [Fact]

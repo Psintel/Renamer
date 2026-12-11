@@ -154,6 +154,19 @@ public class FileListViewModel_Tests
     }
 
     [Fact]
+    public void AddFiles_WithAnInvalidPath_IgnoresThePath()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFiles([""]);
+        viewModel.AddFiles([Path.GetFullPath("/photo/test.txt")]);
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(Path.GetFullPath("/photo/test.txt"), row.OriginalPath);
+    }
+
+    [Fact]
     public void Update_WithConflict_ShowsTheConflictInTheRow()
     {
         var viewModel = new FileListViewModel();

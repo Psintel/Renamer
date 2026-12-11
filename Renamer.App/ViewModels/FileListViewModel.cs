@@ -52,7 +52,9 @@ public class FileListViewModel : ViewModelBase, IDisposable
     public void AddFiles(IEnumerable<string> paths)
     {
         paths
-            .Select(x => Path.GetFullPath(x))
+            .Select(TryGetFullPath)
+            .Where(x => x is not null)
+            .Select(x => x!)
             .Except(_files.Select(x => x.OriginalPath))
             .ToList()
             .ForEach(x =>
@@ -64,6 +66,28 @@ public class FileListViewModel : ViewModelBase, IDisposable
         ApplySort();
         RefreshSelectedCount();
         FilesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>
+    /// The full path of the file, or null when the path is not a path of the file system.
+    /// </summary>
+    /// <remarks>
+    /// The path can be invalid (it comes from the outside), then there is no file to add.
+    /// The rejected paths are not reported yet, the notification system will do it.
+    /// </remarks>
+    private static string? TryGetFullPath(string path)
+    {
+        try
+        {
+            return Path.GetFullPath(path);
+        }
+        catch (Exception ex) when (
+            ex is ArgumentException
+            or NotSupportedException
+            or PathTooLongException)
+        {
+            return null;
+        }
     }
 
     public void DeleteSelected()

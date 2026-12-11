@@ -26,10 +26,15 @@
       Done: the column, the sort key and the comparison use ErrorDescription.
 
 ## Tests
-- [ ] RemoveRule: Count greater than name length → Failed
+- [x] RemoveRule: Count greater than name length → Failed
       "End index is outside the valid range" (fix the Q2 contract).
+      Done: the rule already failed that way, the contract is pinned by a test now
+      (`Apply_CountIsGreaterThanTheName_ReturnsFailed`).
 
 ## Preview performance
-- [ ] Preview is synchronous and runs on every checkbox tick / file add —
+- [x] Preview is synchronous and runs on every checkbox tick / file add —
       debounce or throttle once disk checks land in preview (pairs with
       the threading item).
+      Done: the preview is scheduled (`IPreviewScheduler`), a burst of changes
+      costs one preview instead of one preview per change. The preview itself
+      still runs on the UI thread — see the threading item.
