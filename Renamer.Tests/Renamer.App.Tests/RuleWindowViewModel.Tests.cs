@@ -1,3 +1,4 @@
+using System.Linq;
 using Renamer.App.ViewModels.RuleViewModels;
 using Renamer.Application.DTOs;
 using Renamer.Domain.Rules.InsertRule;
@@ -24,8 +25,21 @@ public class RuleWindowViewModel_Tests
         };
     }
 
+    private static RuleDto CreateInsertRule()
+    {
+        return new RuleDto
+        {
+            Options = new InsertRuleOptions
+            {
+                Position = 1,
+                Text = "-"
+            },
+            IsEnabled = true
+        };
+    }
+
     [Fact]
-    public void TheRulesOfTheList_AreTheRulesOfTheWindow()
+    public void TheRulesOfTheRename_AreTheRulesOfTheWindow()
     {
         var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
 
@@ -34,72 +48,109 @@ public class RuleWindowViewModel_Tests
     }
 
     [Fact]
-    public void TheSelectedRule_IsTheFirstOne()
-    {
-        var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
-
-        Assert.NotNull(viewModel.SelectedRule);
-        Assert.NotNull(viewModel.Editor);
-        Assert.True(viewModel.HasEditor);
-    }
-
-    [Fact]
-    public void AddingARule_AddsTheKindOfTheRule()
+    public void TheListOfTheAvailableRules_OffersEveryKind()
     {
         var viewModel = new RuleWindowViewModel([]);
 
-        viewModel.AddRule("Insert");
-
-        Assert.Single(viewModel.Rules);
-        Assert.Equal("Insert", viewModel.Rules[0].Title);
-        Assert.Equal(viewModel.Rules[0], viewModel.SelectedRule);
-    }
-
-    [Fact]
-    public void EveryKindOfTheRule_CanBeAdded()
-    {
-        var viewModel = new RuleWindowViewModel([]);
-
-        foreach (var kind in RuleKinds.All)
-            viewModel.AddRule(kind.Title);
-
-        Assert.Equal(3, viewModel.Rules.Count);
         Assert.Equal(
             new[] { "Remove", "Insert", "Replace" },
-            viewModel.Rules.Select(x => x.Title).ToArray());
+            viewModel.AvailableKinds.Select(x => x.Title).ToArray());
     }
 
     [Fact]
-    public void DeletingTheRule_RemovesItFromTheList()
+    public void WithoutTheIndex_NoRuleIsBeingChanged()
     {
         var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
 
-        viewModel.DeleteRuleCommand.Execute(null);
-
-        Assert.Empty(viewModel.Rules);
         Assert.Null(viewModel.SelectedRule);
+        Assert.Null(viewModel.Editor);
+        Assert.False(viewModel.HasEditor);
+        Assert.Equal(string.Empty, viewModel.CurrentRuleTitle);
+        Assert.Equal(string.Empty, viewModel.CurrentRuleDescription);
     }
 
     [Fact]
-    public void TheRules_CanBeMoved()
+    public void TheRuleOfTheIndex_IsTheRuleThatIsBeingChanged()
+    {
+        var viewModel = new RuleWindowViewModel(
+            [CreateRemoveRule(), CreateInsertRule()],
+            1);
+
+        Assert.NotNull(viewModel.SelectedRule);
+        Assert.Equal("Insert", viewModel.SelectedRule!.Title);
+        Assert.IsType<InsertRuleEditorViewModel>(viewModel.Editor);
+        Assert.True(viewModel.HasEditor);
+        Assert.Equal("Insert", viewModel.CurrentRuleTitle);
+    }
+
+    [Fact]
+    public void TheCatalogue_AlwaysHasAChosenKind()
     {
         var viewModel = new RuleWindowViewModel([]);
 
-        viewModel.AddRule("Remove");
-        viewModel.AddRule("Insert");
+        Assert.NotNull(viewModel.SelectedKind);
+        Assert.Equal("Remove", viewModel.SelectedKind!.Title);
+    }
 
-        viewModel.SelectedRule = viewModel.Rules[0];
+    [Fact]
+    public void TheCatalogue_ShowsTheKindOfTheRuleThatIsBeingChanged()
+    {
+        var viewModel = new RuleWindowViewModel(
+            [CreateRemoveRule(), CreateInsertRule()],
+            1);
 
-        Assert.True(viewModel.MoveDownCommand.CanExecute(null));
+        Assert.NotNull(viewModel.SelectedKind);
+        Assert.Equal("Insert", viewModel.SelectedKind!.Title);
+    }
 
-        viewModel.MoveDownCommand.Execute(null);
+    [Fact]
+    public void ChoosingAnotherKind_DoesNotChangeTheRuleThatIsBeingChanged()
+    {
+        var viewModel = new RuleWindowViewModel([CreateRemoveRule()], 0);
 
+        viewModel.SelectedKind = RuleKinds.FindByTitle("Replace");
+
+        Assert.NotNull(viewModel.SelectedRule);
+        Assert.Equal("Remove", viewModel.SelectedRule!.Title);
+        Assert.IsType<RemoveRuleEditorViewModel>(viewModel.Editor);
+    }
+
+    [Fact]
+    public void TheKindWithoutAName_DoesNotBreakTheCatalogue()
+    {
+        var viewModel = new RuleWindowViewModel([]);
+
+        viewModel.SelectedKind = null;
+
+        Assert.NotNull(viewModel.SelectedKind);
+        Assert.Equal("Remove", viewModel.SelectedKind!.Title);
+    }
+
+    [Fact]
+    public void AddingTheChosenKind_AddsARuleOfThatKind()
+    {
+        var viewModel = new RuleWindowViewModel([]);
+
+        viewModel.SelectedKind = RuleKinds.FindByTitle("Insert");
+
+        viewModel.AddRuleCommand.Execute(null);
+
+        Assert.Single(viewModel.Rules);
         Assert.Equal("Insert", viewModel.Rules[0].Title);
-        Assert.Equal("Remove", viewModel.Rules[1].Title);
+        Assert.Same(viewModel.Rules[0], viewModel.SelectedRule);
+    }
 
-        viewModel.MoveUpCommand.Execute(null);
+    [Fact]
+    public void TheSameKind_CanBeAddedMoreThanOnce()
+    {
+        var viewModel = new RuleWindowViewModel([]);
 
-        Assert.Equal("Remove", viewModel.Rules[0].Title);
+        viewModel.SelectedKind = RuleKinds.FindByTitle("Remove");
+
+        viewModel.AddRuleCommand.Execute(null);
+        viewModel.AddRuleCommand.Execute(null);
+
+        Assert.Equal(2, viewModel.Rules.Count);
     }
 
     [Fact]
@@ -107,7 +158,8 @@ public class RuleWindowViewModel_Tests
     {
         var viewModel = new RuleWindowViewModel([]);
 
-        viewModel.AddRule("Insert");
+        // The rule without the text is not ready.
+        viewModel.AddRule(RuleKinds.FindByTitle("Insert"));
 
         Assert.False(viewModel.CanApply);
         Assert.True(viewModel.HasApplyBlockReason);
@@ -125,9 +177,25 @@ public class RuleWindowViewModel_Tests
     }
 
     [Fact]
+    public void TheApplyButton_IsBlocked_Again_WhenTheSettingsBecomeWrong()
+    {
+        var viewModel = new RuleWindowViewModel([CreateRemoveRule()], 0);
+
+        Assert.True(viewModel.CanApply);
+
+        var editor = (RemoveRuleEditorViewModel)viewModel.Editor!;
+
+        editor.Position = null;
+
+        Assert.False(viewModel.CanApply);
+        Assert.True(viewModel.HasApplyBlockReason);
+        Assert.Contains("Apply is blocked", viewModel.ApplyBlockReason);
+    }
+
+    [Fact]
     public void TheSettingsOfTheRule_AreTheSettingsOfTheList()
     {
-        var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+        var viewModel = new RuleWindowViewModel([CreateRemoveRule()], 0);
 
         var editor = (RemoveRuleEditorViewModel)viewModel.Editor!;
 
@@ -147,7 +215,7 @@ public class RuleWindowViewModel_Tests
     {
         var rule = CreateRemoveRule();
 
-        var viewModel = new RuleWindowViewModel([rule]);
+        var viewModel = new RuleWindowViewModel([rule], 0);
 
         var editor = (RemoveRuleEditorViewModel)viewModel.Editor!;
 
@@ -160,25 +228,39 @@ public class RuleWindowViewModel_Tests
     [Fact]
     public void TheDescriptionOfTheRule_FollowsTheSettings()
     {
-        var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+        var viewModel = new RuleWindowViewModel([CreateRemoveRule()], 0);
 
         Assert.Equal("From position 1, remove 1 chars", viewModel.Rules[0].Description);
+        Assert.Equal("From position 1, remove 1 chars", viewModel.CurrentRuleDescription);
 
         var editor = (RemoveRuleEditorViewModel)viewModel.Editor!;
 
         editor.Count = 5;
 
         Assert.Equal("From position 1, remove 5 chars", viewModel.Rules[0].Description);
+        Assert.Equal("From position 1, remove 5 chars", viewModel.CurrentRuleDescription);
     }
 
     [Fact]
-    public void TheEditorOfTheSelectedRule_IsThePanelOfTheKind()
+    public void TheDescriptionOfTheRuleThatIsNotChanged_StaysTheSame()
     {
-        var viewModel = new RuleWindowViewModel([]);
+        var viewModel = new RuleWindowViewModel(
+            [CreateRemoveRule(), CreateInsertRule()],
+            0);
 
-        viewModel.AddRule("Replace");
+        var editor = (RemoveRuleEditorViewModel)viewModel.Editor!;
 
-        Assert.IsType<ReplaceRuleEditorViewModel>(viewModel.Editor);
+        editor.Count = 5;
+
+        Assert.Equal("From position 1, remove 5 chars", viewModel.CurrentRuleDescription);
+    }
+
+    [Fact]
+    public void TheEditorOfTheRule_IsThePanelOfItsKind()
+    {
+        var viewModel = new RuleWindowViewModel([CreateInsertRule()], 0);
+
+        Assert.IsType<InsertRuleEditorViewModel>(viewModel.Editor);
     }
 
     [Fact]
@@ -186,10 +268,95 @@ public class RuleWindowViewModel_Tests
     {
         var viewModel = new RuleWindowViewModel([]);
 
-        viewModel.AddRule("Insert");
+        viewModel.AddRule(RuleKinds.FindByTitle("Insert"));
 
         var options = Assert.IsType<InsertRuleOptions>(viewModel.Rules[0].Options);
 
         Assert.Equal("insert", options.Key);
+    }
+
+    [Fact]
+    public void TheSummary_TellsHowManyRulesTheRenameHas()
+    {
+        var viewModel = new RuleWindowViewModel([]);
+
+        Assert.Equal("0 rules in the rename", viewModel.RulesSummary);
+
+        viewModel.AddRule(RuleKinds.FindByTitle("Remove"));
+
+        Assert.Equal("1 rule in the rename", viewModel.RulesSummary);
+
+        viewModel.AddRule(RuleKinds.FindByTitle("Remove"));
+
+        Assert.Equal("2 rules in the rename", viewModel.RulesSummary);
+    }
+
+    [Fact]
+    public void EveryKindOfTheRule_CanBeAdded()
+    {
+        var viewModel = new RuleWindowViewModel([]);
+
+        foreach (var kind in RuleKinds.All)
+            viewModel.AddRule(kind);
+
+        Assert.Equal(3, viewModel.Rules.Count);
+        Assert.Equal(
+            new[] { "Remove", "Insert", "Replace" },
+            viewModel.Rules.Select(x => x.Title).ToArray());
+    }
+
+    [Fact]
+    public void TheEditorOfTheReplaceKind_IsThePanelOfTheReplace()
+    {
+        var viewModel = new RuleWindowViewModel([]);
+
+        viewModel.AddRule(RuleKinds.FindByTitle("Replace"));
+
+        Assert.IsType<ReplaceRuleEditorViewModel>(viewModel.Editor);
+    }
+
+    [Fact]
+    public void TheRuleThatIsBeingChanged_CanBeChosen()
+    {
+        var viewModel = new RuleWindowViewModel(
+            [CreateRemoveRule(), CreateInsertRule()]);
+
+        viewModel.SelectedRule = viewModel.Rules[1];
+
+        Assert.IsType<InsertRuleEditorViewModel>(viewModel.Editor);
+        Assert.True(viewModel.HasEditor);
+        Assert.Equal("Insert", viewModel.CurrentRuleTitle);
+    }
+
+    [Fact]
+    public void TheRuleThatIsBeingChanged_CanBeUnchosen()
+    {
+        var viewModel = new RuleWindowViewModel([CreateRemoveRule()], 0);
+
+        viewModel.SelectedRule = null;
+
+        Assert.Null(viewModel.Editor);
+        Assert.False(viewModel.HasEditor);
+        Assert.Equal(string.Empty, viewModel.CurrentRuleTitle);
+    }
+
+    [Fact]
+    public void TheRulesOfTheApplication_AreNotChangedByTheWindow()
+    {
+        var rule = CreateRemoveRule();
+
+        var viewModel = new RuleWindowViewModel([rule], 0);
+
+        var editor = (RemoveRuleEditorViewModel)viewModel.Editor!;
+
+        editor.Position = 4;
+
+        var rules = viewModel.GetRules();
+
+        // The rules that the window gives back are copies: the application decides
+        // when they are used.
+        Assert.NotSame(rule.Options, rules[0].Options);
+        Assert.Equal(0, ((RemoveRuleOptions)rule.Options).Position);
+        Assert.Equal(3, ((RemoveRuleOptions)rules[0].Options).Position);
     }
 }

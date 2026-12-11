@@ -152,13 +152,18 @@
 
 ## The rules of the rename
 - [x] The window of one rule (it could only add a `Remove`) becomes the window of
-      all the rules: the list of the rules on the left, the settings of the selected
-      rule on the right.
-      Done: `RuleWindow` shows the list (`RuleWindowViewModel.Rules`) and the panel
-      of the selected rule. The rules of the rename live in that window, the main
-      window opens it with the button "Rules…" and takes the rules back when the
-      window is closed with Apply (the window works with its own copy of the
-      settings, so Cancel changes nothing).
+      all the rules: the kinds of the rules the application knows on the left, the
+      settings of the rule that is being changed on the right.
+      Done: `RuleWindow` shows the catalog of the available kinds
+      (`RuleWindowViewModel.AvailableKinds`) on the left and the panel of the
+      settings of the current rule on the right. A rule is added to the rename
+      with the button "Add" of the catalog, the same kind can be added more than
+      once. The table of the added rules is back in the main window
+      (`MainWindowViewModel.RuleList`): it shows every rule of the rename and
+      moves it up and down. The main window opens the window of the rules with
+      "Add Rule" and with "Edit Rule" and takes the rules back when the window is
+      closed with Apply (the window works with its own copy of the settings, so
+      Cancel changes nothing).
 - [x] The kinds of the rules were known through `switch` by the type of the
       settings: the factory of the rules, the description of a rule, the row of the
       list and the window of the rule all grew with every new kind of the rule.
@@ -194,9 +199,5 @@
       are not in this package: the kinds of the rules are ready for them, every
       new kind is one file with the rule, one file with the settings, one editor
       and one panel.
-- [ ] "Make a copy" is not a rule: it is an operation on the file and not only on
-      its name. It needs a product decision (where the copy goes, what happens to
-      the original) before it becomes a part of the pipeline.
-- [ ] The random string inside the `Insert` and the copy are not confirmed by the
-      user: the placement of the random string and the place of the copy in the
-      pipeline are still open.
+- [ ] The random string inside the `Insert` is not confirmed by the user: the
+      placement of the random string is still open.

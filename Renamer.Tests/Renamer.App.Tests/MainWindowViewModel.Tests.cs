@@ -15,6 +15,7 @@ using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
 using Renamer.Domain.Enums;
 using Renamer.Domain.Models;
+using Renamer.Domain.Rules.InsertRule;
 using Renamer.Domain.Rules.RemoveRule;
 using Renamer.Domain.Rules.RemoveRule.Modes;
 
@@ -752,6 +753,156 @@ public class MainWindowViewModel_Tests
         Assert.False(viewModel.IsBusy);
         Assert.True(viewModel.ExecuteCommand.CanExecute(null));
         Assert.True(viewModel.RemoveFilesCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void AddingARule_ShowsItInTheTable()
+    {
+        var viewModel = CreateViewModel(out _, out _);
+
+        viewModel.AddRule(CreateRemoveRule());
+
+        Assert.Single(viewModel.RuleList.Rules);
+        Assert.Equal("Remove", viewModel.RuleList.Rules[0].Name);
+    }
+
+    [Fact]
+    public void TheRulesOfTheRename_AreTheRulesOfTheTable()
+    {
+        var viewModel = CreateViewModel(out _, out _);
+
+        viewModel.AddRule(CreateRemoveRule());
+
+        var rules = viewModel.GetRules();
+
+        Assert.Single(rules);
+        Assert.Equal("remove", rules[0].Options.Key);
+    }
+
+    [Fact]
+    public void TheDeleteCommand_RemovesTheChosenRule()
+    {
+        var viewModel = CreateViewModel(out _, out _);
+
+        viewModel.AddRule(CreateRemoveRule());
+        viewModel.AddRule(CreateRemoveRule());
+
+        viewModel.RuleList.Select(0);
+
+        viewModel.DeleteRuleCommand.Execute(null);
+
+        Assert.Single(viewModel.RuleList.Rules);
+        Assert.Equal("Insert", viewModel.RuleList.Rules[0].Name);
+        Assert.Single(viewModel.GetRules());
+    }
+
+    [Fact]
+    public void TheUpCommand_MovesTheChosenRuleUp()
+    {
+        var viewModel = CreateViewModel(out _, out _);
+
+        viewModel.AddRule(CreateRemoveRule());
+        viewModel.AddRule(CreateInsertRule());
+
+        viewModel.RuleList.Select(1);
+
+        viewModel.MoveRuleUpCommand.Execute(null);
+
+        Assert.Equal("Insert", viewModel.RuleList.Rules[0].Name);
+    }
+
+    [Fact]
+    public void TheDownCommand_MovesTheChosenRuleDown()
+    {
+        var viewModel = CreateViewModel(out _, out _);
+
+        viewModel.AddRule(CreateRemoveRule());
+        viewModel.AddRule(CreateInsertRule());
+
+        viewModel.RuleList.Select(0);
+
+        viewModel.MoveRuleDownCommand.Execute(null);
+
+        Assert.Equal("Insert", viewModel.RuleList.Rules[0].Name);
+    }
+
+    [Fact]
+    public void TheChangeOfTheRules_RecalculatesThePreview()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            new Mock<IFileDialogService>().Object,
+            scheduler);
+
+        viewModel.FileList.AddFiles(["/tmp/a.txt"]);
+
+        scheduler.RunPending();
+
+        renameService.Verify(
+            x => x.Preview(It.IsAny<RenameRequest>()),
+            Times.Once);
+
+        viewModel.AddRule(CreateRemoveRule());
+
+        scheduler.RunPending();
+
+        renameService.Verify(
+            x => x.Preview(It.IsAny<RenameRequest>()),
+            Times.Exactly(2));
+    }
+
+    private static RuleDto CreateRemoveRule()
+    {
+        return new RuleDto
+        {
+            Options = new RemoveRuleOptions
+            {
+                ModeFrom = RemoveModeFrom.Position,
+                Position = 1,
+                ModeTo = RemoveModeTo.Count,
+                Count = 1
+            },
+            IsEnabled = true
+        };
+    }
+
+    private static RuleDto CreateInsertRule()
+    {
+        return new RuleDto
+        {
+            Options = new InsertRuleOptions
+            {
+                Position = 1,
+                Text = "-"
+            },
+            IsEnabled = true
+        };
+    }
+
+    private static MainWindowViewModel CreateViewModel(
+        out Mock<IRenameService> renameService,
+        out ManualPreviewScheduler scheduler)
+    {
+        renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        scheduler = new ManualPreviewScheduler();
+
+        return new MainWindowViewModel(
+            renameService.Object,
+            new Mock<IFileDialogService>().Object,
+            scheduler);
     }
 
     private sealed class FakeFileEnumerator : IFileEnumerator

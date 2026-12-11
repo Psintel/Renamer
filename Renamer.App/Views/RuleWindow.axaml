@@ -5,14 +5,14 @@
         xmlns:views="using:Renamer.App.Views.RuleEditors"
         x:DataType="vm:RuleWindowViewModel"
         Title="Rules"
-        Width="800" Height="560"
-        MinWidth="660" MinHeight="440"
+        Width="860" Height="560"
+        MinWidth="700" MinHeight="440"
         WindowStartupLocation="CenterOwner">
 
     <!--
         Every kind of the rule has its own panel of the settings. The window chooses the
-        panel by the kind of the selected rule, so a new kind of the rule does not change
-        the window.
+        panel by the kind of the rule that is being changed, so a new kind of the rule
+        does not change the window.
     -->
     <Window.DataTemplates>
         <DataTemplate DataType="vm:RemoveRuleEditorViewModel">
@@ -28,10 +28,10 @@
 
     <Grid RowDefinitions="*,Auto">
 
-        <Grid Grid.Row="0" ColumnDefinitions="300,*">
+        <Grid Grid.Row="0" ColumnDefinitions="260,*">
 
             <!-- ========================= -->
-            <!-- COLUMN 0 — the list of the rules -->
+            <!-- COLUMN 0 — the kinds of the rules that the application knows -->
             <!-- ========================= -->
             <Border Grid.Column="0"
                     BorderThickness="0,0,1,0"
@@ -41,79 +41,86 @@
                       Margin="12"
                       RowSpacing="8">
 
-                    <!-- The kind of the rule that the button adds. -->
-                    <Grid Grid.Row="0"
-                          ColumnDefinitions="*,Auto"
-                          ColumnSpacing="6">
+                    <TextBlock Grid.Row="0"
+                               Text="The kinds of the rules"
+                               FontWeight="SemiBold"/>
 
-                        <ComboBox Grid.Column="0"
-                                  HorizontalAlignment="Stretch"
-                                  ItemsSource="{Binding AvailableKinds}"
-                                  SelectedItem="{Binding SelectedKindTitle}"/>
-
-                        <Button Grid.Column="1"
-                                Content="Add"
-                                Command="{Binding AddRuleCommand}"/>
-                    </Grid>
-
-                    <!-- The rules of the rename. -->
+                    <!-- The kinds of the rules: the chosen one is added to the rename. -->
                     <ListBox Grid.Row="1"
-                             ItemsSource="{Binding Rules}"
-                             SelectedItem="{Binding SelectedRule, Mode=TwoWay}">
+                             ItemsSource="{Binding AvailableKinds}"
+                             SelectedItem="{Binding SelectedKind, Mode=TwoWay}">
 
                         <ListBox.ItemTemplate>
-                            <DataTemplate x:DataType="vm:RuleItemViewModel">
-                                <Grid ColumnDefinitions="Auto,*"
-                                      ColumnSpacing="8">
+                            <DataTemplate x:DataType="vm:IRuleKind">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}"
+                                               FontWeight="SemiBold"/>
 
-                                    <CheckBox Grid.Column="0"
-                                              VerticalAlignment="Center"
-                                              IsChecked="{Binding IsEnabled, Mode=TwoWay}"/>
-
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="{Binding Title}"
-                                                   FontWeight="SemiBold"/>
-
-                                        <TextBlock Text="{Binding Description}"
-                                                   FontSize="11"
-                                                   TextWrapping="Wrap"
-                                                   Foreground="{DynamicResource AppMutedTextBrush}"/>
-                                    </StackPanel>
-                                </Grid>
+                                    <TextBlock Text="{Binding Summary}"
+                                               FontSize="11"
+                                               TextWrapping="Wrap"
+                                               Foreground="{DynamicResource AppMutedTextBrush}"/>
+                                </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <!-- The order of the rules and the removal of a rule. -->
-                    <StackPanel Grid.Row="2"
-                                Orientation="Horizontal"
-                                Spacing="6">
+                    <StackPanel Grid.Row="2" Spacing="8">
 
-                        <Button Content="Up"
-                                Command="{Binding MoveUpCommand}"/>
+                        <Button Content="Add"
+                                HorizontalAlignment="Stretch"
+                                Command="{Binding AddRuleCommand}"/>
 
-                        <Button Content="Down"
-                                Command="{Binding MoveDownCommand}"/>
-
-                        <Button Content="Delete"
-                                Command="{Binding DeleteRuleCommand}"/>
+                        <TextBlock Text="{Binding RulesSummary}"
+                                   FontSize="11"
+                                   Foreground="{DynamicResource AppMutedTextBrush}"/>
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- ========================= -->
-            <!-- COLUMN 1 — the settings of the selected rule -->
+            <!-- COLUMN 1 — the settings of the rule that is being changed -->
             <!-- ========================= -->
-            <Grid Grid.Column="1">
+            <Grid Grid.Column="1" RowDefinitions="Auto,*">
 
-                <ContentControl Content="{Binding Editor}"
-                                IsVisible="{Binding HasEditor}"/>
+                <!-- The rule of the rename that is being changed and its description. -->
+                <Grid Grid.Row="0"
+                      ColumnDefinitions="Auto,*"
+                      ColumnSpacing="8"
+                      Margin="16,12,16,0">
 
-                <TextBlock Text="Select a rule to see its settings"
-                           IsVisible="{Binding !HasEditor}"
-                           Foreground="{DynamicResource AppMutedTextBrush}"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center"/>
+                    <ComboBox Grid.Column="0"
+                              MinWidth="180"
+                              ItemsSource="{Binding Rules}"
+                              SelectedItem="{Binding SelectedRule, Mode=TwoWay}">
+
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RuleItemViewModel">
+                                <TextBlock Text="{Binding Title}"
+                                           ToolTip.Tip="{Binding Description}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding CurrentRuleDescription}"
+                               FontSize="11"
+                               Foreground="{DynamicResource AppMutedTextBrush}"
+                               VerticalAlignment="Center"
+                               IsVisible="{Binding HasEditor}"/>
+                </Grid>
+
+                <Grid Grid.Row="1">
+
+                    <ContentControl Content="{Binding Editor}"
+                                    IsVisible="{Binding HasEditor}"/>
+
+                    <TextBlock Text="Choose a kind on the left and add it to the rename"
+                               IsVisible="{Binding !HasEditor}"
+                               Foreground="{DynamicResource AppMutedTextBrush}"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Grid>
             </Grid>
         </Grid>
 

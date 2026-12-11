@@ -31,7 +31,7 @@
         </Style>
     </Window.Styles>
 
-    <Grid RowDefinitions="Auto,Auto,2*,Auto"
+    <Grid RowDefinitions="Auto,1*,Auto,2*,Auto"
           Margin="12"
           RowSpacing="8">
 
@@ -44,14 +44,22 @@
                         Orientation="Horizontal"
                         Spacing="8">
 
-                <!-- The rules have their own window: the list of the rules and the
-                     settings of the selected rule are both in it. -->
-                <Button Content="Rules…"
-                        Click="Rules_Click" />
+                <Button Content="Add Rule"
+                        Click="AddRule_Click" />
 
-                <TextBlock Text="{Binding RulesSummary}"
-                           VerticalAlignment="Center"
-                           Foreground="{DynamicResource AppMutedTextBrush}" />
+                <Button Content="Edit Rule"
+                        Click="EditRule_Click" />
+
+                <Button Content="Delete"
+                        Command="{Binding DeleteRuleCommand}" />
+
+                <Border Classes="separator" />
+
+                <Button Content="Up"
+                        Command="{Binding MoveRuleUpCommand}" />
+
+                <Button Content="Down"
+                        Command="{Binding MoveRuleDownCommand}" />
             </StackPanel>
 
             <!-- The theme of the window: the light one and the dark one. -->
@@ -63,9 +71,60 @@
         </Grid>
 
         <!-- ========================= -->
-        <!-- ROW 1 — the files of the rename -->
+        <!-- ROW 1 — the table of the rules -->
         <!-- ========================= -->
-        <Grid Grid.Row="1" ColumnDefinitions="*,Auto">
+        <Border Grid.Row="1" Classes="panel">
+            <TableView ItemsSource="{Binding RuleList.Rules}"
+                       SelectedItem="{Binding RuleList.SelectedRule, Mode=TwoWay}"
+                       SelectionMode="Single">
+
+                <!-- The rows are virtualized: the list of the rules can be long. -->
+                <TableView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel />
+                    </ItemsPanelTemplate>
+                </TableView.ItemsPanel>
+
+                <TableView.Columns>
+                    <TableViewColumn Width="70">
+                        <TableViewColumn.Header>
+                            <TextBlock Text="Enabled" />
+                        </TableViewColumn.Header>
+                        <TableViewColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:RuleRowViewModel">
+                                <CheckBox HorizontalAlignment="Center"
+                                          IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                            </DataTemplate>
+                        </TableViewColumn.CellTemplate>
+                    </TableViewColumn>
+                    <TableViewColumn Width="120">
+                        <TableViewColumn.Header>
+                            <TextBlock Text="Rule" />
+                        </TableViewColumn.Header>
+                        <TableViewColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:RuleRowViewModel">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </TableViewColumn.CellTemplate>
+                    </TableViewColumn>
+                    <TableViewColumn Width="1*">
+                        <TableViewColumn.Header>
+                            <TextBlock Text="Description" />
+                        </TableViewColumn.Header>
+                        <TableViewColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:RuleRowViewModel">
+                                <TextBlock Text="{Binding Description}" />
+                            </DataTemplate>
+                        </TableViewColumn.CellTemplate>
+                    </TableViewColumn>
+                </TableView.Columns>
+            </TableView>
+        </Border>
+
+        <!-- ========================= -->
+        <!-- ROW 2 — the files of the rename -->
+        <!-- ========================= -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
 
             <StackPanel Grid.Column="0"
                         Orientation="Horizontal"
@@ -90,9 +149,9 @@
         </Grid>
 
         <!-- ========================= -->
-        <!-- ROW 2 — the preview of the files -->
+        <!-- ROW 3 — the preview of the files -->
         <!-- ========================= -->
-        <Border Grid.Row="2" Classes="panel">
+        <Border Grid.Row="3" Classes="panel">
 
             <TableView ItemsSource="{CompiledBinding FileList.Files}"
                        x:Name="FilesTable"
@@ -264,9 +323,9 @@
         </Border>
 
         <!-- ========================= -->
-        <!-- ROW 3 — the status line: the busy indicator, the summary and the single place where a failure is shown -->
+        <!-- ROW 4 — the status line: the busy indicator, the summary and the single place where a failure is shown -->
         <!-- ========================= -->
-        <StackPanel Grid.Row="3" Spacing="2">
+        <StackPanel Grid.Row="4" Spacing="2">
             <TextBlock Text="Renaming…"
                        IsVisible="{Binding IsBusy}" />
             <TextBlock Text="{Binding LastSummary}"

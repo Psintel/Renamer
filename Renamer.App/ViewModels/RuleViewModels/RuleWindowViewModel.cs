@@ -10,9 +10,10 @@ using Renamer.Application.DTOs;
 namespace Renamer.App.ViewModels.RuleViewModels;
 
 /// <summary>
-/// The window of the rules: the list of the rules on the left, the settings of the
-/// selected rule on the right. The window knows the kinds of the rules through the
-/// contract of the kind, so a new kind of the rule does not change it.
+/// The window of the rules: the catalogue of the kinds of the rules that the
+/// application knows on the left, the settings of the rule that is being changed on
+/// the right. The window knows the kinds of the rules through the contract of the
+/// kind, so a new kind of the rule does not change it.
 /// </summary>
 public class RuleWindowViewModel : ViewModelBase
 {
@@ -20,47 +21,80 @@ public class RuleWindowViewModel : ViewModelBase
 
     private RuleItemViewModel? _selectedRule;
 
+    /// <summary>
+    /// The rule whose events the window listens to: the old rule is unsubscribed
+    /// before the new one is subscribed.
+    /// </summary>
+    private RuleItemViewModel? _ruleWithEvents;
+
     private IRuleEditorViewModel? _editor;
 
-    private string? _selectedKindTitle;
+    private IRuleKind? _selectedKind;
 
-    public RuleWindowViewModel(IEnumerable<RuleDto> rules)
+    /// <param name="rules">
+    /// The rules of the rename: the window works with its own copy of them.
+    /// </param>
+    /// <param name="selectedIndex">
+    /// The rule whose settings are shown when the window opens. The rule is not
+    /// chosen when the index is not given: the window waits for the user to add
+    /// a rule of the chosen kind.
+    /// </param>
+    public RuleWindowViewModel(IEnumerable<RuleDto> rules, int? selectedIndex = null)
     {
         Rules = new ReadOnlyObservableCollection<RuleItemViewModel>(_rules);
 
-        AvailableKinds = RuleKinds.Titles;
+        AvailableKinds = RuleKinds.All;
 
-        _selectedKindTitle = AvailableKinds.FirstOrDefault();
-
-        AddRuleCommand = new RelayCommand(() => AddRule(_selectedKindTitle));
-        DeleteRuleCommand = new RelayCommand(DeleteSelectedRule, () => SelectedRule is not null);
-        MoveUpCommand = new RelayCommand(() => MoveSelectedRule(-1), () => CanMoveSelectedRule(-1));
-        MoveDownCommand = new RelayCommand(() => MoveSelectedRule(1), () => CanMoveSelectedRule(1));
+        AddRuleCommand = new RelayCommand(AddSelectedKind);
 
         foreach (var rule in rules)
             Add(new RuleItemViewModel(rule));
 
-        if (_rules.Count > 0)
-            SelectedRule = _rules[0];
+        if (selectedIndex is not null &&
+            selectedIndex >= 0 &&
+            selectedIndex < _rules.Count)
+        {
+            SelectedRule = _rules[selectedIndex.Value];
+
+            // The catalogue shows the kind of the rule that is being changed: the
+            // user sees which kind of the rule the settings belong to.
+            SelectedKind = RuleKinds.Find(_rules[selectedIndex.Value].Options.Key);
+        }
+        else
+        {
+            // The catalogue always has a chosen kind: the first one of the list.
+            SelectedKind = AvailableKinds.FirstOrDefault();
+        }
     }
 
     /// <summary>
-    /// The rules of the list.
+    /// The rules of the rename that the window works with. The table of the main
+    /// window shows them, the window of the rules changes them.
     /// </summary>
     public ReadOnlyObservableCollection<RuleItemViewModel> Rules { get; }
 
     /// <summary>
-    /// The names of the kinds of the rules: the list offers them when a rule is added.
+    /// The kinds of the rules that the application knows: the catalogue on the left
+    /// offers them, a rule of the chosen kind is added to the rename.
     /// </summary>
-    public IReadOnlyList<string> AvailableKinds { get; }
+    public IReadOnlyList<IRuleKind> AvailableKinds { get; }
 
     /// <summary>
-    /// The kind of the rule that the button of the list adds.
+    /// The kind of the rule that the button of the catalogue adds. The catalogue
+    /// always has a chosen kind: the first one of the list when the user has not
+    /// chosen any.
     /// </summary>
-    public string? SelectedKindTitle
+    public IRuleKind? SelectedKind
     {
-        get => _selectedKindTitle;
-        set => SetField(ref _selectedKindTitle, value);
+        get => _selectedKind;
+        set
+        {
+            // The list can lose its choice when it is filled: the chosen kind stays.
+            if (value is null)
+                return;
+
+            SetField(ref _selectedKind, value);
+        }
     }
 
     /// <summary>
@@ -76,11 +110,31 @@ public class RuleWindowViewModel : ViewModelBase
 
             Editor = value?.Editor;
 
-            OnPropertyChanged(nameof(HasEditor));
-            RaiseApplyBlockReasonChanged();
+            if (_ruleWithEvents is not null)
+                _ruleWithEvents.PropertyChanged -= OnSelectedRulePropertyChanged;
 
-            RaiseCommandsChanged();
+            _ruleWithEvents = value;
+
+            if (value is not null)
+                value.PropertyChanged += OnSelectedRulePropertyChanged;
+
+            OnPropertyChanged(nameof(HasEditor));
+            OnPropertyChanged(nameof(CurrentRuleTitle));
+            OnPropertyChanged(nameof(CurrentRuleDescription));
+
+            RaiseApplyBlockReasonChanged();
         }
+    }
+
+    /// <summary>
+    /// The description of the rule follows its settings: the window shows the new one.
+    /// </summary>
+    private void OnSelectedRulePropertyChanged(
+        object? sender,
+        PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(RuleItemViewModel.Description))
+            OnPropertyChanged(nameof(CurrentRuleDescription));
     }
 
     /// <summary>
@@ -94,12 +148,31 @@ public class RuleWindowViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// There is a panel of the settings only when a rule is selected.
+    /// There is a panel of the settings only when a rule is being changed.
     /// </summary>
     public bool HasEditor => Editor is not null;
 
     /// <summary>
-    /// Every rule of the list has to be ready: a rule that is not ready blocks Apply.
+    /// The name of the kind of the rule that is being changed.
+    /// </summary>
+    public string CurrentRuleTitle => SelectedRule?.Title ?? string.Empty;
+
+    /// <summary>
+    /// The description of the settings of the rule that is being changed. The
+    /// description follows the settings: it changes with them.
+    /// </summary>
+    public string CurrentRuleDescription => SelectedRule?.Description ?? string.Empty;
+
+    /// <summary>
+    /// How many rules the rename has.
+    /// </summary>
+    public string RulesSummary =>
+        _rules.Count == 1
+            ? "1 rule in the rename"
+            : $"{_rules.Count} rules in the rename";
+
+    /// <summary>
+    /// Every rule of the rename has to be ready: a rule that is not ready blocks Apply.
     /// </summary>
     public bool CanApply => _rules.All(x => !x.Editor.HasErrors);
 
@@ -128,13 +201,13 @@ public class RuleWindowViewModel : ViewModelBase
     /// </summary>
     public bool HasApplyBlockReason => !string.IsNullOrEmpty(ApplyBlockReason);
 
+    /// <summary>
+    /// Adds a rule of the chosen kind to the rename.
+    /// </summary>
     public ICommand AddRuleCommand { get; }
-    public ICommand DeleteRuleCommand { get; }
-    public ICommand MoveUpCommand { get; }
-    public ICommand MoveDownCommand { get; }
 
     /// <summary>
-    /// The rules of the list for the application: the settings of the rules are copied.
+    /// The rules of the rename for the application: the settings of the rules are copied.
     /// </summary>
     public IReadOnlyList<RuleDto> GetRules()
     {
@@ -144,13 +217,10 @@ public class RuleWindowViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// Adds a rule of the kind with this name for the user and selects it.
+    /// Adds a rule of the kind to the rename and shows its settings.
     /// </summary>
-    public void AddRule(string? kindTitle)
+    public void AddRule(IRuleKind? kind)
     {
-        var kind = RuleKinds.FindByTitle(kindTitle ?? string.Empty)
-            ?? RuleKinds.All.FirstOrDefault();
-
         if (kind is null)
             return;
 
@@ -163,82 +233,43 @@ public class RuleWindowViewModel : ViewModelBase
         Add(item);
 
         SelectedRule = item;
+
+        OnPropertyChanged(nameof(RulesSummary));
+
+        RaiseApplyBlockReasonChanged();
     }
 
     private void Add(RuleItemViewModel item)
     {
         item.Editor.PropertyChanged += OnEditorPropertyChanged;
+        item.Editor.ErrorsChanged += OnEditorErrorsChanged;
 
         _rules.Add(item);
-
-        RaiseApplyBlockReasonChanged();
     }
 
-    private void DeleteSelectedRule()
+    private void AddSelectedKind()
     {
-        var rule = SelectedRule;
-
-        if (rule is null)
-            return;
-
-        var index = _rules.IndexOf(rule);
-
-        rule.Editor.PropertyChanged -= OnEditorPropertyChanged;
-
-        _rules.Remove(rule);
-
-        SelectedRule = _rules.Count == 0
-            ? null
-            : _rules[Math.Min(index, _rules.Count - 1)];
-
-        RaiseApplyBlockReasonChanged();
-    }
-
-    private bool CanMoveSelectedRule(int offset)
-    {
-        var rule = SelectedRule;
-
-        if (rule is null)
-            return false;
-
-        var index = _rules.IndexOf(rule);
-
-        var target = index + offset;
-
-        return index >= 0 && target >= 0 && target < _rules.Count;
-    }
-
-    private void MoveSelectedRule(int offset)
-    {
-        var rule = SelectedRule;
-
-        if (rule is null)
-            return;
-
-        var index = _rules.IndexOf(rule);
-
-        var target = index + offset;
-
-        if (index < 0 || target < 0 || target >= _rules.Count)
-            return;
-
-        _rules.Move(index, target);
-
-        SelectedRule = rule;
-
-        RaiseCommandsChanged();
+        AddRule(SelectedKind);
     }
 
     private void OnEditorPropertyChanged(
         object? sender,
         PropertyChangedEventArgs e)
     {
-        if (e.PropertyName != nameof(INotifyDataErrorInfo.HasErrors) &&
-            e.PropertyName != nameof(IRuleEditorViewModel.ApplyBlockReason))
-        {
+        if (e.PropertyName != nameof(IRuleEditorViewModel.ApplyBlockReason))
             return;
-        }
 
+        RaiseApplyBlockReasonChanged();
+    }
+
+    /// <summary>
+    /// The validators of the settings tell that they have changed through the event
+    /// of the errors: the window follows it, so the Apply button is never wrong.
+    /// </summary>
+    private void OnEditorErrorsChanged(
+        object? sender,
+        DataErrorsChangedEventArgs e)
+    {
         RaiseApplyBlockReasonChanged();
     }
 
@@ -247,12 +278,5 @@ public class RuleWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(CanApply));
         OnPropertyChanged(nameof(ApplyBlockReason));
         OnPropertyChanged(nameof(HasApplyBlockReason));
-    }
-
-    private void RaiseCommandsChanged()
-    {
-        (DeleteRuleCommand as RelayCommand)?.RaiseCanExecuteChanged();
-        (MoveUpCommand as RelayCommand)?.RaiseCanExecuteChanged();
-        (MoveDownCommand as RelayCommand)?.RaiseCanExecuteChanged();
     }
 }
