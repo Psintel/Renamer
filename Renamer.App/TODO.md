@@ -24,8 +24,11 @@
       (`TextBox.Text` and `NumericUpDown.Value` are registered with `enableDataValidation: true`),
       and the templates of the Fluent theme show the error of the field. The explanation of
       the blocked Apply is the part that was missing.
-- [ ] Main window: show the domain errors of the preview (`RuleError`, `RuleErrorCode`) and not
+- [x] Main window: show the domain errors of the preview (`RuleError`, `RuleErrorCode`) and not
       only the message in the "Error" column.
+      Done: the code of the rule error has its own column of the table (`RuleErrorCode` of the
+      row), the message stays in the "Error" column alone. The code is cleared when the next
+      preview has no error and after the execution.
 - [x] `RelayCommandAsync.Execute` swallows every exception (`catch (Exception ex) { }`) — replace
       it with the notification system, otherwise a failed file dialog is invisible.
       Done: the exceptions go through `IErrorNotifier` into the single status bar of the main
@@ -62,6 +65,9 @@
       otherwise runs `IRenameService.Execute` on the same request the user sees. While it runs
       `IsBusy` blocks every other command, the status bar shows a busy line and afterwards the
       summary "Renamed / skipped / failed". The per-file errors stay in the rows of the table.
+      Since then the dialog of the conflicts also offers "Rename the rest": on the confirmation
+      the conflicted files are skipped and the rest is renamed (see the conflicts section of the
+      root TODO). The cells of the row are highlighted for a conflict and for a failure.
 - [x] `RenameBatchExecutor.CanExecuteBatch` checks only the destination of the first operation of
       a batch, the rest of the chain is discovered as a failure in the middle of the rename.
       Done: every operation of the batch is checked, the destination that the batch frees is

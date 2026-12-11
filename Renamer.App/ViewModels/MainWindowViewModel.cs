@@ -10,6 +10,7 @@ using Renamer.Application.DTOs;
 using Renamer.Application.Enums;
 using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
+using Renamer.Application.Services;
 
 namespace Renamer.App.ViewModels;
 
@@ -152,10 +153,12 @@ public class MainWindowViewModel : ViewModelBase
         }
     }
 
-    private RenameRequest CreateRequest()
+    private RenameRequest CreateRequest(IReadOnlySet<string>? excluded = null)
         => new RenameRequest
         {
-            FilePaths = FileList.GetIncludedPaths(),
+            FilePaths = FileList.GetIncludedPaths()
+                .Where(x => excluded is null || !excluded.Contains(x))
+                .ToList(),
             Rules = RuleList.GetRules(),
         };
 
@@ -174,18 +177,31 @@ public class MainWindowViewModel : ViewModelBase
 
             FileList.Update(preview);
 
-            if (preview.HasConflicts)
-            {
-                _dialogService.ShowConflicts(GetConflictPaths(preview));
+            var conflicts = preview.Items
+                .Where(x => x.Conflict != ConflictKind.None)
+                .Select(x => x.OriginalPath)
+                .ToHashSet(PathComparison.Comparer);
 
-                return;
+            if (conflicts.Count > 0)
+            {
+                var proceed = await _dialogService.ShowConflictsAsync(GetConflictPaths(preview));
+
+                if (!proceed)
+                    return;
+
+                FileList.SkipConflicts(conflicts);
             }
 
-            var result = _renameService.Execute(CreateRequest());
+            var result = _renameService.Execute(CreateRequest(conflicts));
 
             FileList.UpdateExecution(result);
 
-            LastSummary = $"Renamed: {result.RenamedCount}, skipped: {result.SkippedCount}, failed: {result.FailedCount}.";
+            var summary = $"Renamed: {result.RenamedCount}, skipped: {result.SkippedCount}, failed: {result.FailedCount}.";
+
+            if (conflicts.Count > 0)
+                summary += $" Conflicts skipped: {conflicts.Count}.";
+
+            LastSummary = summary;
         }
         finally
         {
@@ -252,8 +268,7 @@ public class MainWindowViewModel : ViewModelBase
 
     private sealed class NoDialogService : IDialogService
     {
-        public void ShowConflicts(IReadOnlyList<string> paths)
-        {
-        }
+        public Task<bool> ShowConflictsAsync(IReadOnlyList<string> paths)
+            => Task.FromResult(false);
     }
 }

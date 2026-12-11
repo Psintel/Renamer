@@ -141,6 +141,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
             };
 
             row.ErrorMessage = item.RuleError?.Message;
+            row.RuleErrorCode = item.RuleError?.Code;
             row.FailedRule = item.Status == RenameStatus.Failed ? item.RuleName : null;
             row.Conflict = item.Conflict;
         }
@@ -169,11 +170,27 @@ public class FileListViewModel : ViewModelBase, IDisposable
             };
 
             row.ErrorMessage = item.ErrorMessage;
+            row.RuleErrorCode = null;
             row.FailedRule = null;
             row.Conflict = ConflictKind.None;
         }
 
         ApplySort();
+    }
+
+    public void SkipConflicts(IReadOnlySet<string> paths)
+    {
+        foreach (var row in _files)
+        {
+            if (!paths.Contains(row.OriginalPath))
+                continue;
+
+            row.NewPath = row.OriginalPath;
+            row.RowStatus = RowStatus.Skipped;
+            row.ErrorMessage = "The file was not renamed because of the conflict.";
+            row.RuleErrorCode = null;
+            row.FailedRule = null;
+        }
     }
 
     public IReadOnlyList<string> GetIncludedPaths()
@@ -187,6 +204,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
         row.NewPath = row.OriginalPath;
         row.RowStatus = status;
         row.ErrorMessage = null;
+        row.RuleErrorCode = null;
         row.FailedRule = null;
         row.Conflict = ConflictKind.None;
     }

@@ -472,6 +472,81 @@ public class MainWindowViewModel_Tests
     }
 
     [Fact]
+    public async Task TheExecute_ContinuesWithoutTheConflictedFiles()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(new[]
+            {
+                new PreviewItem(
+                    "/tmp/a.txt",
+                    "/tmp/b.txt",
+                    RenameStatus.Success,
+                    null,
+                    null,
+                    ConflictKind.External),
+                new PreviewItem(
+                    "/tmp/c.txt",
+                    "/tmp/d.txt",
+                    RenameStatus.Success,
+                    null,
+                    null,
+                    ConflictKind.None),
+            }));
+
+        RenameRequest? request = null;
+
+        renameService
+            .Setup(x => x.Execute(It.IsAny<RenameRequest>()))
+            .Returns(new ExecutionResult(Array.Empty<FileExecutionResult>()))
+            .Callback<RenameRequest>(r => request = r);
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var dialogService = new FakeDialogService { Proceed = true };
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler,
+            null,
+            dialogService);
+
+        viewModel.FileList.AddFiles(["/tmp/a.txt"]);
+        viewModel.FileList.AddFiles(["/tmp/c.txt"]);
+
+        scheduler.RunPending();
+
+        await ((RelayCommandAsync)viewModel.ExecuteCommand).ExecuteAsync(null);
+
+        renameService.Verify(
+            x => x.Execute(It.IsAny<RenameRequest>()),
+            Times.Once);
+
+        Assert.NotNull(request);
+        Assert.Equal(new[] { Path.GetFullPath("/tmp/c.txt") }, request!.FilePaths);
+
+        var conflicted = viewModel.FileList.Files.Single(x => x.OriginalPath.EndsWith("a.txt"));
+
+        Assert.Equal(RowStatus.Skipped, conflicted.RowStatus);
+        Assert.Equal("The file was not renamed because of the conflict.", conflicted.ErrorMessage);
+        Assert.Equal(Path.GetFullPath("/tmp/a.txt"), conflicted.NewPath);
+
+        var renamed = viewModel.FileList.Files.Single(x => x.OriginalPath.EndsWith("c.txt"));
+
+        Assert.NotEqual(RowStatus.Skipped, renamed.RowStatus);
+
+        Assert.Equal(
+            "Renamed: 0, skipped: 0, failed: 0. Conflicts skipped: 1.",
+            viewModel.LastSummary);
+        Assert.False(viewModel.IsBusy);
+    }
+
+    [Fact]
     public async Task TheExecute_BlocksTheDangerousActionsWhileItRuns()
     {
         var renameService = new Mock<IRenameService>();
@@ -545,9 +620,13 @@ public class MainWindowViewModel_Tests
     {
         public IReadOnlyList<string> ConflictPaths { get; private set; } = Array.Empty<string>();
 
-        public void ShowConflicts(IReadOnlyList<string> paths)
+        public bool Proceed { get; set; }
+
+        public Task<bool> ShowConflictsAsync(IReadOnlyList<string> paths)
         {
             ConflictPaths = paths;
+
+            return Task.FromResult(Proceed);
         }
     }
 

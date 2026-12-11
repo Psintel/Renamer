@@ -8,6 +8,7 @@ using Renamer.App.Services;
 using Renamer.App.ViewModels;
 using Renamer.Application.Enums;
 using Renamer.Application.Models;
+using Renamer.Application.Services;
 using Renamer.Domain.Enums;
 using Renamer.Domain.Models;
 
@@ -264,6 +265,42 @@ public class FileListViewModel_Tests
         Assert.Equal(
             "Remove: End index is outside the valid range",
             row.ErrorDescription);
+        Assert.Equal(RuleErrorCode.InvalidRange, row.RuleErrorCode);
+    }
+
+    [Fact]
+    public void Update_WhenTheErrorIsGone_ClearsTheErrorCode()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        viewModel.Update(CreatePreview(
+            new PreviewItem(
+                path,
+                path,
+                RenameStatus.Failed,
+                "Remove",
+                new RuleError(
+                    RuleErrorCode.InvalidRange,
+                    "End index is outside the valid range"),
+                ConflictKind.None)));
+
+        viewModel.Update(CreatePreview(
+            new PreviewItem(
+                path,
+                path,
+                RenameStatus.Success,
+                null,
+                null,
+                ConflictKind.None)));
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Null(row.RuleErrorCode);
+        Assert.Null(row.ErrorMessage);
     }
 
     [Fact]
@@ -514,6 +551,55 @@ public class FileListViewModel_Tests
         Assert.Equal(tempPath, row.NewPath);
         Assert.Equal(RowStatus.Failed, row.RowStatus);
         Assert.Equal(new[] { tempPath }, viewModel.GetIncludedPaths());
+    }
+
+    [Fact]
+    public void SkipConflicts_MarksTheConflictedRowsAsSkipped()
+    {
+        var viewModel = new FileListViewModel();
+
+        var a = Path.GetFullPath("/photo/a.txt");
+        var b = Path.GetFullPath("/photo/b.txt");
+
+        viewModel.AddFiles([a]);
+        viewModel.AddFiles([b]);
+
+        viewModel.SkipConflicts(new HashSet<string>(PathComparison.Comparer) { a });
+
+        var row = viewModel.Files.Single(x => x.OriginalPath == a);
+
+        Assert.Equal(RowStatus.Skipped, row.RowStatus);
+        Assert.Equal(a, row.NewPath);
+        Assert.Equal("The file was not renamed because of the conflict.", row.ErrorMessage);
+
+        var other = viewModel.Files.Single(x => x.OriginalPath == b);
+
+        Assert.Equal(RowStatus.Pending, other.RowStatus);
+        Assert.Null(other.ErrorMessage);
+    }
+
+    [Fact]
+    public void SkipConflicts_MatchesThePathTheWayTheDiskDoes()
+    {
+        var viewModel = new FileListViewModel();
+
+        var lower = Path.GetFullPath("/photo/case.txt");
+        var upper = Path.GetFullPath("/photo/CASE.txt");
+
+        viewModel.AddFiles([lower]);
+
+        viewModel.SkipConflicts(new HashSet<string>(PathComparison.Comparer) { upper });
+
+        var row = Assert.Single(viewModel.Files);
+
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Equal(RowStatus.Skipped, row.RowStatus);
+        }
+        else
+        {
+            Assert.Equal(RowStatus.Pending, row.RowStatus);
+        }
     }
 
     private static PreviewResult CreatePreview(params PreviewItem[] items)

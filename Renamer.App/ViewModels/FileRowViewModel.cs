@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Renamer.App.Models;
 using Renamer.Application.Enums;
+using Renamer.Domain.Enums;
 
 namespace Renamer.App.ViewModels;
 
@@ -38,7 +39,25 @@ public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
     public RowStatus RowStatus
     {
         get => _status;
-        set => SetField(ref _status, value);
+        set
+        {
+            if (SetField(ref _status, value))
+            {
+                OnPropertyChanged(nameof(IsConflicted));
+                OnPropertyChanged(nameof(IsFailed));
+            }
+        }
+    }
+
+    public bool IsConflicted => _status == RowStatus.Conflict;
+
+    public bool IsFailed => _status == RowStatus.Failed;
+
+    private RuleErrorCode? _ruleErrorCode;
+    public RuleErrorCode? RuleErrorCode
+    {
+        get => _ruleErrorCode;
+        set => SetField(ref _ruleErrorCode, value);
     }
 
     private string? _errorMessage;
