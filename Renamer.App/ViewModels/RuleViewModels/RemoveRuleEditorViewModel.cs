@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -58,14 +57,14 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [DisplayName("Start position")]
+    [Display(Name = "Start position")]
     [RequiredWhen(nameof(ModeFrom), RemoveModeFrom.Position)]
     [Range(1, 999)]
     public partial int? Position { get; set; }
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [DisplayName("Start separator")]
+    [Display(Name = "Start separator")]
     [RequiredWhen(nameof(ModeFrom), RemoveModeFrom.Separator)]
     public partial string? Separator { get; set; }
 
@@ -84,14 +83,14 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [DisplayName("Count")]
+    [Display(Name = "Count")]
     [RequiredWhen(nameof(ModeTo), RemoveModeTo.Count)]
     [Range(1, 999)]
     public partial int? Count { get; set; }
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
-    [DisplayName("End separator")]
+    [Display(Name = "End separator")]
     [RequiredWhen(nameof(ModeTo), RemoveModeTo.Separator)]
     public partial string? SeparatorTo { get; set; }
 
