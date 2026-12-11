@@ -49,7 +49,7 @@ public partial class App : Avalonia.Application
         services.AddSingleton<IFileMapper, FileMapper>();
         services.AddSingleton<IFileSystem, PhysicalFileSystem>();
         services.AddSingleton<RenameBatchExecutor, RenameBatchExecutor>();
-        services.AddSingleton<RenamePlanner, RenamePlanner>();
+        services.AddSingleton<IRenamePlanner, RenamePlanner>();
         services.AddSingleton(PathComparison.Comparer);
 
         services.AddSingleton<MainWindowViewModel>();

@@ -19,7 +19,7 @@ public class RenameService : IRenameService
         IRuleFactory ruleFactory,
         IFileMapper fileMapper,
         RenameBatchExecutor batchExecutor,
-        RenamePlanner renamePlanner
+        IRenamePlanner renamePlanner
     )
     {
         _fileSystem = fileSystem;
@@ -193,11 +193,40 @@ public class RenameService : IRenameService
                 continue;
             }
 
-            var status = comparer.Equals(currentPath, destination)
-                ? ExecutionStatus.Renamed
-                : ExecutionStatus.Failed;
+            if (comparer.Equals(currentPath, destination))
+            {
+                items.Add(
+                    new FileExecutionResult(
+                        originalPath,
+                        currentPath,
+                        ExecutionStatus.Renamed
+                    )
+                );
 
-            items.Add(new FileExecutionResult(originalPath, currentPath, status));
+                continue;
+            }
+
+            if (comparer.Equals(currentPath, originalPath))
+            {
+                items.Add(
+                    new FileExecutionResult(
+                        originalPath,
+                        currentPath,
+                        ExecutionStatus.Skipped
+                    )
+                );
+
+                continue;
+            }
+
+            items.Add(
+                new FileExecutionResult(
+                    originalPath,
+                    currentPath,
+                    ExecutionStatus.Failed,
+                    "The rename was interrupted before completion."
+                )
+            );
         }
 
         return new ExecutionResult(items);

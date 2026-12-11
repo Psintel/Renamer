@@ -1,3 +1,24 @@
+## Execute results
+- [x] After the execution the list must work with the actual paths, not with
+      the stale OriginalPath, and the next preview must not touch the paths
+      that no longer exist. Done: `UpdateExecution` moves every processed row
+      to `CurrentPath` (the renamed file, the file stranded on the temporary
+      path of an interrupted cycle, the untouched file), so the list, the
+      request of the next preview and the deduplication of the added files
+      work with the real locations.
+- [x] The execution statuses: a completed operation is not reported as
+      cancelled, an operation that never started is not reported as failed.
+      Done: `BuildExecutionResult` reports `Renamed` when the file reached its
+      destination, `Failed` with the batch error when the operation of the
+      file failed or the batch was blocked, `Skipped` when the file was never
+      moved (its batch was aborted before its step), and `Failed` with an
+      explicit message when the file was interrupted in the middle of a
+      temporary-path chain and stays on the temporary path.
+- [x] The error of one batch must not turn into a silent "all successful".
+      Done: every failed batch contributes its failed operations into the
+      result, the summary counts renamed / skipped / failed and the row of the
+      failed file keeps the error message and its current location.
+
 ## Conflicts (was parked, now blocking)
 - [x] External conflicts in preview: check NewPath against the real file system
       via IFileSystem (destination exists, is not a source of any operation,
