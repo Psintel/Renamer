@@ -117,3 +117,14 @@
 
 - [ ] No error is reported twice: the notification system is the single place where a failure
       becomes visible to the user.
+
+## The look of the window
+
+- [x] The theme of Avalonia is the default one, the window is big, the buttons
+      are in one row far from the tables they belong to, and the light theme and
+      the dark theme cannot be chosen.
+      Done: the flat theme of Avalonia (`SimpleTheme`) and the styles of the
+      application (`Styles/Flat.axaml`). The buttons of the rules are above the
+      table of the rules, the buttons of the files are above the table of the
+      files, the preview of the files is the same as it was, and the button in
+      the corner switches the theme of the application.

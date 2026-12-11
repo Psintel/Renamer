@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
@@ -172,6 +173,27 @@ public class MainWindow_Tests
 
             Assert.Contains(Path.GetFullPath("/photo/a.txt"), marks);
             Assert.DoesNotContain(Path.GetFullPath("/photo/b.txt"), marks);
+        });
+    }
+
+    [Fact]
+    public void TheThemeButton_SwitchesTheThemeOfTheApplication()
+    {
+        Run(() =>
+        {
+            var (window, viewModel) = CreateWindow();
+
+            var button = window.FindControl<Button>("ThemeButton");
+
+            Assert.NotNull(button);
+
+            var before = Application.Current!.ActualThemeVariant;
+            var nameBefore = viewModel.ThemeName;
+
+            button!.Command!.Execute(null);
+
+            Assert.NotEqual(before, Application.Current!.ActualThemeVariant);
+            Assert.NotEqual(nameBefore, viewModel.ThemeName);
         });
     }
 

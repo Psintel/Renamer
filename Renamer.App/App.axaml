@@ -4,6 +4,10 @@
              RequestedThemeVariant="Default">
     <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
     <Application.Styles>
-        <FluentTheme />
+        <!-- The flat theme of Avalonia: square corners, thin borders, no shadows. -->
+        <SimpleTheme />
+
+        <!-- The look of the application: the colors of the light and of the dark theme. -->
+        <StyleInclude Source="/Styles/Flat.axaml" />
     </Application.Styles>
 </Application>

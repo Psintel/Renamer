@@ -102,3 +102,26 @@
       Done: the preview is scheduled (`IPreviewScheduler`), a burst of changes
       costs one preview instead of one preview per change. The preview itself
       still runs on the UI thread — see the threading item.
+
+## The look of the window
+- [x] The window is a form of panels and of buttons that do not look like one
+      thing: the buttons are in two rows far from the tables they belong to,
+      the window is big, the theme is the default one of the system.
+      Done: the flat theme of Avalonia (`SimpleTheme`) and the styles of the
+      application (`Renamer.App/Styles/Flat.axaml`): white paper, gray panels,
+      square corners, a border of one pixel, no shadows, the system font of 13
+      pixels, the controls of 28 pixels, the spacing of 4/8/12 pixels.
+- [x] The buttons are not grouped: the rules and the files share one row, and
+      the empty row above them is a hole in the window.
+      Done: every group of buttons sits above its own table — the rules above
+      the table of the rules, the files above the table of the files — and the
+      empty row is gone. The main action (Rename) is the only blue thing, it
+      stands apart on the right. The preview of the files is the same as it was.
+- [x] There is no way to choose the light theme or the dark theme.
+      Done: the button in the corner switches the theme of the application
+      (`ToggleThemeCommand`), the colors of the application are in the theme
+      dictionaries of `Flat.axaml`, so both themes are the same design.
+- [x] The solution of the new format is missing: the CI addresses the projects
+      one by one, because the old `*.sln` is ignored.
+      Done: `Renamer.slnx` lists the five projects, and the CI restores and
+      builds the solution.

@@ -1,186 +1,168 @@
-<Window xmlns="https://github.com/avaloniaui" 
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
-        x:Class="Renamer.App.Views.RuleWindow" 
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Renamer.App.Views.RuleWindow"
         xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
         x:DataType="vm:RemoveRuleEditorViewModel"
-        Title="Rules" 
-        Width="720" 
-        Height="470" 
-        MinWidth="650" 
-        MinHeight="400" 
+        Title="Rules"
+        Width="620" Height="560"
+        MinWidth="520" MinHeight="420"
         WindowStartupLocation="CenterOwner">
-     <Grid RowDefinitions="*,Auto">
+    <Grid RowDefinitions="*,Auto">
 
-    <TabControl
-        Margin="12"
-        TabStripPlacement="Left">
+        <ScrollViewer Grid.Row="0">
+            <StackPanel Margin="16" Spacing="16">
 
-        <TabItem Header="Remove">
-            <ScrollViewer>
-                <StackPanel Margin="24" Spacing="20">
+                <!-- Откуда удалять -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Start"
+                               FontWeight="SemiBold" />
 
-                    <!-- Откуда удалять -->
-                    <StackPanel Spacing="8">
-                        <TextBlock
-                            Text="Start"
-                            FontSize="16"
-                            FontWeight="SemiBold"/>
+                    <Grid ColumnDefinitions="Auto,*"
+                          RowDefinitions="Auto,Auto"
+                          ColumnSpacing="12"
+                          RowSpacing="6">
 
-                        <Grid ColumnDefinitions="Auto,*"
-                              RowDefinitions="Auto,Auto"
-                              ColumnSpacing="12"
-                              RowSpacing="8">
+                        <RadioButton
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Content="Position"
+                            GroupName="StartMode"
+                            IsChecked="{Binding FromPosition}"/>
 
-                            <RadioButton
-                                Grid.Row="0"
-                                Grid.Column="0"
-                                Content="Position"
-                                GroupName="StartMode"
-                                IsChecked="{Binding FromPosition}"/>
+                        <NumericUpDown
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Increment="1"
+                            Maximum="999"
+                            Minimum="1"
+                            ParsingNumberStyle="Integer"
+                            FormatString="0"
+                            ClipValueToMinMax="True"
+                            IsEnabled="{Binding FromPosition}"
+                            Value="{Binding Position}"/>
 
-                            <NumericUpDown
-                                Grid.Row="0"
-                                Grid.Column="1"
-                                Increment="1"
-                                Maximum="999"
-                                Minimum="1"
-                                ParsingNumberStyle="Integer"
-                                FormatString="0"
-                                ClipValueToMinMax="True"
-                                IsEnabled="{Binding FromPosition}"
-                                Value="{Binding Position}"/>
+                        <RadioButton
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Content="Separator"
+                            GroupName="StartMode"
+                            IsChecked="{Binding FromSeparator}"/>
 
-                            <RadioButton
-                                Grid.Row="1"
-                                Grid.Column="0"
-                                Content="Separator"
-                                GroupName="StartMode"
-                                IsChecked="{Binding FromSeparator}"/>
-
-                            <TextBox
-                                Grid.Row="1"
-                                Grid.Column="1"
-                                IsEnabled="{Binding FromSeparator}"
-                                Text="{Binding Separator}"/>
-                        </Grid>
-                    </StackPanel>
-
-                    <!-- Сколько / до какого места -->
-                    <StackPanel Spacing="8">
-                        <TextBlock
-                            Text="End"
-                            FontSize="16"
-                            FontWeight="SemiBold"/>
-
-                        <Grid ColumnDefinitions="Auto,*"
-                              RowDefinitions="Auto,Auto,Auto"
-                              ColumnSpacing="12"
-                              RowSpacing="8">
-
-                            <RadioButton
-                                Grid.Row="0"
-                                Grid.Column="0"
-                                Content="Count"
-                                GroupName="EndMode"
-                                IsChecked="{Binding ToCount}"/>
-
-                            <NumericUpDown
-                                Grid.Row="0"
-                                Grid.Column="1"
-                                Increment="1"
-                                Maximum="999"
-                                Minimum="1"
-                                ParsingNumberStyle="Integer"
-                                FormatString="0"
-                                ClipValueToMinMax="True"
-                                IsEnabled="{Binding ToCount}"
-                                Value="{Binding Count}"/>
-
-                            <RadioButton
-                                Grid.Row="1"
-                                Grid.Column="0"
-                                Content="Separator to"
-                                GroupName="EndMode"
-                                IsChecked="{Binding ToSeparator}"/>
-
-                            <TextBox
-                                Grid.Row="1"
-                                Grid.Column="1"
-                                IsEnabled="{Binding ToSeparator}"
-                                Text="{Binding SeparatorTo}"
-                                PlaceholderText="Separator"/>
-
-                            <RadioButton
-                                Grid.Row="2"
-                                Grid.Column="0"
-                                Content="To the end"
-                                GroupName="EndMode"
-                                IsChecked="{Binding ToTheEnd}"/>
-                        </Grid>
-                    </StackPanel>
-
-                    <!-- Дополнительные параметры -->
-                    <StackPanel Spacing="8">
-                        <TextBlock
-                            Text="Options"
-                            FontSize="16"
-                            FontWeight="SemiBold"/>
-
-                        <CheckBox
-                            IsChecked="{Binding SkipExtension}"
-                            Content="Skip extension"/>
-
-                        <CheckBox
-                            IsChecked="{Binding ReverseCounter}"
-                            Content="Reverse counter"/>
-
-                        <CheckBox
-                            IsChecked="{Binding DontRemoveSeparators}"
-                            Content="Don't remove separators"/>
-                    </StackPanel>
-
+                        <TextBox
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            IsEnabled="{Binding FromSeparator}"
+                            Text="{Binding Separator}"
+                            PlaceholderText="Separator"/>
+                    </Grid>
                 </StackPanel>
-            </ScrollViewer>
-        </TabItem>
 
-    </TabControl>
+                <!-- Сколько / до какого места -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="End"
+                               FontWeight="SemiBold" />
 
-    <Border
-        Grid.Row="1"
-        BorderThickness="0,1,0,0"
-        BorderBrush="#404040"
-        Padding="12">
+                    <Grid ColumnDefinitions="Auto,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="12"
+                          RowSpacing="6">
 
-        <StackPanel
-            Orientation="Horizontal"
-            HorizontalAlignment="Right"
-            Spacing="8">
+                        <RadioButton
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Content="Count"
+                            GroupName="EndMode"
+                            IsChecked="{Binding ToCount}"/>
 
-            <!-- The Apply button is blocked while the rule is not ready: the reason is shown here. -->
-            <TextBlock
-                x:Name="ApplyBlockReasonText"
-                Text="{Binding ApplyBlockReason}"
-                IsVisible="{Binding HasErrors}"
-                Foreground="#D05A5A"
-                VerticalAlignment="Center"
-                TextWrapping="Wrap"
-                MaxWidth="360"
-                Margin="0,0,8,0"/>
+                        <NumericUpDown
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Increment="1"
+                            Maximum="999"
+                            Minimum="1"
+                            ParsingNumberStyle="Integer"
+                            FormatString="0"
+                            ClipValueToMinMax="True"
+                            IsEnabled="{Binding ToCount}"
+                            Value="{Binding Count}"/>
 
-            <Button
-                Content="Cancel"
-                Width="90"
-                Click="Cancel_Click"/>
+                        <RadioButton
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Content="Separator to"
+                            GroupName="EndMode"
+                            IsChecked="{Binding ToSeparator}"/>
 
-            <Button
-                Content="Apply"
-                x:Name="ApplyButton"
-                IsEnabled="{Binding !HasErrors}"
-                Width="90"
-                Click="Apply_Click"/>
+                        <TextBox
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            IsEnabled="{Binding ToSeparator}"
+                            Text="{Binding SeparatorTo}"
+                            PlaceholderText="Separator"/>
 
-        </StackPanel>
-    </Border>
+                        <RadioButton
+                            Grid.Row="2"
+                            Grid.Column="0"
+                            Content="To the end"
+                            GroupName="EndMode"
+                            IsChecked="{Binding ToTheEnd}"/>
+                    </Grid>
+                </StackPanel>
 
-</Grid>
+                <!-- Дополнительные параметры -->
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Options"
+                               FontWeight="SemiBold" />
+
+                    <CheckBox IsChecked="{Binding SkipExtension}"
+                              Content="Skip extension"/>
+
+                    <CheckBox IsChecked="{Binding ReverseCounter}"
+                              Content="Reverse counter"/>
+
+                    <CheckBox IsChecked="{Binding DontRemoveSeparators}"
+                              Content="Don't remove separators"/>
+                </StackPanel>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <Border
+            Grid.Row="1"
+            BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource AppDividerBrush}"
+            Padding="12">
+
+            <StackPanel
+                Orientation="Horizontal"
+                HorizontalAlignment="Right"
+                Spacing="8">
+
+                <!-- The Apply button is blocked while the rule is not ready: the reason is shown here. -->
+                <TextBlock
+                    x:Name="ApplyBlockReasonText"
+                    Text="{Binding ApplyBlockReason}"
+                    IsVisible="{Binding HasErrors}"
+                    Foreground="{DynamicResource AppErrorBrush}"
+                    VerticalAlignment="Center"
+                    TextWrapping="Wrap"
+                    MaxWidth="320"
+                    Margin="0,0,8,0"/>
+
+                <Button
+                    Content="Cancel"
+                    Width="90"
+                    Click="Cancel_Click"/>
+
+                <Button
+                    Content="Apply"
+                    x:Name="ApplyButton"
+                    IsEnabled="{Binding !HasErrors}"
+                    Width="90"
+                    Click="Apply_Click"/>
+
+            </StackPanel>
+        </Border>
+
+    </Grid>
 </Window>
