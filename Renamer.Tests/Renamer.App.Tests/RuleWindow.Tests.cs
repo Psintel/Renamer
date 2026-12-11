@@ -155,4 +155,47 @@ public class RuleWindow_Tests
             Assert.Equal(2, list!.ItemsSource?.Cast<object>().Count());
         });
     }
+
+    [Fact]
+    public void TheSharedPanelOfTheExtension_IsBoundToTheSettingsOfTheRule()
+    {
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            var panel = window.GetVisualDescendants()
+                .OfType<SkipExtensionView>()
+                .FirstOrDefault();
+
+            Assert.NotNull(panel);
+
+            var checkBox = panel!
+                .GetVisualDescendants()
+                .OfType<CheckBox>()
+                .FirstOrDefault();
+
+            Assert.NotNull(checkBox);
+
+            var editor = (RemoveRuleEditorViewModel)viewModel.Editor!;
+
+            editor.SkipExtension = true;
+
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(checkBox!.IsChecked);
+
+            // The panel works in both directions: the click of the user changes the rule.
+            checkBox.IsChecked = false;
+
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(editor.SkipExtension);
+        });
+    }
 }

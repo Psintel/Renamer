@@ -47,7 +47,7 @@ public sealed class RequiredWhenAttribute : ValidationAttribute
         return isEmpty
             ? new ValidationResult(
                 FormatErrorMessage(validationContext.DisplayName),
-                [validationContext.MemberName])
+                [validationContext.MemberName!])
             : ValidationResult.Success;
     }
 }
