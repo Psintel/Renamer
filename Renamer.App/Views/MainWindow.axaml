@@ -27,6 +27,16 @@
             <Setter Property="FontSize" Value="10" />
             <Setter Property="Opacity" Value="0.75" />
         </Style>
+
+        <Style Selector="TextBlock.conflict">
+            <Setter Property="Background" Value="#FFF3E0" />
+            <Setter Property="Foreground" Value="#A15C00" />
+        </Style>
+
+        <Style Selector="TextBlock.failed">
+            <Setter Property="Background" Value="#FDE7E9" />
+            <Setter Property="Foreground" Value="#C62828" />
+        </Style>
     </Window.Styles>
 
     <Grid RowDefinitions="Auto,Auto,Auto,2*,3*,Auto"
@@ -205,7 +215,9 @@
 
                                         <TableViewColumn.CellTemplate>
                                                 <DataTemplate x:DataType="vm:FileRowViewModel">
-                                                        <TextBlock Text="{Binding OriginalPath}" />
+                                                        <TextBlock Text="{Binding OriginalPath}"
+                                                                   Classes.conflict="{Binding IsConflicted}"
+                                                                   Classes.failed="{Binding IsFailed}" />
                                                 </DataTemplate>
                                         </TableViewColumn.CellTemplate>
                                 </TableViewColumn>
@@ -226,7 +238,9 @@
 
                                         <TableViewColumn.CellTemplate>
                                                 <DataTemplate x:DataType="vm:FileRowViewModel">
-                                                        <TextBlock Text="{Binding NewPath}" />
+                                                        <TextBlock Text="{Binding NewPath}"
+                                                                   Classes.conflict="{Binding IsConflicted}"
+                                                                   Classes.failed="{Binding IsFailed}" />
                                                 </DataTemplate>
                                         </TableViewColumn.CellTemplate>
                                 </TableViewColumn>
@@ -247,7 +261,24 @@
 
                                         <TableViewColumn.CellTemplate>
                                                 <DataTemplate x:DataType="vm:FileRowViewModel">
-                                                        <TextBlock Text="{Binding RowStatus}" />
+                                                        <TextBlock Text="{Binding RowStatus}"
+                                                                   Classes.conflict="{Binding IsConflicted}"
+                                                                   Classes.failed="{Binding IsFailed}" />
+                                                </DataTemplate>
+                                        </TableViewColumn.CellTemplate>
+                                </TableViewColumn>
+
+                                <!-- Code -->
+                                <TableViewColumn Width="90">
+                                        <TableViewColumn.Header>
+                                                <TextBlock Text="Code" />
+                                        </TableViewColumn.Header>
+
+                                        <TableViewColumn.CellTemplate>
+                                                <DataTemplate x:DataType="vm:FileRowViewModel">
+                                                        <TextBlock Text="{Binding RuleErrorCode}"
+                                                                   Classes.conflict="{Binding IsConflicted}"
+                                                                   Classes.failed="{Binding IsFailed}" />
                                                 </DataTemplate>
                                         </TableViewColumn.CellTemplate>
                                 </TableViewColumn>
@@ -268,7 +299,9 @@
 
                                         <TableViewColumn.CellTemplate>
                                                 <DataTemplate x:DataType="vm:FileRowViewModel">
-                                                        <TextBlock Text="{Binding ErrorDescription}" />
+                                                        <TextBlock Text="{Binding ErrorDescription}"
+                                                                   Classes.conflict="{Binding IsConflicted}"
+                                                                   Classes.failed="{Binding IsFailed}" />
                                                 </DataTemplate>
                                         </TableViewColumn.CellTemplate>
                                 </TableViewColumn>
