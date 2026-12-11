@@ -102,9 +102,13 @@ public class FileListViewModel : ViewModelBase, IDisposable
     {
         var rows = _files.ToDictionary(x => x.OriginalPath, PathComparison.Comparer);
 
+        var previewed = preview.Items
+            .Select(x => x.OriginalPath)
+            .ToHashSet(PathComparison.Comparer);
+
         foreach (var row in _files)
         {
-            if (rows.ContainsKey(row.OriginalPath))
+            if (previewed.Contains(row.OriginalPath))
                 continue;
 
             SetState(row, row.IsSelected ? RowStatus.Pending : RowStatus.NotIncluded);
