@@ -94,6 +94,21 @@
       Done: the list compares the paths with `PathComparison.Comparer`, which ignores
       the case on Windows and does not on the other systems — the same rule as the
       conflicts use.
+- [x] The table of the files shows the whole path in two columns ("Original path" and
+      "New path"), but the rules change only the name: the folder is the same in both
+      columns and takes the place of the name that is read.
+      Done: the columns are "Name", "New name" and "Folder". The name is the part the
+      rules change, the folder tells the files of different folders apart (the identity
+      of a row and the conflicts are counted by the whole path), the whole path is in the
+      tooltip of the cell. The folder is cut to its last two parts (`DirectoryTailConverter`):
+      the head of the path is the same for every file of the list. The sorting follows the
+      columns — by the name, by the new name and by the folder.
+- [x] The size, the date of the change and the extension of the file are not columns.
+      No rule reads them, the model does not have them (`IFileSystem` cannot even read
+      the size), and they would take the width of the name — the only column that is
+      really read. The extension is a part of the name (the rule works with the name
+      with or without it). A filter by the extension, if it is ever needed, is a filter
+      and not a column.
 
 ## Preview performance
 - [x] Preview is synchronous and runs on every checkbox tick / file add —

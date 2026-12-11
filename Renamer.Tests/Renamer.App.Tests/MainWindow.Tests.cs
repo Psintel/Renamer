@@ -201,6 +201,32 @@ public class MainWindow_Tests
     }
 
     [Fact]
+    public void TheTableOfTheFiles_ShowsTheNameAndTheFolderOfEveryFile()
+    {
+        Run(() =>
+        {
+            var (window, _) = CreateWindow();
+
+            var path = Path.GetFullPath("/photo/b.txt");
+            var name = Path.GetFileName(path);
+            var folder = Path.GetDirectoryName(path)!;
+
+            var texts = window.GetVisualDescendants()
+                .OfType<TextBlock>()
+                .Select(x => x.Text)
+                .OfType<string>()
+                .ToList();
+
+            // The name of the file and its folder are in the table, the whole path is not:
+            // the path never changes, the name is the only part the rules work with.
+            Assert.Contains(name, texts);
+            Assert.Contains(folder, texts);
+
+            Assert.DoesNotContain(texts, x => x.Contains(path));
+        });
+    }
+
+    [Fact]
     public void EveryCommandOfTheViewModel_IsBoundToARealButtonOfTheWindow()
     {
         Run(() =>

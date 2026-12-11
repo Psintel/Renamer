@@ -55,6 +55,15 @@
       button gets no parameter).
 - [ ] The sorting of the table is implemented in `FileListViewModel` (`SortState`,
       `SortByCommand`, `ApplySort`), `TableView` has no sorting of its own.
+- [x] The table shows the whole path of the file in two columns ("Original path" and
+      "New path"), but the rules change only the name — the folder is duplicated in both
+      columns and takes the place of the name that is read.
+      Done: the columns are "Name", "New name" and "Folder". `FileRowViewModel` shows the
+      parts of the path (`OriginalName`, `NewName`, `Directory`), the whole path stays in
+      the tooltip of the cell, the folder is cut to its last two parts
+      (`DirectoryTailConverter`), and the sort keys follow the columns (`SortColumns.Name`,
+      `NewName`, `Folder`) — the header of a column shows the key of the sort, so the title
+      and the sort cannot drift apart.
 
 ## Renaming
 

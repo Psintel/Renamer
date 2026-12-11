@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.IO;
 using Renamer.App.Models;
 using Renamer.Application.Enums;
 using Renamer.Domain.Enums;
@@ -18,15 +19,41 @@ public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
     public string OriginalPath
     {
         get => _originalPath;
-        set => SetField(ref _originalPath, value);
+        set
+        {
+            if (SetField(ref _originalPath, value))
+            {
+                OnPropertyChanged(nameof(OriginalName));
+                OnPropertyChanged(nameof(Directory));
+            }
+        }
     }
 
     private string _newPath = string.Empty;
     public string NewPath
     {
         get => _newPath;
-        set => SetField(ref _newPath, value);
+        set
+        {
+            if (SetField(ref _newPath, value))
+                OnPropertyChanged(nameof(NewName));
+        }
     }
+
+    /// <summary>
+    /// The name of the file: it is the only part of the path that the rules change.
+    /// </summary>
+    public string OriginalName => Path.GetFileName(OriginalPath);
+
+    /// <summary>
+    /// The name that the file will have after the rename.
+    /// </summary>
+    public string NewName => Path.GetFileName(NewPath);
+
+    /// <summary>
+    /// The folder of the file: it never changes, the rules work with the name only.
+    /// </summary>
+    public string Directory => Path.GetDirectoryName(OriginalPath) ?? string.Empty;
 
     private bool _isSelected = true;
     public bool IsSelected

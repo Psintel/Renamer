@@ -182,23 +182,24 @@
                         </TableViewColumn.CellTemplate>
                     </TableViewColumn>
 
-                    <!-- Original path -->
+                    <!-- The name of the file: the only part of the path that the rules change -->
                     <TableViewColumn Width="3*">
                         <TableViewColumn.Header>
                             <Button Classes="sort-header"
                                     Command="{Binding FileList.SortByCommand}"
-                                    CommandParameter="{x:Static vm:SortColumns.OriginalPath}">
+                                    CommandParameter="{x:Static vm:SortColumns.Name}">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="Original path" />
+                                    <TextBlock Text="{x:Static vm:SortColumns.Name}" />
                                     <TextBlock Classes="sort-arrow"
-                                               Text="{Binding FileList.SortState, Converter={x:Static conv:SortArrowConverter.Instance}, ConverterParameter={x:Static vm:SortColumns.OriginalPath}}" />
+                                               Text="{Binding FileList.SortState, Converter={x:Static conv:SortArrowConverter.Instance}, ConverterParameter={x:Static vm:SortColumns.Name}}" />
                                 </StackPanel>
                             </Button>
                         </TableViewColumn.Header>
 
                         <TableViewColumn.CellTemplate>
                             <DataTemplate x:DataType="vm:FileRowViewModel">
-                                <TextBlock Text="{Binding OriginalPath}"
+                                <TextBlock Text="{Binding OriginalName}"
+                                           ToolTip.Tip="{Binding OriginalPath}"
                                            Classes.conflict="{Binding IsConflicted}"
                                            Classes.failed="{Binding IsFailed}"
                                            Classes.skipped="{Binding IsSkipped}" />
@@ -206,32 +207,55 @@
                         </TableViewColumn.CellTemplate>
                     </TableViewColumn>
 
-                    <!-- New path -->
+                    <!-- The name that the file will have -->
                     <TableViewColumn Width="3*">
                         <TableViewColumn.Header>
                             <Button Classes="sort-header"
                                     Command="{Binding FileList.SortByCommand}"
-                                    CommandParameter="{x:Static vm:SortColumns.NewPath}">
+                                    CommandParameter="{x:Static vm:SortColumns.NewName}">
                                 <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <TextBlock Text="New Path" />
+                                    <TextBlock Text="{x:Static vm:SortColumns.NewName}" />
                                     <TextBlock Classes="sort-arrow"
-                                               Text="{Binding FileList.SortState, Converter={x:Static conv:SortArrowConverter.Instance}, ConverterParameter={x:Static vm:SortColumns.NewPath}}" />
+                                               Text="{Binding FileList.SortState, Converter={x:Static conv:SortArrowConverter.Instance}, ConverterParameter={x:Static vm:SortColumns.NewName}}" />
                                 </StackPanel>
                             </Button>
                         </TableViewColumn.Header>
 
                         <TableViewColumn.CellTemplate>
                             <DataTemplate x:DataType="vm:FileRowViewModel">
-                                <TextBlock Text="{Binding NewPath}"
+                                <TextBlock Text="{Binding NewName}"
+                                           ToolTip.Tip="{Binding NewPath}"
                                            Classes.conflict="{Binding IsConflicted}"
                                            Classes.failed="{Binding IsFailed}"
                                            Classes.skipped="{Binding IsSkipped}" />
+                            </DataTemplate>
+                        </TableViewColumn.CellTemplate>
+                    </TableViewColumn>
+
+                    <!-- The folder of the file: it never changes, but it tells the files apart -->
+                    <TableViewColumn Width="2*">
+                        <TableViewColumn.Header>
+                            <Button Classes="sort-header"
+                                    Command="{Binding FileList.SortByCommand}"
+                                    CommandParameter="{x:Static vm:SortColumns.Folder}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{x:Static vm:SortColumns.Folder}" />
+                                    <TextBlock Classes="sort-arrow"
+                                               Text="{Binding FileList.SortState, Converter={x:Static conv:SortArrowConverter.Instance}, ConverterParameter={x:Static vm:SortColumns.Folder}}" />
+                                </StackPanel>
+                            </Button>
+                        </TableViewColumn.Header>
+
+                        <TableViewColumn.CellTemplate>
+                            <DataTemplate x:DataType="vm:FileRowViewModel">
+                                <TextBlock Text="{Binding Directory, Converter={x:Static conv:DirectoryTailConverter.Instance}}"
+                                           ToolTip.Tip="{Binding Directory}" />
                             </DataTemplate>
                         </TableViewColumn.CellTemplate>
                     </TableViewColumn>
 
                     <!-- Status -->
-                    <TableViewColumn Width="1*">
+                    <TableViewColumn Width="100">
                         <TableViewColumn.Header>
                             <Button Classes="sort-header"
                                     Command="{Binding FileList.SortByCommand}"

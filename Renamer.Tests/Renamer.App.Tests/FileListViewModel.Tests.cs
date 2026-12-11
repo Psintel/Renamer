@@ -17,21 +17,53 @@ namespace Renamer.Tests.Renamer.App.Tests;
 public class FileListViewModel_Tests
 {
     [Fact]
-    public void SortingByOriginalPath_OrdersRowsAscending()
+    public void SortingByName_OrdersRowsAscending()
     {
         var viewModel = new FileListViewModel();
 
         viewModel.AddFiles(["/tmp/b.txt"]);
         viewModel.AddFiles(["/tmp/a.txt"]);
 
-        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+        viewModel.SortByCommand.Execute(SortColumns.Name);
 
         Assert.Equal(
             new[] { Path.GetFullPath("/tmp/a.txt"), Path.GetFullPath("/tmp/b.txt") },
             viewModel.Files.Select(x => x.OriginalPath));
 
-        Assert.Equal(SortColumns.OriginalPath, viewModel.SortState.Column);
+        Assert.Equal(SortColumns.Name, viewModel.SortState.Column);
         Assert.False(viewModel.SortState.Descending);
+    }
+
+    [Fact]
+    public void SortingByName_OrdersTheFilesOfDifferentFoldersByTheirName()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFiles(["/tmp/b/z.txt"]);
+        viewModel.AddFiles(["/tmp/a/a.txt"]);
+
+        viewModel.SortByCommand.Execute(SortColumns.Name);
+
+        Assert.Equal(
+            new[] { Path.GetFullPath("/tmp/a/a.txt"), Path.GetFullPath("/tmp/b/z.txt") },
+            viewModel.Files.Select(x => x.OriginalPath));
+    }
+
+    [Fact]
+    public void SortingByTheFolder_OrdersRowsByTheirFolder()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFiles(["/tmp/b/z.txt"]);
+        viewModel.AddFiles(["/tmp/a/a.txt"]);
+
+        viewModel.SortByCommand.Execute(SortColumns.Folder);
+
+        Assert.Equal(
+            new[] { Path.GetFullPath("/tmp/a/a.txt"), Path.GetFullPath("/tmp/b/z.txt") },
+            viewModel.Files.Select(x => x.OriginalPath));
+
+        Assert.Equal(SortColumns.Folder, viewModel.SortState.Column);
     }
 
     [Fact]
@@ -42,8 +74,8 @@ public class FileListViewModel_Tests
         viewModel.AddFiles(["/tmp/b.txt"]);
         viewModel.AddFiles(["/tmp/a.txt"]);
 
-        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
-        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+        viewModel.SortByCommand.Execute(SortColumns.Name);
+        viewModel.SortByCommand.Execute(SortColumns.Name);
 
         Assert.Equal(
             new[] { Path.GetFullPath("/tmp/b.txt"), Path.GetFullPath("/tmp/a.txt") },
@@ -60,12 +92,12 @@ public class FileListViewModel_Tests
         viewModel.AddFiles(["/tmp/a.txt"]);
         viewModel.AddFiles(["/tmp/b.txt"]);
 
-        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
-        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
-        viewModel.SortByCommand.Execute(SortColumns.NewPath);
+        viewModel.SortByCommand.Execute(SortColumns.Name);
+        viewModel.SortByCommand.Execute(SortColumns.Name);
+        viewModel.SortByCommand.Execute(SortColumns.NewName);
 
         Assert.False(viewModel.SortState.Descending);
-        Assert.Equal(SortColumns.NewPath, viewModel.SortState.Column);
+        Assert.Equal(SortColumns.NewName, viewModel.SortState.Column);
     }
 
     [Fact]
@@ -76,7 +108,7 @@ public class FileListViewModel_Tests
         viewModel.AddFiles(["/tmp/b.txt"]);
         viewModel.AddFiles(["/tmp/c.txt"]);
 
-        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+        viewModel.SortByCommand.Execute(SortColumns.Name);
 
         viewModel.AddFiles(["/tmp/a.txt"]);
 
@@ -104,7 +136,7 @@ public class FileListViewModel_Tests
 
         Assert.Equal(1, viewModel.IncludedCount);
 
-        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+        viewModel.SortByCommand.Execute(SortColumns.Name);
 
         Assert.False(viewModel.Files.Last().IsSelected);
         Assert.Equal(1, viewModel.IncludedCount);
@@ -115,21 +147,21 @@ public class FileListViewModel_Tests
     {
         IValueConverter converter = SortArrowConverter.Instance;
 
-        var state = new SortState(SortColumns.OriginalPath, false);
+        var state = new SortState(SortColumns.Name, false);
 
         Assert.Equal(
             "\u25B2",
-            converter.Convert(state, typeof(string), SortColumns.OriginalPath, CultureInfo.InvariantCulture));
+            converter.Convert(state, typeof(string), SortColumns.Name, CultureInfo.InvariantCulture));
 
         Assert.Equal(
             string.Empty,
-            converter.Convert(state, typeof(string), SortColumns.NewPath, CultureInfo.InvariantCulture));
+            converter.Convert(state, typeof(string), SortColumns.NewName, CultureInfo.InvariantCulture));
 
-        var descending = new SortState(SortColumns.OriginalPath, true);
+        var descending = new SortState(SortColumns.Name, true);
 
         Assert.Equal(
             "\u25BC",
-            converter.Convert(descending, typeof(string), SortColumns.OriginalPath, CultureInfo.InvariantCulture));
+            converter.Convert(descending, typeof(string), SortColumns.Name, CultureInfo.InvariantCulture));
     }
 
     [Fact]
@@ -139,15 +171,15 @@ public class FileListViewModel_Tests
 
         var values = new List<object?>
         {
-            new SortState(SortColumns.OriginalPath, false),
-            SortColumns.OriginalPath
+            new SortState(SortColumns.Name, false),
+            SortColumns.Name
         };
 
         Assert.Equal(
             "\u25B2",
             converter.Convert(values, typeof(string), null, CultureInfo.InvariantCulture));
 
-        values[1] = SortColumns.NewPath;
+        values[1] = SortColumns.NewName;
 
         Assert.Equal(
             string.Empty,
@@ -496,7 +528,7 @@ public class FileListViewModel_Tests
 
         viewModel.DeleteSelected();
 
-        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+        viewModel.SortByCommand.Execute(SortColumns.Name);
 
         Assert.Equal(new[] { a, b }, viewModel.Files.Select(x => x.OriginalPath));
     }
