@@ -11,8 +11,8 @@ public static class InsertRuleDescription
         var where = options.Mode switch
         {
             InsertMode.Position => options.Direction == PositionDirection.FromEnd
-                ? $"position {options.Position} from the end"
-                : $"position {options.Position}",
+                ? $"at position {options.Position} from the end"
+                : $"at position {options.Position}",
 
             InsertMode.After => $"after {FormatSeparator(options.Separator)}",
 
@@ -21,7 +21,7 @@ public static class InsertRuleDescription
             _ => "unknown"
         };
 
-        var description = $"Insert {FormatText(options.Text)} at {where}";
+        var description = $"Insert {FormatText(options.Text)} {where}";
 
         var modifiers = new List<string>();
 

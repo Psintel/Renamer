@@ -78,7 +78,9 @@ public class InsertRule_Tests
 
         var result = ApplyRule("Document.docx", options);
 
-        Assert.Equal("Docu-ment.docx", result.File.Name);
+        // The position is counted from the end: the third position from the end is
+        // before the third character from the end.
+        Assert.Equal("Docume-nt.docx", result.File.Name);
     }
 
     [Fact]
@@ -155,7 +157,7 @@ public class InsertRule_Tests
         var result = ApplyRule("Document.docx", options);
 
         Assert.Equal(RenameStatus.Failed, result.Status);
-        Assert.Equal(RuleErrorCode.InvalidSeparator, result.Error.Code);
+        Assert.Equal(RuleErrorCode.InvalidSeparator, result.Error!.Code);
     }
 
     [Fact]
@@ -172,7 +174,7 @@ public class InsertRule_Tests
         var result = ApplyRule("Document.docx", options);
 
         Assert.Equal(RenameStatus.Failed, result.Status);
-        Assert.Equal(RuleErrorCode.InvalidRange, result.Error.Code);
+        Assert.Equal(RuleErrorCode.InvalidRange, result.Error!.Code);
     }
 
     [Fact]
@@ -188,7 +190,7 @@ public class InsertRule_Tests
         var result = ApplyRule("Document.docx", options);
 
         Assert.Equal(RenameStatus.Failed, result.Status);
-        Assert.Equal(RuleErrorCode.InvalidRange, result.Error.Code);
+        Assert.Equal(RuleErrorCode.InvalidRange, result.Error!.Code);
     }
 
     [Fact]

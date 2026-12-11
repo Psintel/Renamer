@@ -83,7 +83,8 @@ public class ReplaceRule_Tests
         {
             Find = "DOC",
             Replace = "X",
-            MatchCase = false
+            MatchCase = false,
+            SkipExtension = true
         };
 
         var result = ApplyRule("Document.docx", options);
@@ -179,7 +180,7 @@ public class ReplaceRule_Tests
         var result = ApplyRule("Document.docx", options);
 
         Assert.Equal(RenameStatus.Failed, result.Status);
-        Assert.Equal(RuleErrorCode.InvalidSearch, result.Error.Code);
+        Assert.Equal(RuleErrorCode.InvalidSearch, result.Error!.Code);
     }
 
     [Fact]

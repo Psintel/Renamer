@@ -32,7 +32,7 @@ public sealed class RequiredWhenAttribute : ValidationAttribute
         if (property is null)
             return ValidationResult.Success;
 
-        var current = property.GetValue(instance);
+        object? current = property.GetValue(instance);
 
         if (!_values.Any(x => Equals(x, current)))
             return ValidationResult.Success;
