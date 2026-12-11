@@ -53,23 +53,10 @@ public sealed class RenameBatchExecutor
             null);
     }
 
-    /// <summary>
-    /// The operations of the batch that cannot be executed: the source of the operation does
-    /// not exist or the destination is occupied by a file that the batch does not free.
-    /// </summary>
-    /// <remarks>
-    /// Every operation of the batch is checked, not only the first one: a chain that is blocked
-    /// in the middle has to be detected before the rename starts, otherwise the files of the
-    /// chain are renamed one by one and the batch fails in the middle of the rename.
-    /// The destination of an operation is free when an operation of the batch that has already
-    /// been executed has moved the file away from it.
-    /// </remarks>
     private List<RenameOperation> FindBlockedOperations(RenameBatch batch)
     {
         var blocked = new List<RenameOperation>();
 
-        // The paths that are free at the moment of the operation: the files that the previous
-        // operations of the batch have moved away.
         var freed = new HashSet<string>(_comparer);
 
         foreach (var operation in batch.Operations)
@@ -96,10 +83,6 @@ public sealed class RenameBatchExecutor
         return blocked;
     }
 
-    /// <summary>
-    /// The path is the temporary file of the batch: the file does not exist before the batch
-    /// is executed.
-    /// </summary>
     private bool IsTemporaryPath(RenameBatch batch, string path)
         => batch.TemporaryPath is not null
         && _comparer.Equals(path, batch.TemporaryPath);

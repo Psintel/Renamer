@@ -22,9 +22,14 @@
 
 ## File list (TableView)
 
-- [ ] The file table is a `TableView` now. Its `ItemsPanel` is the default `StackPanel`, so the
+- [x] The file table is a `TableView` now. Its `ItemsPanel` is the default `StackPanel`, so the
       rows are not virtualized like they were in the `DataGrid` — add a `VirtualizingStackPanel`
       when the lists get long.
+      Done: the `ItemsPanel` of both tables is a `VirtualizingStackPanel` now. The note above
+      was wrong about the default: `TableView` derives from `ListBox`, and `ListBox` overrides
+      the default `ItemsPanel` of the `ItemsControl` (a `StackPanel`) with a
+      `VirtualizingStackPanel` — see `ListBox.cs` of Avalonia 12.2.1. The panel is set
+      explicitly anyway, so the table does not depend on the default of the base class.
 - [ ] The header of a sortable column is a `Button` that is placed in `TableViewColumn.Header`.
       It must not be a `HeaderTemplate`: the `ContentPresenter` of the header sets the
       `DataContext` of the template to the text of the header, and every binding of the template
@@ -42,23 +47,30 @@
       Done: every operation of the batch is checked, the destination that the batch frees is
       not a conflict, and the blocked operation is reported as the failed one.
 - [ ] `RenameService.Execute` throws an `IOException` on collisions — decide what the UI does with it.
-- [ ] `FileListViewModel.AddFile` calls `Path.GetFullPath` without handling an invalid path.
+- [x] `FileListViewModel.AddFile` calls `Path.GetFullPath` without handling an invalid path.
+      Done: the invalid path is ignored instead of breaking the whole list. The rejected
+      paths are not reported yet, the notification system will do it.
 
 ## Rules
 
-- [ ] `RuleDescriptionFormatter` prints "position " when the position is null — the description
+- [x] `RuleDescriptionFormatter` prints "position " when the position is null — the description
       has to follow the mode, like the editor does now.
+      Done: the description shows the value of the mode that is chosen, and a question mark
+      when the value of the mode is not set yet ("From position ?, remove 2 chars").
 - [ ] The remove rule knows two start modes and three end modes; every combination has to be
       checked against a real file name before the rule is offered.
 
 ## Code
 
 - [ ] Tests for the App layer: they exist for the display of the errors and the conflicts
-      (`FileRowViewModel.Tests`, `FileListViewModel.Tests`), but the coverage is thin — the
-      notification loop between `PreviewFiles` and `FileListViewModel.Update` is still
-      untested.
+      (`FileRowViewModel.Tests`, `FileListViewModel.Tests`), for the description of a rule
+      (`RuleDescriptionFormatter.Tests`) and for the schedule of the preview
+      (`MainWindowViewModel.Tests`), but the coverage is thin — the notification loop between
+      `PreviewFiles` and `FileListViewModel.Update` is still untested.
 - [ ] File management: folders, recursive adding, drag and drop.
-- [ ] Clear tests: the test names and the structure of the existing suites.
+- [x] Clear tests: the test names and the structure of the existing suites.
+      Done: every suite is a `<Type>_Tests` class in a `<Type>.Tests.cs` file, in the folder
+      of the layer (`Renamer.App.Tests`, `Renamer.Application.Tests`, `Renamer.Domain.Tests`).
 - [ ] Naming convention.
 - [ ] Threading: the preview and the rename run on the UI thread, a long rename freezes the window.
 

@@ -21,14 +21,6 @@ public static class PreviewMapper
             .ToList();
     }
 
-    /// <summary>
-    /// The name of the file after the rename.
-    /// </summary>
-    /// <remarks>
-    /// A failed file is not renamed at all: the rules are applied to the copy of the file,
-    /// so the file keeps its original name even if the rules before the failed one have
-    /// changed it.
-    /// </remarks>
     private static string GetFinalPath(RenameResult result)
     {
         if (result.Status == RenameStatus.Failed)

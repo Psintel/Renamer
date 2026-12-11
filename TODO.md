@@ -17,19 +17,40 @@
       keeps its name is the victim of the conflict.
 
 ## Files pipeline
-- [ ] Excluded files (checkbox off): reset NewPath to OriginalPath and show
+- [x] Excluded files (checkbox off): reset NewPath to OriginalPath and show
       an explicit status (RowStatus.NotIncluded) — decision was made, not done.
-- [ ] Delete files by row selection: SelectionMode=Multiple + SelectedItems,
+      Done: the excluded file keeps its name, has the status `NotIncluded` and no
+      error and no conflict. The request of the rename carries only the checked
+      files, so the excluded files take no part in the conflicts and in the
+      planning of the rename. The preview is recalculated when a checkbox
+      changes. The request is built in one place (`MainWindowViewModel.CreateRequest`),
+      so the rename will work with the same files as the preview.
+- [x] Delete files by row selection: SelectionMode=Multiple + SelectedItems,
       DeleteSelected switches off checkboxes; checkboxes become pipeline-only.
+      Done: the table of the files selects multiple rows, the selection is bound
+      to the view model, the deletion removes the selected rows and notifies the
+      list once, so the preview is recalculated once. The checkboxes are only for
+      the pipeline now.
 - [x] Error column alignment: column binds ErrorMessage, sort key is
       ErrorDescription, comparison uses ErrorMessage — align all three.
       Done: the column, the sort key and the comparison use ErrorDescription.
 
 ## Tests
-- [ ] RemoveRule: Count greater than name length → Failed
+- [x] RemoveRule: Count greater than name length → Failed
       "End index is outside the valid range" (fix the Q2 contract).
+      Done: the rule already failed that way, the contract is pinned by a test now
+      (`Apply_CountIsGreaterThanTheName_ReturnsFailed`).
+- [x] The window is not tested at all: the bindings of the XAML and the
+      selection of the rows are not checked.
+      Done: the window is opened in the headless Avalonia (`Avalonia.Headless`),
+      the table of the files is checked for the multiple selection, the selection
+      of the rows is checked to reach the view model, and the button of the
+      removal is checked to remove the selected rows only.
 
 ## Preview performance
-- [ ] Preview is synchronous and runs on every checkbox tick / file add —
+- [x] Preview is synchronous and runs on every checkbox tick / file add —
       debounce or throttle once disk checks land in preview (pairs with
       the threading item).
+      Done: the preview is scheduled (`IPreviewScheduler`), a burst of changes
+      costs one preview instead of one preview per change. The preview itself
+      still runs on the UI thread — see the threading item.

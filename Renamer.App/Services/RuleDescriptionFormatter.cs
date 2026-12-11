@@ -21,31 +21,27 @@ public static class RuleDescriptionFormatter
         var from = options.ModeFrom switch
         {
             RemoveModeFrom.Position =>
-                $"position {options.Position + 1}",
+                FormatPosition(options.Position),
 
             RemoveModeFrom.Separator =>
-                $"\"{options.Separator}\"",
+                FormatSeparator(options.Separator),
 
             _ => "unknown"
         };
 
-        var to = options.ModeTo switch
+        var description = options.ModeTo switch
         {
             RemoveModeTo.Count =>
-                $"count {options.Count}",
+                $"From {from}, remove {FormatCount(options.Count)} chars",
 
             RemoveModeTo.Separator =>
-                $"\"{options.SeparatorTo}\"",
+                $"From {from} to {FormatSeparator(options.SeparatorTo)}",
 
             RemoveModeTo.ToTheEnd =>
-                "end",
+                $"From {from} to the end",
 
             _ => "unknown"
         };
-
-        var description = options.ModeTo == RemoveModeTo.Count
-            ? $"From {from}, remove {options.Count} chars"
-            : $"From {from} to {to}";
 
         var modifiers = new List<string>();
 
@@ -63,4 +59,19 @@ public static class RuleDescriptionFormatter
 
         return description;
     }
+
+    private static string FormatPosition(int? position)
+        => position is null
+            ? "position ?"
+            : $"position {position.Value + 1}";
+
+    private static string FormatCount(int? count)
+        => count is null
+            ? "?"
+            : count.Value.ToString();
+
+    private static string FormatSeparator(string? separator)
+        => string.IsNullOrEmpty(separator)
+            ? "separator ?"
+            : $"\"{separator}\"";
 }

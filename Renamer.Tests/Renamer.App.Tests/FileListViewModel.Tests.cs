@@ -90,7 +90,7 @@ public class FileListViewModel_Tests
     }
 
     [Fact]
-    public void SortingKeepsTheSelectedRows()
+    public void SortingKeepsTheIncludedRows()
     {
         var viewModel = new FileListViewModel();
 
@@ -101,12 +101,12 @@ public class FileListViewModel_Tests
 
         row.IsSelected = false;
 
-        Assert.Equal(1, viewModel.SelectedCount);
+        Assert.Equal(1, viewModel.IncludedCount);
 
         viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
 
         Assert.False(viewModel.Files.Last().IsSelected);
-        Assert.Equal(1, viewModel.SelectedCount);
+        Assert.Equal(1, viewModel.IncludedCount);
     }
 
     [Fact]
@@ -151,6 +151,19 @@ public class FileListViewModel_Tests
         Assert.Equal(
             string.Empty,
             converter.Convert(values, typeof(string), null, CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void AddFiles_WithAnInvalidPath_IgnoresThePath()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFiles([""]);
+        viewModel.AddFiles([Path.GetFullPath("/photo/test.txt")]);
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(Path.GetFullPath("/photo/test.txt"), row.OriginalPath);
     }
 
     [Fact]
@@ -263,6 +276,170 @@ public class FileListViewModel_Tests
         Assert.Equal(RowStatus.Success, row.RowStatus);
         Assert.Equal(ConflictKind.None, row.Conflict);
         Assert.Null(row.ErrorDescription);
+    }
+
+    [Fact]
+    public void GetIncludedPaths_CarriesOnlyTheCheckedFiles()
+    {
+        var viewModel = new FileListViewModel();
+
+        var a = Path.GetFullPath("/photo/a.txt");
+        var b = Path.GetFullPath("/photo/b.txt");
+
+        viewModel.AddFiles([a]);
+        viewModel.AddFiles([b]);
+
+        viewModel.Files.First(x => x.OriginalPath == a).IsSelected = false;
+
+        Assert.Equal(new[] { b }, viewModel.GetIncludedPaths());
+    }
+
+    [Fact]
+    public void TheExcludedFile_KeepsItsNameAndHasNoError()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        var row = Assert.Single(viewModel.Files);
+
+        row.IsSelected = false;
+
+        Assert.Equal(RowStatus.NotIncluded, row.RowStatus);
+        Assert.Equal(row.OriginalPath, row.NewPath);
+        Assert.Null(row.ErrorDescription);
+        Assert.Equal(ConflictKind.None, row.Conflict);
+    }
+
+    [Fact]
+    public void Update_WithTheExcludedFile_ShowsTheFileAsNotIncluded()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        var row = Assert.Single(viewModel.Files);
+
+        row.IsSelected = false;
+
+        viewModel.Update(CreatePreview());
+
+        Assert.Equal(RowStatus.NotIncluded, row.RowStatus);
+        Assert.Equal(row.OriginalPath, row.NewPath);
+        Assert.Null(row.ErrorDescription);
+        Assert.Equal(ConflictKind.None, row.Conflict);
+    }
+
+    [Fact]
+    public void Update_WithoutTheCheckedFile_ShowsTheFileAsPending()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        viewModel.Update(CreatePreview(
+            new PreviewItem(
+                path,
+                Path.GetFullPath("/photo/other.txt"),
+                RenameStatus.Success,
+                null,
+                null,
+                ConflictKind.None)));
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(RowStatus.Success, row.RowStatus);
+
+        viewModel.Update(CreatePreview());
+
+        Assert.Equal(RowStatus.Pending, row.RowStatus);
+    }
+
+    [Fact]
+    public void TheIncludedCount_CountsTheCheckedFiles()
+    {
+        var viewModel = new FileListViewModel();
+
+        var a = Path.GetFullPath("/photo/a.txt");
+        var b = Path.GetFullPath("/photo/b.txt");
+
+        viewModel.AddFiles([a]);
+        viewModel.AddFiles([b]);
+
+        Assert.Equal(2, viewModel.IncludedCount);
+
+        viewModel.Files.First(x => x.OriginalPath == a).IsSelected = false;
+
+        Assert.Equal(1, viewModel.IncludedCount);
+    }
+
+    [Fact]
+    public void DeleteSelected_RemovesTheSelectedRowsOnly()
+    {
+        var viewModel = new FileListViewModel();
+
+        var a = Path.GetFullPath("/photo/a.txt");
+        var b = Path.GetFullPath("/photo/b.txt");
+        var c = Path.GetFullPath("/photo/c.txt");
+
+        viewModel.AddFiles([a]);
+        viewModel.AddFiles([b]);
+        viewModel.AddFiles([c]);
+
+        viewModel.SelectedItems.Add(viewModel.Files.First(x => x.OriginalPath == b));
+
+        viewModel.DeleteSelected();
+
+        Assert.Equal(new[] { a, c }, viewModel.Files.Select(x => x.OriginalPath));
+    }
+
+    [Fact]
+    public void DeleteSelected_NotifiesTheListOnce()
+    {
+        var viewModel = new FileListViewModel();
+
+        viewModel.AddFiles([Path.GetFullPath("/photo/a.txt")]);
+        viewModel.AddFiles([Path.GetFullPath("/photo/b.txt")]);
+
+        viewModel.SelectedItems.Add(viewModel.Files[0]);
+        viewModel.SelectedItems.Add(viewModel.Files[1]);
+
+        var notifications = 0;
+
+        viewModel.FilesChanged += (_, _) => notifications++;
+
+        viewModel.DeleteSelected();
+
+        Assert.Equal(1, notifications);
+        Assert.Empty(viewModel.Files);
+    }
+
+    [Fact]
+    public void TheSortingWorksAfterTheDeletion()
+    {
+        var viewModel = new FileListViewModel();
+
+        var a = Path.GetFullPath("/photo/a.txt");
+        var b = Path.GetFullPath("/photo/b.txt");
+        var c = Path.GetFullPath("/photo/c.txt");
+
+        viewModel.AddFiles([b]);
+        viewModel.AddFiles([c]);
+        viewModel.AddFiles([a]);
+
+        viewModel.SelectedItems.Add(viewModel.Files.First(x => x.OriginalPath == c));
+
+        viewModel.DeleteSelected();
+
+        viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
+
+        Assert.Equal(new[] { a, b }, viewModel.Files.Select(x => x.OriginalPath));
     }
 
     private static PreviewResult CreatePreview(params PreviewItem[] items)

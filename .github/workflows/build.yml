@@ -4,10 +4,13 @@ on:
   push:
     branches:
       - main
-      - 'arena/**'
   pull_request:
     branches:
       - main
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
   build:
@@ -26,14 +29,73 @@ jobs:
       - name: Restore
         run: |
           set -o pipefail
-          dotnet restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          dotnet restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       - name: Build
         run: |
           set -o pipefail
-          dotnet build --configuration Release --no-restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          dotnet build --configuration Release --no-restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       - name: Test
         run: |
           set -o pipefail
-          dotnet test --configuration Release --no-build Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+          dotnet test --configuration Release --no-build Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+
+      # The log of the run is written to a comment of the pull request: the log of the
+      # runner itself is not readable from the outside, the comment is.
+
+      - name: Report
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+
+            const path = process.env.RUNNER_TEMP + '/build.log';
+
+            const log = fs.existsSync(path)
+              ? fs.readFileSync(path, 'utf8')
+              : '(the build did not start)';
+
+            const marker = '<!-- arena-build-report -->';
+
+            const body = [
+              marker,
+              '### Build report',
+              '',
+              '```',
+              log.slice(-8000),
+              '```',
+            ].join('\n');
+
+            const number = context.payload.pull_request?.number;
+
+            if (!number) {
+              return;
+            }
+
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: number,
+            });
+
+            const previous = comments.find(x => x.body && x.body.includes(marker));
+
+            if (previous) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: previous.id,
+                body,
+              });
+
+              return;
+            }
+
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: number,
+              body,
+            });

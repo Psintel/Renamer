@@ -1,10 +1,12 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Windows.Input;
+using Avalonia.Collections;
 using Renamer.App.Commands;
 using Renamer.App.Models;
 using Renamer.Application.Enums;
@@ -26,11 +28,13 @@ public class FileListViewModel : ViewModelBase, IDisposable
         SortByCommand = new RelayCommand<string>(SortBy);
     }
 
-    private int _selectedCount;
-    public int SelectedCount
+    public IList SelectedItems { get; } = new AvaloniaList<object>();
+
+    private int _includedCount;
+    public int IncludedCount
     {
-        get => _selectedCount;
-        private set => SetField(ref _selectedCount, value);
+        get => _includedCount;
+        private set => SetField(ref _includedCount, value);
     }
 
     private FileRowViewModel? _selectedFile;
@@ -52,7 +56,9 @@ public class FileListViewModel : ViewModelBase, IDisposable
     public void AddFiles(IEnumerable<string> paths)
     {
         paths
-            .Select(x => Path.GetFullPath(x))
+            .Select(TryGetFullPath)
+            .Where(x => x is not null)
+            .Select(x => x!)
             .Except(_files.Select(x => x.OriginalPath))
             .ToList()
             .ForEach(x =>
@@ -62,13 +68,30 @@ public class FileListViewModel : ViewModelBase, IDisposable
                 _files.Add(row);
             });
         ApplySort();
-        RefreshSelectedCount();
+        RefreshIncludedCount();
         FilesChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private static string? TryGetFullPath(string path)
+    {
+        try
+        {
+            return Path.GetFullPath(path);
+        }
+        catch (Exception ex) when (
+            ex is ArgumentException
+            or NotSupportedException
+            or PathTooLongException)
+        {
+            return null;
+        }
     }
 
     public void DeleteSelected()
     {
-        var rows = _files.Where(x => x.IsSelected).ToList();
+        var rows = SelectedItems
+            .OfType<FileRowViewModel>()
+            .ToList();
 
         foreach (var row in rows)
         {
@@ -76,7 +99,9 @@ public class FileListViewModel : ViewModelBase, IDisposable
             _files.Remove(row);
         }
 
-        RefreshSelectedCount();
+        SelectedItems.Clear();
+
+        RefreshIncludedCount();
 
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -84,6 +109,18 @@ public class FileListViewModel : ViewModelBase, IDisposable
     public void Update(PreviewResult preview)
     {
         var rows = _files.ToDictionary(x => x.OriginalPath, PathComparison.Comparer);
+
+        var previewed = preview.Items
+            .Select(x => x.OriginalPath)
+            .ToHashSet(PathComparison.Comparer);
+
+        foreach (var row in _files)
+        {
+            if (previewed.Contains(row.OriginalPath))
+                continue;
+
+            SetState(row, row.IsSelected ? RowStatus.Pending : RowStatus.NotIncluded);
+        }
 
         foreach (var item in preview.Items)
         {
@@ -111,9 +148,24 @@ public class FileListViewModel : ViewModelBase, IDisposable
         ApplySort();
     }
 
-    private void RefreshSelectedCount()
+    public IReadOnlyList<string> GetIncludedPaths()
+        => _files
+            .Where(x => x.IsSelected)
+            .Select(x => x.OriginalPath)
+            .ToList();
+
+    private static void SetState(FileRowViewModel row, RowStatus status)
     {
-        SelectedCount = _files.Count(f => f.IsSelected);
+        row.NewPath = row.OriginalPath;
+        row.RowStatus = status;
+        row.ErrorMessage = null;
+        row.FailedRule = null;
+        row.Conflict = ConflictKind.None;
+    }
+
+    private void RefreshIncludedCount()
+    {
+        IncludedCount = _files.Count(f => f.IsSelected);
     }
 
     private void SortBy(string? column)
@@ -186,10 +238,16 @@ public class FileListViewModel : ViewModelBase, IDisposable
 
     private void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(FileRowViewModel.IsSelected))
-        {
-            RefreshSelectedCount();
-        }
+        if (e.PropertyName != nameof(FileRowViewModel.IsSelected))
+            return;
+
+        var row = (FileRowViewModel)sender!;
+
+        SetState(row, row.IsSelected ? RowStatus.Pending : RowStatus.NotIncluded);
+
+        RefreshIncludedCount();
+
+        FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Dispose()

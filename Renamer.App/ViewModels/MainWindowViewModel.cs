@@ -1,8 +1,8 @@
-using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Renamer.App.Commands;
 using Renamer.App.Interfaces;
+using Renamer.App.Services;
 using Renamer.Application.DTOs;
 using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
@@ -13,6 +13,7 @@ public class MainWindowViewModel : ViewModelBase
 {
     private readonly IRenameService _renameService;
     private readonly IFileDialogService _fileDialogService;
+    private readonly IPreviewScheduler _previewScheduler;
 
     private bool _isPreviewing;
 
@@ -26,10 +27,14 @@ public class MainWindowViewModel : ViewModelBase
     public ICommand MoveRuleDownCommand { get; }
     public ICommand DeleteRuleCommand { get; }
     
-    public MainWindowViewModel(IRenameService renameService, IFileDialogService fileDialogService)
+    public MainWindowViewModel(
+        IRenameService renameService,
+        IFileDialogService fileDialogService,
+        IPreviewScheduler? previewScheduler = null)
     {
         _renameService = renameService;
         _fileDialogService = fileDialogService;
+        _previewScheduler = previewScheduler ?? new DispatcherPreviewScheduler();
 
         AddFileCommand = new RelayCommandAsync(AddFile);
         RemoveFilesCommand = new RelayCommand(RemoveFiles);
@@ -44,6 +49,11 @@ public class MainWindowViewModel : ViewModelBase
 
     private void PreviewFiles()
     {
+        _previewScheduler.Schedule(RunPreview);
+    }
+
+    private void RunPreview()
+    {
         if (_isPreviewing)
             return;
 
@@ -51,13 +61,7 @@ public class MainWindowViewModel : ViewModelBase
 
         try
         {
-            var request = new RenameRequest
-            {
-                FilePaths = FileList.Files.Select(f => f.OriginalPath).ToList(),
-                Rules = RuleList.GetRules()
-            };
-
-            var result = _renameService.Preview(request);
+            var result = _renameService.Preview(CreateRequest());
 
             FileList.Update(result);
         }
@@ -66,6 +70,13 @@ public class MainWindowViewModel : ViewModelBase
             _isPreviewing = false;
         }
     }
+
+    private RenameRequest CreateRequest()
+        => new RenameRequest
+        {
+            FilePaths = FileList.GetIncludedPaths(),
+            Rules = RuleList.GetRules(),
+        };
     private async Task AddFile()
     {
         var files = await _fileDialogService.OpenFilesAsync();
