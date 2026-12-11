@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Renamer.App/Renamer.App.csproj" />
+  <Project Path="Renamer.Application/Renamer.Application.csproj" />
+  <Project Path="Renamer.Domain/Renamer.Domain.csproj" />
+  <Project Path="Renamer.Infrastructure/Renamer.Infrastructure.csproj" />
+  <Project Path="Renamer.Tests/Renamer.Tests.csproj" />
+</Solution>

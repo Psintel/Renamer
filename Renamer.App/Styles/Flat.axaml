@@ -1,0 +1,205 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!--
+        The look of the application: flat, square, compact. The colors are the ones of the
+        theme of the system, so the light and the dark theme are the same design.
+    -->
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+
+                <!-- The fallback, when the theme of the system is not known yet. -->
+                <ResourceDictionary x:Key="Default">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppPanelBrush" Color="#F0F0F0" />
+                    <SolidColorBrush x:Key="AppHoverBrush" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="AppPressedBrush" Color="#D8D8D8" />
+                    <SolidColorBrush x:Key="AppTextBrush" Color="#202020" />
+                    <SolidColorBrush x:Key="AppMutedTextBrush" Color="#6E6E6E" />
+                    <SolidColorBrush x:Key="AppBorderBrush" Color="#A0A0A0" />
+                    <SolidColorBrush x:Key="AppDividerBrush" Color="#D0D0D0" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#0F6CBD" />
+                    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#0C5C9E" />
+                    <SolidColorBrush x:Key="AppAccentTextBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppSelectionBrush" Color="#1F0F6CBD" />
+                    <SolidColorBrush x:Key="AppErrorBrush" Color="#C62828" />
+                    <SolidColorBrush x:Key="AppErrorBackgroundBrush" Color="#FBEAEA" />
+                    <SolidColorBrush x:Key="AppWarningBrush" Color="#8A6100" />
+                    <SolidColorBrush x:Key="AppWarningBackgroundBrush" Color="#FAF3E3" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppPanelBrush" Color="#F0F0F0" />
+                    <SolidColorBrush x:Key="AppHoverBrush" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="AppPressedBrush" Color="#D8D8D8" />
+                    <SolidColorBrush x:Key="AppTextBrush" Color="#202020" />
+                    <SolidColorBrush x:Key="AppMutedTextBrush" Color="#6E6E6E" />
+                    <SolidColorBrush x:Key="AppBorderBrush" Color="#A0A0A0" />
+                    <SolidColorBrush x:Key="AppDividerBrush" Color="#D0D0D0" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#0F6CBD" />
+                    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#0C5C9E" />
+                    <SolidColorBrush x:Key="AppAccentTextBrush" Color="#FFFFFF" />
+                    <SolidColorBrush x:Key="AppSelectionBrush" Color="#1F0F6CBD" />
+                    <SolidColorBrush x:Key="AppErrorBrush" Color="#C62828" />
+                    <SolidColorBrush x:Key="AppErrorBackgroundBrush" Color="#FBEAEA" />
+                    <SolidColorBrush x:Key="AppWarningBrush" Color="#8A6100" />
+                    <SolidColorBrush x:Key="AppWarningBackgroundBrush" Color="#FAF3E3" />
+                </ResourceDictionary>
+
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#1E1E1E" />
+                    <SolidColorBrush x:Key="AppPanelBrush" Color="#2D2D2D" />
+                    <SolidColorBrush x:Key="AppHoverBrush" Color="#3A3A3A" />
+                    <SolidColorBrush x:Key="AppPressedBrush" Color="#474747" />
+                    <SolidColorBrush x:Key="AppTextBrush" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="AppMutedTextBrush" Color="#9E9E9E" />
+                    <SolidColorBrush x:Key="AppBorderBrush" Color="#5A5A5A" />
+                    <SolidColorBrush x:Key="AppDividerBrush" Color="#3C3C3C" />
+                    <SolidColorBrush x:Key="AppAccentBrush" Color="#4EA1E0" />
+                    <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#6BB4EA" />
+                    <SolidColorBrush x:Key="AppAccentTextBrush" Color="#10161C" />
+                    <SolidColorBrush x:Key="AppSelectionBrush" Color="#334EA1E0" />
+                    <SolidColorBrush x:Key="AppErrorBrush" Color="#FF7B72" />
+                    <SolidColorBrush x:Key="AppErrorBackgroundBrush" Color="#3B2222" />
+                    <SolidColorBrush x:Key="AppWarningBrush" Color="#E0B341" />
+                    <SolidColorBrush x:Key="AppWarningBackgroundBrush" Color="#3A3320" />
+                </ResourceDictionary>
+
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- The window: the white paper, the near black text, the system font. -->
+    <Style Selector="Window">
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- The panel of a table: a thin gray frame around the white area. -->
+    <Style Selector="Border.panel">
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+
+    <!-- The separator between the groups of the buttons. -->
+    <Style Selector="Border.separator">
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="4,0" />
+        <Setter Property="Background" Value="{DynamicResource AppDividerBrush}" />
+    </Style>
+
+    <!-- The buttons: flat, square, 28 pixels high. -->
+    <Style Selector="Button">
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Padding" Value="12,4" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style Selector="Button:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppHoverBrush}" />
+    </Style>
+
+    <Style Selector="Button:pressed">
+        <Setter Property="Background" Value="{DynamicResource AppPressedBrush}" />
+    </Style>
+
+    <Style Selector="Button:disabled">
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedTextBrush}" />
+    </Style>
+
+    <!-- The main action is the only blue thing of the window. -->
+    <Style Selector="Button.accent">
+        <Setter Property="Background" Value="{DynamicResource AppAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppAccentTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentBrush}" />
+    </Style>
+
+    <Style Selector="Button.accent:pointerover">
+        <Setter Property="Background" Value="{DynamicResource AppAccentHoverBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppAccentHoverBrush}" />
+    </Style>
+
+    <Style Selector="Button.accent:disabled">
+        <Setter Property="Background" Value="{DynamicResource AppBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppMutedTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AppBorderBrush}" />
+    </Style>
+
+    <!-- The inputs. -->
+    <Style Selector="TextBox">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+    </Style>
+
+    <Style Selector="NumericUpDown">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MinHeight" Value="28" />
+    </Style>
+
+    <Style Selector="CheckBox">
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <Style Selector="RadioButton">
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- The header of a table is a gray band over the rows. -->
+    <Style Selector="TableViewColumnHeader">
+        <Setter Property="Background" Value="{DynamicResource AppPanelBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- The selected row of a table is the accent of the application. -->
+    <Style Selector="TableViewRow:selected /template/ Border#Border">
+        <Setter Property="Background" Value="{DynamicResource AppSelectionBrush}" />
+    </Style>
+
+    <Style Selector="TableViewRow:selected:pointerover /template/ Border#Border">
+        <Setter Property="Background" Value="{DynamicResource AppSelectionBrush}" />
+    </Style>
+
+    <!-- The problems of a row: red for the errors and the conflicts, muted yellow for the skipped. -->
+    <Style Selector="TextBlock.conflict">
+        <Setter Property="Background" Value="{DynamicResource AppErrorBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppErrorBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.failed">
+        <Setter Property="Background" Value="{DynamicResource AppErrorBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppErrorBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.skipped">
+        <Setter Property="Background" Value="{DynamicResource AppWarningBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource AppWarningBrush}" />
+    </Style>
+
+    <!-- The focus of the keyboard is the accent of the application. -->
+    <Style Selector="AdornerLayer">
+        <Setter Property="DefaultFocusAdorner">
+            <FocusAdornerTemplate>
+                <Rectangle Margin="1"
+                           Stroke="{DynamicResource AppAccentBrush}"
+                           StrokeDashArray="1,2"
+                           StrokeThickness="1" />
+            </FocusAdornerTemplate>
+        </Setter>
+    </Style>
+
+</Styles>

@@ -45,6 +45,7 @@ public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
             {
                 OnPropertyChanged(nameof(IsConflicted));
                 OnPropertyChanged(nameof(IsFailed));
+                OnPropertyChanged(nameof(IsSkipped));
             }
         }
     }
@@ -52,6 +53,8 @@ public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
     public bool IsConflicted => _status == RowStatus.Conflict;
 
     public bool IsFailed => _status == RowStatus.Failed;
+
+    public bool IsSkipped => _status == RowStatus.Skipped;
 
     private RuleErrorCode? _ruleErrorCode;
     public RuleErrorCode? RuleErrorCode

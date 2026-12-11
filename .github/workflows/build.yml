@@ -23,18 +23,19 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      # The solution file is not in the repository (*.sln is ignored), so the projects
-      # are addressed directly. The test project references every other project.
+      # The old solution file is not in the repository (*.sln is ignored), the projects are
+      # addressed through the solution of the new format (Renamer.slnx). The test project
+      # references every other project, so it is enough to test it.
 
       - name: Restore
         run: |
           set -o pipefail
-          dotnet restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+          dotnet restore Renamer.slnx 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       - name: Build
         run: |
           set -o pipefail
-          dotnet build --configuration Release --no-restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$RUNNER_TEMP/build.log"
+          dotnet build --configuration Release --no-restore Renamer.slnx 2>&1 | tee -a "$RUNNER_TEMP/build.log"
 
       - name: Test
         run: |

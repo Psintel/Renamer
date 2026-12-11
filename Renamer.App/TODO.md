@@ -96,6 +96,11 @@
       (`RuleDescriptionFormatter.Tests`) and for the schedule of the preview
       (`MainWindowViewModel.Tests`), but the coverage is thin — the notification loop between
       `PreviewFiles` and `FileListViewModel.Update` is still untested.
+      The commands of the main window are covered now: a headless test looks at every public
+      `ICommand` of `MainWindowViewModel` and checks that it is the command of a real button of
+      the window (`MainWindow.Tests`), and two more tests click the real buttons
+      (`ButtonAutomationPeer.Invoke` — the same path as a click of the mouse) and check the
+      result of the command.
 - [x] File management: folders, recursive adding, drag and drop.
       Done: the "Add Folder" button opens the folder picker (`IFileDialogService.OpenFolderAsync`),
       the folder is walked recursively by `FileEnumerator` (Application) through `IFileSystem`
@@ -117,3 +122,14 @@
 
 - [ ] No error is reported twice: the notification system is the single place where a failure
       becomes visible to the user.
+
+## The look of the window
+
+- [x] The theme of Avalonia is the default one, the window is big, the buttons
+      are in one row far from the tables they belong to, and the light theme and
+      the dark theme cannot be chosen.
+      Done: the flat theme of Avalonia (`SimpleTheme`) and the styles of the
+      application (`Styles/Flat.axaml`). The buttons of the rules are above the
+      table of the rules, the buttons of the files are above the table of the
+      files, the preview of the files is the same as it was, and the button in
+      the corner switches the theme of the application.

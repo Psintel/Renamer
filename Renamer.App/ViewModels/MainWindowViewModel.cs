@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
+using Avalonia.Styling;
 using Renamer.App.Commands;
 using Renamer.App.Interfaces;
 using Renamer.App.Services;
@@ -12,6 +13,7 @@ using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
 using Renamer.Application.Services;
 using Renamer.Infrastructure.FileSystem;
+using AvaloniaApplication = Avalonia.Application;
 
 namespace Renamer.App.ViewModels;
 
@@ -36,6 +38,7 @@ public class MainWindowViewModel : ViewModelBase
     public ICommand MoveRuleDownCommand => _moveRuleDownCommand;
     public ICommand DeleteRuleCommand => _deleteRuleCommand;
     public ICommand ExecuteCommand => _executeCommand;
+    public ICommand ToggleThemeCommand { get; }
 
     private readonly RelayCommandAsync _addFileCommand;
     private readonly RelayCommandAsync _addFolderCommand;
@@ -69,6 +72,23 @@ public class MainWindowViewModel : ViewModelBase
 
     public bool HasSummary => LastSummary is not null;
 
+    private bool _isDarkTheme;
+
+    public bool IsDarkTheme
+    {
+        get => _isDarkTheme;
+        private set
+        {
+            if (SetField(ref _isDarkTheme, value))
+                OnPropertyChanged(nameof(ThemeName));
+        }
+    }
+
+    /// <summary>
+    /// The name of the theme of the window: the light one or the dark one.
+    /// </summary>
+    public string ThemeName => IsDarkTheme ? "Dark" : "Light";
+
     public MainWindowViewModel(
         IRenameService renameService,
         IFileDialogService fileDialogService,
@@ -91,6 +111,7 @@ public class MainWindowViewModel : ViewModelBase
         _moveRuleDownCommand = new RelayCommand(MoveRuleDown, () => !IsBusy);
         _deleteRuleCommand = new RelayCommand(DeleteRule, () => !IsBusy);
         _executeCommand = new RelayCommandAsync(ExecuteRename, _errorNotifier, () => !IsBusy);
+        ToggleThemeCommand = new RelayCommand(ToggleTheme);
 
         RuleList.RulesChanged += (_,_) => PreviewFiles();
         FileList.FilesChanged += (_,_) => PreviewFiles();
@@ -265,6 +286,20 @@ public class MainWindowViewModel : ViewModelBase
     private void RemoveFiles()
     {
         FileList.DeleteSelected();
+    }
+
+    private void ToggleTheme()
+    {
+        var application = AvaloniaApplication.Current;
+
+        if (application is null)
+            return;
+
+        var isDark = application.ActualThemeVariant == ThemeVariant.Dark;
+
+        application.RequestedThemeVariant = isDark ? ThemeVariant.Light : ThemeVariant.Dark;
+
+        IsDarkTheme = !isDark;
     }
     
     public void AddRule(RuleDto ruleDto)
