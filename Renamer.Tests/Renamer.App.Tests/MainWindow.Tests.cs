@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Threading;
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
@@ -14,6 +13,7 @@ using Renamer.App.Views;
 using Renamer.Application.Enums;
 using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
+using AvaloniaApplication = Avalonia.Application;
 using Renamer.Domain.Enums;
 using Renamer.Domain.Models;
 
@@ -187,12 +187,12 @@ public class MainWindow_Tests
 
             Assert.NotNull(button);
 
-            var before = Application.Current!.ActualThemeVariant;
+            var before = AvaloniaApplication.Current!.ActualThemeVariant;
             var nameBefore = viewModel.ThemeName;
 
             button!.Command!.Execute(null);
 
-            Assert.NotEqual(before, Application.Current!.ActualThemeVariant);
+            Assert.NotEqual(before, AvaloniaApplication.Current!.ActualThemeVariant);
             Assert.NotEqual(nameBefore, viewModel.ThemeName);
         });
     }

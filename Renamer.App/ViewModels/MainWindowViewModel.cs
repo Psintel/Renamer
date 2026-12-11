@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
-using Avalonia;
 using Avalonia.Styling;
 using Renamer.App.Commands;
 using Renamer.App.Interfaces;
@@ -14,6 +13,7 @@ using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
 using Renamer.Application.Services;
 using Renamer.Infrastructure.FileSystem;
+using AvaloniaApplication = Avalonia.Application;
 
 namespace Renamer.App.ViewModels;
 
@@ -290,7 +290,7 @@ public class MainWindowViewModel : ViewModelBase
 
     private void ToggleTheme()
     {
-        var application = Application.Current;
+        var application = AvaloniaApplication.Current;
 
         if (application is null)
             return;
