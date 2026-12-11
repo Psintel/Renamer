@@ -55,6 +55,7 @@
                 Command="{Binding AddFileCommand}"/>
         
         <Button Content="Remove File"
+                x:Name="RemoveFilesButton"
                 Width="120"
                 Command="{Binding RemoveFilesCommand}"/>
 
@@ -159,6 +160,7 @@
                 Padding="5">
 
                 <TableView ItemsSource="{CompiledBinding FileList.Files}"
+                           x:Name="FilesTable"
                            SelectedItem="{Binding FileList.SelectedFile, Mode=TwoWay}"
                            SelectedItems="{Binding FileList.SelectedItems, Mode=TwoWay}"
                            SelectionMode="Multiple">
