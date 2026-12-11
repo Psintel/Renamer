@@ -1,0 +1,39 @@
+name: build
+
+on:
+  push:
+    branches:
+      - main
+      - 'arena/**'
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # The solution file is not in the repository (*.sln is ignored), so the projects
+      # are addressed directly. The test project references every other project.
+
+      - name: Restore
+        run: |
+          set -o pipefail
+          dotnet restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Build
+        run: |
+          set -o pipefail
+          dotnet build --configuration Release --no-restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Test
+        run: |
+          set -o pipefail
+          dotnet test --configuration Release --no-build Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

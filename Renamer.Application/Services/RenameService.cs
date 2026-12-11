@@ -46,31 +46,40 @@ public class RenameService : IRenameService
 
         var previewItemsWithConflicts = ConflictDetector.FindConflicts(previewItems);
 
-        var sources = previewItemsWithConflicts
+        // The names that are freed by the rename: the files that leave their path.
+        var freedNames = previewItemsWithConflicts
             .Where(x =>
                 x.Status == RenameStatus.Success
-                && !PathComparison.Equals(x.NewPath, x.OriginalPath)
+                && PathComparison.FreesName(x.OriginalPath, x.NewPath)
             )
             .Select(x => x.OriginalPath)
             .ToHashSet(PathComparison.Comparer);
 
         previewItemsWithConflicts = previewItemsWithConflicts
             .Select(x =>
-                IsExternal(x, sources, PathComparison.Comparer)
-                    ? x with
-                    {
-                        Conflict = Enums.ConflictKind.External,
-                    }
-                    : x
+                x.Conflict == Enums.ConflictKind.None
+                    && IsExternal(x, freedNames)
+                        ? x with
+                        {
+                            Conflict = Enums.ConflictKind.External,
+                        }
+                        : x
             )
             .ToList();
         return new PreviewResult(previewItemsWithConflicts);
     }
 
-    private bool IsExternal(PreviewItem x, HashSet<string> sources, StringComparer comparer) =>
+    /// <summary>
+    /// The destination of the file is occupied by a file of the disk that is not renamed.
+    /// </summary>
+    /// <remarks>
+    /// The destination of a file that is renamed by another file of the list is not a conflict:
+    /// the file that occupies the name now leaves it.
+    /// </remarks>
+    private bool IsExternal(PreviewItem x, HashSet<string> freedNames) =>
         x.Status == RenameStatus.Success
-        && !comparer.Equals(x.NewPath, x.OriginalPath)
-        && !sources.Contains(x.NewPath)
+        && PathComparison.FreesName(x.OriginalPath, x.NewPath)
+        && !freedNames.Contains(x.NewPath)
         && _fileSystem.FileExists(x.NewPath);
 
     public ExecutionResult Execute(RenameRequest request)
@@ -136,8 +145,16 @@ public class RenameService : IRenameService
             if (result.IsSuccess)
                 continue;
 
-            foreach (var originalPath in batch.OriginalPaths)
+            // The error belongs to the file of the failed operation, not to every file of
+            // the batch: the other files of the batch are not renamed, but they have no
+            // error of their own.
+            foreach (var operation in result.FailedOperations)
             {
+                var originalPath = GetOriginalPath(batch, operation);
+
+                if (originalPath is null)
+                    continue;
+
                 failures[originalPath] = result.ErrorMessage ?? "Batch execution failed.";
             }
         }
@@ -195,5 +212,25 @@ public class RenameService : IRenameService
         }
 
         return new ExecutionResult(items);
+    }
+
+    /// <summary>
+    /// The path of the file of the list that the operation of the batch belongs to.
+    /// </summary>
+    /// <remarks>
+    /// The operation that moves the temporary file of a cycle belongs to the file that is
+    /// moved to the temporary file at the beginning of the cycle.
+    /// </remarks>
+    private static string? GetOriginalPath(RenameBatch batch, RenameOperation operation)
+    {
+        if (batch.TemporaryPath is not null
+            && PathComparison.Comparer.Equals(operation.SourcePath, batch.TemporaryPath))
+        {
+            return batch.Operations.Count > 0
+                ? batch.Operations[0].SourcePath
+                : null;
+        }
+
+        return operation.SourcePath;
     }
 }
