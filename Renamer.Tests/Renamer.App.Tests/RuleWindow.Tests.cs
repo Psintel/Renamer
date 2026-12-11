@@ -186,7 +186,8 @@ public class RuleWindow_Tests
                 new Point(list.Bounds.Width, 0),
                 panel);
 
-            Assert.True(rightEdge.X <= 0);
+            Assert.NotNull(rightEdge);
+            Assert.True(rightEdge!.Value.X <= 0);
         });
     }
 
