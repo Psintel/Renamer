@@ -14,17 +14,19 @@ public sealed class DirectoryTailConverter : IValueConverter
 {
     public static DirectoryTailConverter Instance { get; } = new();
 
+    private static readonly char[] Separators = ['/', '\\'];
+
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is not string path || path.Length == 0)
             return string.Empty;
 
-        var last = path.LastIndexOfAny('/', '\\');
+        var last = path.LastIndexOfAny(Separators);
 
         if (last <= 0)
             return path;
 
-        var previous = path.LastIndexOfAny('/', '\\', last - 1);
+        var previous = path.LastIndexOfAny(Separators, last - 1);
 
         if (previous < 0)
             return path;
