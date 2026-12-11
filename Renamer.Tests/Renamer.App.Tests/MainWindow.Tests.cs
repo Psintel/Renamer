@@ -5,12 +5,16 @@ using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Moq;
 using Renamer.App.Interfaces;
 using Renamer.App.ViewModels;
 using Renamer.App.Views;
+using Renamer.Application.Enums;
 using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
+using Renamer.Domain.Enums;
+using Renamer.Domain.Models;
 
 namespace Renamer.Tests.Renamer.App.Tests;
 
@@ -101,6 +105,76 @@ public class MainWindow_Tests
         });
     }
 
+    [Fact]
+    public void TheConflictedRow_IsHighlightedInTheTable()
+    {
+        Run(() =>
+        {
+            var (window, _) = CreateWindowWithPreview(new[]
+            {
+                new PreviewItem(
+                    Path.GetFullPath("/photo/a.txt"),
+                    Path.GetFullPath("/photo/a.txt"),
+                    RenameStatus.Success,
+                    null,
+                    null,
+                    ConflictKind.Internal),
+                new PreviewItem(
+                    Path.GetFullPath("/photo/b.txt"),
+                    Path.GetFullPath("/photo/b.txt"),
+                    RenameStatus.Success,
+                    null,
+                    null,
+                    ConflictKind.None),
+            });
+
+            var marks = window.GetVisualDescendants()
+                .OfType<TextBlock>()
+                .Where(x => x.Classes.Contains("conflict"))
+                .Select(x => x.Text)
+                .ToList();
+
+            Assert.Contains(Path.GetFullPath("/photo/a.txt"), marks);
+            Assert.DoesNotContain(Path.GetFullPath("/photo/b.txt"), marks);
+        });
+    }
+
+    [Fact]
+    public void TheFailedRow_IsHighlightedInTheTable()
+    {
+        Run(() =>
+        {
+            var (window, _) = CreateWindowWithPreview(new[]
+            {
+                new PreviewItem(
+                    Path.GetFullPath("/photo/a.txt"),
+                    Path.GetFullPath("/photo/a.txt"),
+                    RenameStatus.Failed,
+                    "Remove",
+                    new RuleError(
+                        RuleErrorCode.InvalidRange,
+                        "End index is outside the valid range"),
+                    ConflictKind.None),
+                new PreviewItem(
+                    Path.GetFullPath("/photo/b.txt"),
+                    Path.GetFullPath("/photo/b.txt"),
+                    RenameStatus.Success,
+                    null,
+                    null,
+                    ConflictKind.None),
+            });
+
+            var marks = window.GetVisualDescendants()
+                .OfType<TextBlock>()
+                .Where(x => x.Classes.Contains("failed"))
+                .Select(x => x.Text)
+                .ToList();
+
+            Assert.Contains(Path.GetFullPath("/photo/a.txt"), marks);
+            Assert.DoesNotContain(Path.GetFullPath("/photo/b.txt"), marks);
+        });
+    }
+
     private void Run(Action action)
     {
         _fixture.Session
@@ -117,10 +191,28 @@ public class MainWindow_Tests
             .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
             .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
 
+        return CreateWindow(renameService.Object);
+    }
+
+    private static (MainWindow Window, MainWindowViewModel ViewModel) CreateWindowWithPreview(
+        PreviewItem[] items)
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(items));
+
+        return CreateWindow(renameService.Object);
+    }
+
+    private static (MainWindow Window, MainWindowViewModel ViewModel) CreateWindow(
+        IRenameService renameService)
+    {
         var fileDialogService = new Mock<IFileDialogService>();
 
         var viewModel = new MainWindowViewModel(
-            renameService.Object,
+            renameService,
             fileDialogService.Object,
             new ImmediatePreviewScheduler());
 
@@ -130,6 +222,15 @@ public class MainWindow_Tests
         };
 
         window.Show();
+
+        Dispatcher.UIThread.RunJobs();
+
+        viewModel.FileList.AddFiles(
+        [
+            Path.GetFullPath("/photo/a.txt"),
+            Path.GetFullPath("/photo/b.txt"),
+            Path.GetFullPath("/photo/c.txt")
+        ]);
 
         Dispatcher.UIThread.RunJobs();
 

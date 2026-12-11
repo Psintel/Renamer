@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Renamer.App.Models;
 using Renamer.App.ViewModels;
 using Renamer.Application.Enums;
 
@@ -91,5 +92,30 @@ public class FileRowViewModel_Tests
         row.Conflict = ConflictKind.Internal;
 
         Assert.Contains(nameof(FileRowViewModel.ErrorDescription), changed);
+    }
+
+    [Fact]
+    public void TheStatus_FlagsTheRowForTheHighlight()
+    {
+        var row = new FileRowViewModel("/photo/test.txt");
+
+        Assert.False(row.IsConflicted);
+        Assert.False(row.IsFailed);
+
+        var changed = new List<string?>();
+
+        row.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        row.RowStatus = RowStatus.Conflict;
+
+        Assert.True(row.IsConflicted);
+        Assert.False(row.IsFailed);
+        Assert.Contains(nameof(FileRowViewModel.IsConflicted), changed);
+
+        row.RowStatus = RowStatus.Failed;
+
+        Assert.False(row.IsConflicted);
+        Assert.True(row.IsFailed);
+        Assert.Contains(nameof(FileRowViewModel.IsFailed), changed);
     }
 }
