@@ -6,13 +6,19 @@ namespace Renamer.App.ViewModels;
 
 public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
 {
+    private string _originalPath;
+
     public FileRowViewModel(string originalPath)
     {
-        OriginalPath = originalPath;
+        _originalPath = originalPath;
         NewPath = originalPath;
     }
 
-    public string OriginalPath { get; }
+    public string OriginalPath
+    {
+        get => _originalPath;
+        set => SetField(ref _originalPath, value);
+    }
 
     private string _newPath = string.Empty;
     public string NewPath

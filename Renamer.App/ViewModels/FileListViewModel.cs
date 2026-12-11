@@ -157,6 +157,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
             if (!byPath.TryGetValue(row.OriginalPath, out var item))
                 continue;
 
+            row.OriginalPath = item.CurrentPath;
             row.NewPath = item.CurrentPath;
 
             row.RowStatus = item.Status switch
