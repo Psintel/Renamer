@@ -18,7 +18,7 @@
       Done: the editor tells why the Apply button is blocked. The reason is a property of
       the editor (`ApplyBlockReason`), it is rebuilt every time the validation changes, and
       it is shown next to the Apply button. The fields are named for the user
-      (`[DisplayName]`), so the message reads "Start position is required.".
+      (`[Display(Name = ...)]`), so the message reads "Start position is required.".
       The note above was wrong about the way of the display: `DataValidationErrors.IsDataValid`
       does not exist in Avalonia 12 — the validation is enabled by the property itself
       (`TextBox.Text` and `NumericUpDown.Value` are registered with `enableDataValidation: true`),

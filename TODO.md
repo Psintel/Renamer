@@ -72,6 +72,9 @@
       next to the Apply button, and the fields are named for the user
       ("Start position is required."). The window of the rule is opened in the
       headless Avalonia, so the blocked button and the shown reason are checked.
+      The tests of the windows share one session of the headless Avalonia and run
+      one after another: the state of Avalonia is global, two sessions that work at
+      the same time corrupt it.
 
 ## The paths of the files
 - [x] The duplicate of a path is looked for with the default comparer, so on
