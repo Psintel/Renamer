@@ -14,7 +14,8 @@ using Renamer.Application.Models;
 
 namespace Renamer.Tests.Renamer.App.Tests;
 
-public class MainWindow_Tests : IClassFixture<HeadlessAvaloniaFixture>
+[Collection(AvaloniaCollection.Name)]
+public class MainWindow_Tests
 {
     private readonly HeadlessAvaloniaFixture _fixture;
 

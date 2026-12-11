@@ -8,7 +8,8 @@ using Renamer.Domain.Rules.RemoveRule.Modes;
 
 namespace Renamer.Tests.Renamer.App.Tests;
 
-public class RuleWindow_Tests : IClassFixture<HeadlessAvaloniaFixture>
+[Collection(AvaloniaCollection.Name)]
+public class RuleWindow_Tests
 {
     private readonly HeadlessAvaloniaFixture _fixture;
 
