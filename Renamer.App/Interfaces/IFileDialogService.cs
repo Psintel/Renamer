@@ -6,4 +6,6 @@ namespace Renamer.App.Interfaces;
 public interface IFileDialogService
 {
     Task<IReadOnlyList<string>> OpenFilesAsync();
+
+    Task<string?> OpenFolderAsync();
 }

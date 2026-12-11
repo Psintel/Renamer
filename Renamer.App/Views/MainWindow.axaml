@@ -4,7 +4,8 @@
         xmlns:conv="clr-namespace:Renamer.App.Services" 
         x:Class="Renamer.App.Views.MainWindow" 
         x:DataType="vm:MainWindowViewModel" 
-        Width="1100" Height="750" Title="Renamer">
+        Width="1100" Height="750" Title="Renamer"
+        DragDrop.AllowDrop="True">
 
     <Window.Styles>
         <!-- The header of a sortable column is a button, it has to look like a plain text. -->
@@ -63,6 +64,10 @@
         <Button Content="Add Files"
                 Width="120"
                 Command="{Binding AddFileCommand}"/>
+
+        <Button Content="Add Folder"
+                Width="120"
+                Command="{Binding AddFolderCommand}"/>
         
         <Button Content="Remove File"
                 x:Name="RemoveFilesButton"

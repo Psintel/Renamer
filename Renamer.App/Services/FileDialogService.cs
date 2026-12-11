@@ -35,4 +35,26 @@ public class FileDialogService : IFileDialogService
 
         return files.Select(x => Path.GetFullPath(x.Path.LocalPath)).ToList();
     }
+
+    public async Task<string?> OpenFolderAsync()
+    {
+        IReadOnlyList<IStorageFolder> folders;
+
+        try
+        {
+            folders = await _window.StorageProvider.OpenFolderPickerAsync(
+                new FolderPickerOpenOptions
+                {
+                    AllowMultiple = false
+                });
+        }
+        catch (Exception ex)
+        {
+            throw new FileDialogFailedException(ex);
+        }
+
+        return folders.Count == 0
+            ? null
+            : Path.GetFullPath(folders[0].Path.LocalPath);
+    }
 }

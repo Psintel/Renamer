@@ -96,7 +96,17 @@
       (`RuleDescriptionFormatter.Tests`) and for the schedule of the preview
       (`MainWindowViewModel.Tests`), but the coverage is thin — the notification loop between
       `PreviewFiles` and `FileListViewModel.Update` is still untested.
-- [ ] File management: folders, recursive adding, drag and drop.
+- [x] File management: folders, recursive adding, drag and drop.
+      Done: the "Add Folder" button opens the folder picker (`IFileDialogService.OpenFolderAsync`),
+      the folder is walked recursively by `FileEnumerator` (Application) through `IFileSystem`
+      (`EnumerateFiles` / `EnumerateDirectories` are new members of the interface): the files
+      come first, then the subfolders, an unreadable folder is skipped, a folder is not walked
+      twice. The files dropped on the window (`DragDrop.AllowDrop`, the handlers of
+      `DragDrop.DragOverEvent` and `DragDrop.DropEvent` of Avalonia 12: the data is
+      `DataTransfer`, the files are `DataFormat.File`) go through the same path: the view model
+      `AddDropped` passes the dropped paths to the same enumeration, so a dropped folder is
+      added recursively too. The failure of the enumeration reaches the single notifier
+      ("The files could not be read.").
 - [x] Clear tests: the test names and the structure of the existing suites.
       Done: every suite is a `<Type>_Tests` class in a `<Type>.Tests.cs` file, in the folder
       of the layer (`Renamer.App.Tests`, `Renamer.Application.Tests`, `Renamer.Domain.Tests`).

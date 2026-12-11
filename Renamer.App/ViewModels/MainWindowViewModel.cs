@@ -11,6 +11,7 @@ using Renamer.Application.Enums;
 using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
 using Renamer.Application.Services;
+using Renamer.Infrastructure.FileSystem;
 
 namespace Renamer.App.ViewModels;
 
@@ -21,6 +22,7 @@ public class MainWindowViewModel : ViewModelBase
     private readonly IPreviewScheduler _previewScheduler;
     private readonly IErrorNotifier _errorNotifier;
     private readonly IDialogService _dialogService;
+    private readonly IFileEnumerator _fileEnumerator;
 
     private bool _isPreviewing;
 
@@ -28,6 +30,7 @@ public class MainWindowViewModel : ViewModelBase
     public RuleListViewModel RuleList { get; } = new();
 
     public ICommand AddFileCommand => _addFileCommand;
+    public ICommand AddFolderCommand => _addFolderCommand;
     public ICommand RemoveFilesCommand => _removeFilesCommand;
     public ICommand MoveRuleUpCommand => _moveRuleUpCommand;
     public ICommand MoveRuleDownCommand => _moveRuleDownCommand;
@@ -35,6 +38,7 @@ public class MainWindowViewModel : ViewModelBase
     public ICommand ExecuteCommand => _executeCommand;
 
     private readonly RelayCommandAsync _addFileCommand;
+    private readonly RelayCommandAsync _addFolderCommand;
     private readonly RelayCommand _removeFilesCommand;
     private readonly RelayCommand _moveRuleUpCommand;
     private readonly RelayCommand _moveRuleDownCommand;
@@ -70,15 +74,18 @@ public class MainWindowViewModel : ViewModelBase
         IFileDialogService fileDialogService,
         IPreviewScheduler? previewScheduler = null,
         IErrorNotifier? errorNotifier = null,
-        IDialogService? dialogService = null)
+        IDialogService? dialogService = null,
+        IFileEnumerator? fileEnumerator = null)
     {
         _renameService = renameService;
         _fileDialogService = fileDialogService;
         _previewScheduler = previewScheduler ?? new DispatcherPreviewScheduler();
         _errorNotifier = errorNotifier ?? new ErrorNotifier();
         _dialogService = dialogService ?? new NoDialogService();
+        _fileEnumerator = fileEnumerator ?? new FileEnumerator(new PhysicalFileSystem());
 
         _addFileCommand = new RelayCommandAsync(AddFile, _errorNotifier, () => !IsBusy);
+        _addFolderCommand = new RelayCommandAsync(AddFolder, _errorNotifier, () => !IsBusy);
         _removeFilesCommand = new RelayCommand(RemoveFiles, () => !IsBusy);
         _moveRuleUpCommand = new RelayCommand(MoveRuleUp, () => !IsBusy);
         _moveRuleDownCommand = new RelayCommand(MoveRuleDown, () => !IsBusy);
@@ -118,6 +125,7 @@ public class MainWindowViewModel : ViewModelBase
     private void RaiseCommandsChanged()
     {
         _addFileCommand.RaiseCanExecuteChanged();
+        _addFolderCommand.RaiseCanExecuteChanged();
         _removeFilesCommand.RaiseCanExecuteChanged();
         _moveRuleUpCommand.RaiseCanExecuteChanged();
         _moveRuleDownCommand.RaiseCanExecuteChanged();
@@ -224,7 +232,34 @@ public class MainWindowViewModel : ViewModelBase
     {
         var files = await _fileDialogService.OpenFilesAsync();
 
-        FileList.AddFiles(files);
+        AddPaths(files);
+    }
+
+    private async Task AddFolder()
+    {
+        var folder = await _fileDialogService.OpenFolderAsync();
+
+        if (folder is null)
+            return;
+
+        AddPaths([folder]);
+    }
+
+    public void AddDropped(IEnumerable<string> paths)
+    {
+        AddPaths(paths);
+    }
+
+    private void AddPaths(IEnumerable<string> paths)
+    {
+        try
+        {
+            FileList.AddFiles(_fileEnumerator.Enumerate(paths));
+        }
+        catch (Exception ex)
+        {
+            _errorNotifier.Notify(UserError.GetMessage(ex, "The files could not be read."), ex);
+        }
     }
 
     private void RemoveFiles()

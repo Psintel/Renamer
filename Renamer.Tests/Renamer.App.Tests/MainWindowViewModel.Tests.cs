@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using Moq;
@@ -236,6 +238,161 @@ public class MainWindowViewModel_Tests
         renameService.Verify(
             x => x.Preview(It.IsAny<RenameRequest>()),
             Times.Exactly(2));
+    }
+
+    [Fact]
+    public async Task TheAddFolder_AddsTheFilesOfTheFolder()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        fileDialogService
+            .Setup(x => x.OpenFolderAsync())
+            .ReturnsAsync("/tmp/photo");
+
+        var enumerator = new FakeFileEnumerator();
+
+        enumerator.ResultByFolder["/tmp/photo"] =
+            new[] { "/tmp/photo/a.txt", "/tmp/photo/b.txt" };
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler,
+            null,
+            null,
+            enumerator);
+
+        await ((RelayCommandAsync)viewModel.AddFolderCommand).ExecuteAsync(null);
+
+        scheduler.RunPending();
+
+        Assert.Equal(
+            new[] { "/tmp/photo/a.txt", "/tmp/photo/b.txt" },
+            viewModel.FileList.Files.Select(x => x.OriginalPath));
+
+        renameService.Verify(
+            x => x.Preview(It.IsAny<RenameRequest>()),
+            Times.Once);
+    }
+
+    [Fact]
+    public async Task TheAddFolder_WhenTheDialogIsCancelled_AddsNothing()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        fileDialogService
+            .Setup(x => x.OpenFolderAsync())
+            .ReturnsAsync((string?)null);
+
+        var enumerator = new FakeFileEnumerator();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler,
+            null,
+            null,
+            enumerator);
+
+        await ((RelayCommandAsync)viewModel.AddFolderCommand).ExecuteAsync(null);
+
+        scheduler.RunPending();
+
+        Assert.Empty(viewModel.FileList.Files);
+
+        renameService.Verify(
+            x => x.Preview(It.IsAny<RenameRequest>()),
+            Times.Never);
+    }
+
+    [Fact]
+    public async Task TheAddFolder_WhenTheEnumerationFails_IsReportedToTheUser()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        fileDialogService
+            .Setup(x => x.OpenFolderAsync())
+            .ReturnsAsync("/tmp/photo");
+
+        var enumerator = new FakeFileEnumerator
+        {
+            Throw = new IOException("locked")
+        };
+
+        var notifier = new FakeErrorNotifier();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler,
+            notifier,
+            null,
+            enumerator);
+
+        await ((RelayCommandAsync)viewModel.AddFolderCommand).ExecuteAsync(null);
+
+        Assert.Equal("The files could not be read.", viewModel.LastError);
+        Assert.Contains("locked", viewModel.LastErrorDetails);
+        Assert.True(viewModel.HasError);
+        Assert.True(viewModel.AddFolderCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void TheDrop_AddsTheFilesAndTheFolders()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var enumerator = new FakeFileEnumerator();
+
+        enumerator.ResultByFolder["/tmp/folder"] = new[] { "/tmp/folder/a.txt" };
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler,
+            null,
+            null,
+            enumerator);
+
+        viewModel.AddDropped(new[] { "/tmp/file.txt", "/tmp/folder" });
+
+        scheduler.RunPending();
+
+        Assert.Equal(
+            new[] { "/tmp/file.txt", "/tmp/folder/a.txt" },
+            viewModel.FileList.Files.Select(x => x.OriginalPath));
+
+        renameService.Verify(
+            x => x.Preview(It.IsAny<RenameRequest>()),
+            Times.Once);
     }
 
     [Fact]
@@ -598,6 +755,31 @@ public class MainWindowViewModel_Tests
         Assert.False(viewModel.IsBusy);
         Assert.True(viewModel.ExecuteCommand.CanExecute(null));
         Assert.True(viewModel.RemoveFilesCommand.CanExecute(null));
+    }
+
+    private sealed class FakeFileEnumerator : IFileEnumerator
+    {
+        public Dictionary<string, IReadOnlyList<string>> ResultByFolder { get; } = new();
+
+        public IOException? Throw { get; set; }
+
+        public IReadOnlyList<string> Enumerate(IEnumerable<string> paths)
+        {
+            if (Throw is not null)
+                throw Throw;
+
+            var files = new List<string>();
+
+            foreach (var path in paths)
+            {
+                if (ResultByFolder.TryGetValue(path, out var ofFolder))
+                    files.AddRange(ofFolder);
+                else
+                    files.Add(path);
+            }
+
+            return files;
+        }
     }
 
     private sealed class FakeErrorNotifier : IErrorNotifier
