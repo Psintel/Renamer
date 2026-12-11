@@ -2,8 +2,10 @@
 
 ## First thing to do
 
-- [ ] Run `dotnet build` and `dotnet test` — the branch `arena/1808224e-renamer` (PR #1) was
+- [x] Run `dotnet build` and `dotnet test` — the branch `arena/1808224e-renamer` (PR #1) was
       prepared in an environment without the .NET SDK, so nothing in it was ever compiled.
+      Done: the CI workflow (`.github/workflows/build.yml`) restores, builds and tests the
+      projects on every push and on every pull request, and its run is green.
 - [ ] Check that the generated `[ObservableProperty]` properties and the
       `OnModeFromChanged` / `OnModeToChanged` hooks of `RemoveRuleEditorViewModel` behave as
       intended, and that the validation of the editor matches `RemoveRule.ValidateOptions`.
