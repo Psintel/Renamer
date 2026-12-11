@@ -156,7 +156,7 @@ public class RuleListViewModel_Tests
 
         list.Select(1);
 
-        list.SetRules([CreateInsertRule(), CreateRemoveRule()]);
+        list.SetRules([CreateRemoveRule(), CreateInsertRule()]);
 
         Assert.NotNull(list.SelectedRule);
         Assert.Equal("Insert", list.SelectedRule!.Name);

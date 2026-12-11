@@ -785,7 +785,7 @@ public class MainWindowViewModel_Tests
         var viewModel = CreateViewModel(out _, out _);
 
         viewModel.AddRule(CreateRemoveRule());
-        viewModel.AddRule(CreateRemoveRule());
+        viewModel.AddRule(CreateInsertRule());
 
         viewModel.RuleList.Select(0);
 
