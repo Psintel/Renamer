@@ -20,11 +20,20 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      # The solution file is not in the repository (*.sln is ignored), so the projects
+      # are addressed directly. The test project references every other project.
+
       - name: Restore
-        run: dotnet restore
+        run: |
+          set -o pipefail
+          dotnet restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Build
-        run: dotnet build --configuration Release --no-restore
+        run: |
+          set -o pipefail
+          dotnet build --configuration Release --no-restore Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Test
-        run: dotnet test --configuration Release --no-build
+        run: |
+          set -o pipefail
+          dotnet test --configuration Release --no-build Renamer.Tests/Renamer.Tests.csproj 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
