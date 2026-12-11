@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -17,11 +18,21 @@ public class FileDialogService : IFileDialogService
     }
     public async Task<IReadOnlyList<string>> OpenFilesAsync()
     {
-        var files = await _window.StorageProvider.OpenFilePickerAsync(
-            new FilePickerOpenOptions()
-            {
-                AllowMultiple = true
-            });
+        IReadOnlyList<IStorageFile> files;
+
+        try
+        {
+            files = await _window.StorageProvider.OpenFilePickerAsync(
+                new FilePickerOpenOptions()
+                {
+                    AllowMultiple = true
+                });
+        }
+        catch (Exception ex)
+        {
+            throw new FileDialogFailedException(ex);
+        }
+
         return files.Select(x => Path.GetFullPath(x.Path.LocalPath)).ToList();
     }
 }
