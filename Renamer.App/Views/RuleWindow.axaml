@@ -104,8 +104,17 @@
             <!-- ========================= -->
             <!-- COLUMN 1 — the settings of the selected rule -->
             <!-- ========================= -->
-            <ContentControl Grid.Column="1"
-                            Content="{Binding Editor}"/>
+            <Grid Grid.Column="1">
+
+                <ContentControl Content="{Binding Editor}"
+                                IsVisible="{Binding HasEditor}"/>
+
+                <TextBlock Text="Select a rule to see its settings"
+                           IsVisible="{Binding !HasEditor}"
+                           Foreground="{DynamicResource AppMutedTextBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Grid>
         </Grid>
 
         <!-- ========================= -->

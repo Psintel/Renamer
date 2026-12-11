@@ -1,5 +1,6 @@
 using System.Linq;
 using Avalonia.Controls;
+using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -153,6 +154,39 @@ public class RuleWindow_Tests
 
             Assert.NotNull(list);
             Assert.Equal(2, list!.ItemsSource?.Cast<object>().Count());
+        });
+    }
+
+    [Fact]
+    public void TheListIsOnTheLeft_AndTheSettingsAreOnTheRight()
+    {
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            var list = window.GetVisualDescendants()
+                .OfType<ListBox>()
+                .First();
+
+            var panel = window.GetVisualDescendants()
+                .OfType<RemoveRuleEditorView>()
+                .First();
+
+            Assert.True(list.Bounds.Width > 0);
+            Assert.True(panel.Bounds.Width > 0);
+
+            // The right edge of the list is on the left of the settings.
+            var rightEdge = list.TranslatePoint(
+                new Point(list.Bounds.Width, 0),
+                panel);
+
+            Assert.True(rightEdge.X <= 0);
         });
     }
 
