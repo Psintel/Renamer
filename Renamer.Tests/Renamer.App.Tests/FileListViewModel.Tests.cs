@@ -442,6 +442,58 @@ public class FileListViewModel_Tests
         Assert.Equal(new[] { a, b }, viewModel.Files.Select(x => x.OriginalPath));
     }
 
+    [Fact]
+    public void UpdateExecution_ContinuesWithTheCurrentPaths()
+    {
+        var viewModel = new FileListViewModel();
+
+        var oldPath = Path.GetFullPath("/photo/test.txt");
+        var newPath = Path.GetFullPath("/photo/renamed.txt");
+
+        viewModel.AddFiles([oldPath]);
+
+        viewModel.UpdateExecution(new ExecutionResult(
+            new[]
+            {
+                new FileExecutionResult(oldPath, newPath, ExecutionStatus.Renamed),
+            }));
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(newPath, row.OriginalPath);
+        Assert.Equal(newPath, row.NewPath);
+        Assert.Equal(RowStatus.Success, row.RowStatus);
+        Assert.Equal(new[] { newPath }, viewModel.GetIncludedPaths());
+    }
+
+    [Fact]
+    public void UpdateExecution_KeepsTheInterruptedFileVisibleAtItsCurrentLocation()
+    {
+        var viewModel = new FileListViewModel();
+
+        var originalPath = Path.GetFullPath("/photo/a.txt");
+        var tempPath = Path.GetFullPath("/photo/a.tmp");
+
+        viewModel.AddFiles([originalPath]);
+
+        viewModel.UpdateExecution(new ExecutionResult(
+            new[]
+            {
+                new FileExecutionResult(
+                    originalPath,
+                    tempPath,
+                    ExecutionStatus.Failed,
+                    "The rename was interrupted before completion."),
+            }));
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(tempPath, row.OriginalPath);
+        Assert.Equal(tempPath, row.NewPath);
+        Assert.Equal(RowStatus.Failed, row.RowStatus);
+        Assert.Equal(new[] { tempPath }, viewModel.GetIncludedPaths());
+    }
+
     private static PreviewResult CreatePreview(params PreviewItem[] items)
         => new PreviewResult(items);
 }
