@@ -25,11 +25,12 @@
       planning of the rename. The preview is recalculated when a checkbox
       changes. The request is built in one place (`MainWindowViewModel.CreateRequest`),
       so the rename will work with the same files as the preview.
-- [ ] Delete files by row selection: SelectionMode=Multiple + SelectedItems,
+- [x] Delete files by row selection: SelectionMode=Multiple + SelectedItems,
       DeleteSelected switches off checkboxes; checkboxes become pipeline-only.
-      The checkboxes are pipeline-only now, but the deletion still uses them: the
-      "Remove File" button deletes the checked files. The deletion by the selected
-      rows is still to do.
+      Done: the table of the files selects multiple rows, the selection is bound
+      to the view model, the deletion removes the selected rows and notifies the
+      list once, so the preview is recalculated once. The checkboxes are only for
+      the pipeline now.
 - [x] Error column alignment: column binds ErrorMessage, sort key is
       ErrorDescription, comparison uses ErrorMessage — align all three.
       Done: the column, the sort key and the comparison use ErrorDescription.
