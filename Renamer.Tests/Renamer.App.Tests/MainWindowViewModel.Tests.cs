@@ -1,6 +1,8 @@
 using System;
 using Moq;
+using Renamer.App.Commands;
 using Renamer.App.Interfaces;
+using Renamer.App.Services;
 using Renamer.App.ViewModels;
 using Renamer.Application.DTOs;
 using Renamer.Application.Interfaces;
@@ -228,6 +230,79 @@ public class MainWindowViewModel_Tests
         renameService.Verify(
             x => x.Preview(It.IsAny<RenameRequest>()),
             Times.Exactly(2));
+    }
+
+    [Fact]
+    public async Task TheFailureOfTheDialog_IsReportedToTheUser()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        fileDialogService
+            .Setup(x => x.OpenFilesAsync())
+            .ThrowsAsync(new FileDialogFailedException(new Exception("aborted")));
+
+        var notifier = new FakeErrorNotifier();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            null,
+            notifier);
+
+        await ((RelayCommandAsync)viewModel.AddFileCommand).ExecuteAsync(null);
+
+        Assert.Equal("The file dialog could not be opened.", viewModel.LastError);
+        Assert.Contains("aborted", viewModel.LastErrorDetails);
+        Assert.True(viewModel.HasError);
+        Assert.True(viewModel.AddFileCommand.CanExecute(null));
+    }
+
+    [Fact]
+    public void TheFailureOfThePreview_IsReportedToTheUser()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Throws(new InvalidOperationException("disk is gone"));
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var notifier = new FakeErrorNotifier();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler,
+            notifier);
+
+        viewModel.FileList.AddFiles(["/tmp/a.txt"]);
+
+        scheduler.RunPending();
+
+        Assert.Equal("The preview failed.", viewModel.LastError);
+        Assert.Contains("disk is gone", viewModel.LastErrorDetails);
+        Assert.True(viewModel.HasError);
+    }
+
+    private sealed class FakeErrorNotifier : IErrorNotifier
+    {
+        public string? Message { get; private set; }
+        public Exception? Exception { get; private set; }
+
+        public event EventHandler<ErrorNotification>? ErrorNotified;
+
+        public void Notify(string message, Exception? exception = null)
+        {
+            Message = message;
+            Exception = exception;
+
+            ErrorNotified?.Invoke(this, new ErrorNotification(message, exception));
+        }
     }
 
     private sealed class ManualPreviewScheduler : IPreviewScheduler

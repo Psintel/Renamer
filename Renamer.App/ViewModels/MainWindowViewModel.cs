@@ -1,3 +1,4 @@
+using System;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Renamer.App.Commands;
@@ -14,6 +15,7 @@ public class MainWindowViewModel : ViewModelBase
     private readonly IRenameService _renameService;
     private readonly IFileDialogService _fileDialogService;
     private readonly IPreviewScheduler _previewScheduler;
+    private readonly IErrorNotifier _errorNotifier;
 
     private bool _isPreviewing;
 
@@ -26,17 +28,39 @@ public class MainWindowViewModel : ViewModelBase
     public ICommand MoveRuleUpCommand { get; }
     public ICommand MoveRuleDownCommand { get; }
     public ICommand DeleteRuleCommand { get; }
-    
+
+    private string? _lastError;
+    public string? LastError
+    {
+        get => _lastError;
+        private set
+        {
+            if (SetField(ref _lastError, value))
+                OnPropertyChanged(nameof(HasError));
+        }
+    }
+
+    private string? _lastErrorDetails;
+    public string? LastErrorDetails
+    {
+        get => _lastErrorDetails;
+        private set => SetField(ref _lastErrorDetails, value);
+    }
+
+    public bool HasError => LastError is not null;
+
     public MainWindowViewModel(
         IRenameService renameService,
         IFileDialogService fileDialogService,
-        IPreviewScheduler? previewScheduler = null)
+        IPreviewScheduler? previewScheduler = null,
+        IErrorNotifier? errorNotifier = null)
     {
         _renameService = renameService;
         _fileDialogService = fileDialogService;
         _previewScheduler = previewScheduler ?? new DispatcherPreviewScheduler();
+        _errorNotifier = errorNotifier ?? new ErrorNotifier();
 
-        AddFileCommand = new RelayCommandAsync(AddFile);
+        AddFileCommand = new RelayCommandAsync(AddFile, _errorNotifier);
         RemoveFilesCommand = new RelayCommand(RemoveFiles);
         PreviewCommand = new RelayCommand(PreviewFiles);
         MoveRuleUpCommand = new RelayCommand(MoveRuleUp);
@@ -45,6 +69,12 @@ public class MainWindowViewModel : ViewModelBase
 
         RuleList.RulesChanged += (_,_) => PreviewFiles();
         FileList.FilesChanged += (_,_) => PreviewFiles();
+
+        _errorNotifier.ErrorNotified += (_, notification) =>
+        {
+            LastError = notification.Message;
+            LastErrorDetails = notification.Exception?.ToString();
+        };
     }
 
     private void PreviewFiles()
@@ -64,6 +94,10 @@ public class MainWindowViewModel : ViewModelBase
             var result = _renameService.Preview(CreateRequest());
 
             FileList.Update(result);
+        }
+        catch (Exception ex)
+        {
+            _errorNotifier.Notify(UserError.GetMessage(ex, "The preview failed."), ex);
         }
         finally
         {

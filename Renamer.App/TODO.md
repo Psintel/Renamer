@@ -17,8 +17,14 @@
       The rules are already in place, only the display is missing.
 - [ ] Main window: show the domain errors of the preview (`RuleError`, `RuleErrorCode`) and not
       only the message in the "Error" column.
-- [ ] `RelayCommandAsync.Execute` swallows every exception (`catch (Exception ex) { }`) — replace
+- [x] `RelayCommandAsync.Execute` swallows every exception (`catch (Exception ex) { }`) — replace
       it with the notification system, otherwise a failed file dialog is invisible.
+      Done: the exceptions go through `IErrorNotifier` into the single status bar of the main
+      window (`MainWindowViewModel.LastError` / `LastErrorDetails`, shown once, in one place).
+      The message is human-readable (`IUserError.UserMessage`), the technical details are shown
+      separately below it, the command is unlocked in `finally`. The failure of the file dialog
+      is wrapped into `FileDialogFailedException`, the failure of the preview is caught in
+      `RunPreview`.
 
 ## File list (TableView)
 

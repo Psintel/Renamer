@@ -29,7 +29,7 @@
         </Style>
     </Window.Styles>
 
-    <Grid RowDefinitions="Auto,Auto,Auto,2*,3*"
+    <Grid RowDefinitions="Auto,Auto,Auto,2*,3*,Auto"
                       Margin="10"
                       RowSpacing="12">
                 
@@ -276,6 +276,22 @@
                         </TableView.Columns>
                 </TableView>
         </Border>
+
+    <!-- ========================= -->
+    <!-- ROW 6 — Error status bar: the single place where a failure is shown -->
+    <!-- ========================= -->
+    <StackPanel Grid.Row="5"
+                Spacing="2"
+                IsVisible="{Binding HasError}">
+        <TextBlock Text="{Binding LastError}"
+                   Foreground="#C62828"
+                   TextWrapping="Wrap"/>
+        <TextBlock Text="{Binding LastErrorDetails}"
+                   Foreground="Gray"
+                   FontSize="11"
+                   TextWrapping="Wrap"
+                   MaxHeight="80"/>
+    </StackPanel>
 
 </Grid>
 </Window>
