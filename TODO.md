@@ -40,6 +40,12 @@
       "End index is outside the valid range" (fix the Q2 contract).
       Done: the rule already failed that way, the contract is pinned by a test now
       (`Apply_CountIsGreaterThanTheName_ReturnsFailed`).
+- [x] The window is not tested at all: the bindings of the XAML and the
+      selection of the rows are not checked.
+      Done: the window is opened in the headless Avalonia (`Avalonia.Headless`),
+      the table of the files is checked for the multiple selection, the selection
+      of the rows is checked to reach the view model, and the button of the
+      removal is checked to remove the selected rows only.
 
 ## Preview performance
 - [x] Preview is synchronous and runs on every checkbox tick / file add —
