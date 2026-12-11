@@ -138,8 +138,9 @@ public class MainWindow_Tests
                 .Select(x => x.Text)
                 .ToList();
 
-            Assert.Contains(Path.GetFullPath("/photo/a.txt"), marks);
-            Assert.DoesNotContain(Path.GetFullPath("/photo/b.txt"), marks);
+            // The cell of the row shows the name of the file, not the whole path.
+            Assert.Contains("a.txt", marks);
+            Assert.DoesNotContain("b.txt", marks);
         });
     }
 
@@ -174,8 +175,9 @@ public class MainWindow_Tests
                 .Select(x => x.Text)
                 .ToList();
 
-            Assert.Contains(Path.GetFullPath("/photo/a.txt"), marks);
-            Assert.DoesNotContain(Path.GetFullPath("/photo/b.txt"), marks);
+            // The cell of the row shows the name of the file, not the whole path.
+            Assert.Contains("a.txt", marks);
+            Assert.DoesNotContain("b.txt", marks);
         });
     }
 
