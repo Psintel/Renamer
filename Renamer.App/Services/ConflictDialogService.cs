@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Layout;
-using Avalonia.Styling;
 using Renamer.App.Interfaces;
 
 namespace Renamer.App.Services;
@@ -17,7 +16,7 @@ public class ConflictDialogService : IDialogService
         _owner = owner;
     }
 
-    public void ShowConflicts(IReadOnlyList<string> paths)
+    public async Task<bool> ShowConflictsAsync(IReadOnlyList<string> paths)
     {
         var dialog = new Window
         {
@@ -27,6 +26,8 @@ public class ConflictDialogService : IDialogService
             CanResize = true,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
+
+        var proceed = false;
 
         var list = new StackPanel
         {
@@ -43,21 +44,44 @@ public class ConflictDialogService : IDialogService
             });
         }
 
-        var okButton = new Button
+        var cancelButton = new Button
         {
-            Content = "OK",
+            Content = "Cancel",
             MinWidth = 80,
-            HorizontalAlignment = HorizontalAlignment.Center,
         };
 
-        okButton.Click += (_, _) => dialog.Close();
+        var renameButton = new Button
+        {
+            Content = "Rename the rest",
+            MinWidth = 120,
+        };
+
+        cancelButton.Click += (_, _) => dialog.Close();
+
+        renameButton.Click += (_, _) =>
+        {
+            proceed = true;
+            dialog.Close();
+        };
+
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 8,
+            HorizontalAlignment = HorizontalAlignment.Right,
+        };
+
+        buttons.Children.Add(cancelButton);
+        buttons.Children.Add(renameButton);
+
+        DockPanel.SetDock(buttons, Dock.Bottom);
 
         dialog.Content = new DockPanel
         {
             LastChildFill = true,
             Children =
             {
-                okButton,
+                buttons,
                 new ScrollViewer
                 {
                     Margin = new Avalonia.Thickness(0, 0, 0, 12),
@@ -66,6 +90,8 @@ public class ConflictDialogService : IDialogService
             },
         };
 
-        dialog.Show(_owner);
+        await dialog.ShowDialog(_owner);
+
+        return proceed;
     }
 }

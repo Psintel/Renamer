@@ -1,8 +1,9 @@
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace Renamer.App.Interfaces;
 
 public interface IDialogService
 {
-    void ShowConflicts(IReadOnlyList<string> paths);
+    Task<bool> ShowConflictsAsync(IReadOnlyList<string> paths);
 }
