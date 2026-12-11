@@ -167,6 +167,28 @@ public class FileListViewModel_Tests
     }
 
     [Fact]
+    public void AddFiles_DeduplicatesThePathTheWayTheDiskOfThePlatformDoes()
+    {
+        var viewModel = new FileListViewModel();
+
+        var lower = Path.GetFullPath("/photo/case.txt");
+        var upper = Path.GetFullPath("/photo/CASE.txt");
+
+        viewModel.AddFiles([lower]);
+        viewModel.AddFiles([upper]);
+
+        if (OperatingSystem.IsWindows())
+        {
+            // The disk of Windows does not know the case of the name: it is the same file.
+            Assert.Single(viewModel.Files);
+        }
+        else
+        {
+            Assert.Equal(2, viewModel.Files.Count);
+        }
+    }
+
+    [Fact]
     public void Update_WithConflict_ShowsTheConflictInTheRow()
     {
         var viewModel = new FileListViewModel();

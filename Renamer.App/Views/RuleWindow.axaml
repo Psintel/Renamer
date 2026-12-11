@@ -156,6 +156,17 @@
             HorizontalAlignment="Right"
             Spacing="8">
 
+            <!-- The Apply button is blocked while the rule is not ready: the reason is shown here. -->
+            <TextBlock
+                x:Name="ApplyBlockReasonText"
+                Text="{Binding ApplyBlockReason}"
+                IsVisible="{Binding HasErrors}"
+                Foreground="#D05A5A"
+                VerticalAlignment="Center"
+                TextWrapping="Wrap"
+                MaxWidth="360"
+                Margin="0,0,8,0"/>
+
             <Button
                 Content="Cancel"
                 Width="90"
@@ -163,6 +174,7 @@
 
             <Button
                 Content="Apply"
+                x:Name="ApplyButton"
                 IsEnabled="{Binding !HasErrors}"
                 Width="90"
                 Click="Apply_Click"/>

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Renamer.App.Validation;
 using Renamer.Application.DTOs;
@@ -11,7 +12,35 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
 {
     public RemoveRuleEditorViewModel()
     {
+        ErrorsChanged += (_, _) => RefreshApplyBlockReason();
+
         ValidateAllProperties();
+
+        RefreshApplyBlockReason();
+    }
+
+    private string _applyBlockReason = string.Empty;
+
+    /// <summary>
+    /// The reason why the Apply button is blocked. It is empty when the rule is ready.
+    /// </summary>
+    public string ApplyBlockReason
+    {
+        get => _applyBlockReason;
+        private set => SetProperty(ref _applyBlockReason, value);
+    }
+
+    private void RefreshApplyBlockReason()
+    {
+        var reasons = GetErrors()
+            .Select(x => x.ErrorMessage)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct()
+            .ToList();
+
+        ApplyBlockReason = reasons.Count == 0
+            ? string.Empty
+            : "Apply is blocked: " + string.Join(" ", reasons);
     }
 
     [ObservableProperty]
@@ -28,12 +57,14 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
+    [Display(Name = "Start position")]
     [RequiredWhen(nameof(ModeFrom), RemoveModeFrom.Position)]
     [Range(1, 999)]
     public partial int? Position { get; set; }
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
+    [Display(Name = "Start separator")]
     [RequiredWhen(nameof(ModeFrom), RemoveModeFrom.Separator)]
     public partial string? Separator { get; set; }
 
@@ -52,12 +83,14 @@ public partial class RemoveRuleEditorViewModel : ObservableValidator
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
+    [Display(Name = "Count")]
     [RequiredWhen(nameof(ModeTo), RemoveModeTo.Count)]
     [Range(1, 999)]
     public partial int? Count { get; set; }
 
     [ObservableProperty]
     [NotifyDataErrorInfo]
+    [Display(Name = "End separator")]
     [RequiredWhen(nameof(ModeTo), RemoveModeTo.Separator)]
     public partial string? SeparatorTo { get; set; }
 
