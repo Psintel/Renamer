@@ -148,6 +148,33 @@ public class FileListViewModel : ViewModelBase, IDisposable
         ApplySort();
     }
 
+    public void UpdateExecution(ExecutionResult result)
+    {
+        var byPath = result.Items.ToDictionary(x => x.OriginalPath, PathComparison.Comparer);
+
+        foreach (var row in _files)
+        {
+            if (!byPath.TryGetValue(row.OriginalPath, out var item))
+                continue;
+
+            row.NewPath = item.CurrentPath;
+
+            row.RowStatus = item.Status switch
+            {
+                ExecutionStatus.Renamed => RowStatus.Success,
+                ExecutionStatus.Failed => RowStatus.Failed,
+                ExecutionStatus.Skipped => RowStatus.Skipped,
+                _ => row.RowStatus,
+            };
+
+            row.ErrorMessage = item.ErrorMessage;
+            row.FailedRule = null;
+            row.Conflict = ConflictKind.None;
+        }
+
+        ApplySort();
+    }
+
     public IReadOnlyList<string> GetIncludedPaths()
         => _files
             .Where(x => x.IsSelected)

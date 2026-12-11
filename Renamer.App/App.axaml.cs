@@ -55,6 +55,7 @@ public partial class App : Avalonia.Application
         services.AddSingleton<MainWindowViewModel>();
         services.AddSingleton<IPreviewScheduler>(_ => new DispatcherPreviewScheduler());
         services.AddSingleton<IFileDialogService>(new FileDialogService(mainWindow));
+        services.AddSingleton<IDialogService>(new ConflictDialogService(mainWindow));
         services.AddSingleton<IErrorNotifier, ErrorNotifier>();
     }
 }

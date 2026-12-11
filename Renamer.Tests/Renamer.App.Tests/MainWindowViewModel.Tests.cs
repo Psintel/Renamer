@@ -1,12 +1,18 @@
 using System;
+using System.Threading;
+using System.Threading.Tasks;
 using Moq;
 using Renamer.App.Commands;
 using Renamer.App.Interfaces;
+using Renamer.App.Models;
 using Renamer.App.Services;
 using Renamer.App.ViewModels;
 using Renamer.Application.DTOs;
+using Renamer.Application.Enums;
 using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
+using Renamer.Domain.Enums;
+using Renamer.Domain.Models;
 using Renamer.Domain.Rules.RemoveRule;
 using Renamer.Domain.Rules.RemoveRule.Modes;
 
@@ -289,6 +295,236 @@ public class MainWindowViewModel_Tests
         Assert.True(viewModel.HasError);
     }
 
+    [Fact]
+    public async Task TheExecute_RunsOnTheSameRequestTheUserSees()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        renameService
+            .Setup(x => x.Execute(It.IsAny<RenameRequest>()))
+            .Returns(new ExecutionResult(Array.Empty<FileExecutionResult>()));
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler);
+
+        viewModel.FileList.AddFiles(["/tmp/a.txt"]);
+        viewModel.FileList.AddFiles(["/tmp/b.txt"]);
+
+        scheduler.RunPending();
+
+        viewModel.FileList
+            .Files
+            .First(x => x.OriginalPath.EndsWith("a.txt"))
+            .IsSelected = false;
+
+        scheduler.RunPending();
+
+        RenameRequest? request = null;
+
+        renameService
+            .Setup(x => x.Execute(It.IsAny<RenameRequest>()))
+            .Returns(new ExecutionResult(Array.Empty<FileExecutionResult>()))
+            .Callback<RenameRequest>(r => request = r);
+
+        await ((RelayCommandAsync)viewModel.ExecuteCommand).ExecuteAsync(null);
+
+        renameService.Verify(
+            x => x.Preview(It.IsAny<RenameRequest>()),
+            Times.Exactly(3));
+
+        renameService.Verify(
+            x => x.Execute(It.IsAny<RenameRequest>()),
+            Times.Once);
+
+        Assert.NotNull(request);
+        Assert.Equal(new[] { Path.GetFullPath("/tmp/b.txt") }, request!.FilePaths);
+    }
+
+    [Fact]
+    public async Task TheExecute_ShowsTheSummaryWithTheCounts()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        renameService
+            .Setup(x => x.Execute(It.IsAny<RenameRequest>()))
+            .Returns(new ExecutionResult(new[]
+            {
+                new FileExecutionResult("/tmp/a.txt", "/tmp/1.txt", ExecutionStatus.Renamed),
+                new FileExecutionResult("/tmp/b.txt", "/tmp/2.txt", ExecutionStatus.Renamed),
+                new FileExecutionResult("/tmp/c.txt", "/tmp/c.txt", ExecutionStatus.Skipped),
+                new FileExecutionResult("/tmp/d.txt", "/tmp/d.txt", ExecutionStatus.Failed, "in use"),
+            }));
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler);
+
+        await ((RelayCommandAsync)viewModel.ExecuteCommand).ExecuteAsync(null);
+
+        Assert.Equal("Renamed: 2, skipped: 1, failed: 1.", viewModel.LastSummary);
+        Assert.True(viewModel.HasSummary);
+        Assert.False(viewModel.HasError);
+    }
+
+    [Fact]
+    public async Task TheExecute_KeepsTheErrorsOfTheFailedFiles()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        renameService
+            .Setup(x => x.Execute(It.IsAny<RenameRequest>()))
+            .Returns(new ExecutionResult(new[]
+            {
+                new FileExecutionResult("/tmp/a.txt", "/tmp/a.txt", ExecutionStatus.Failed, "in use"),
+            }));
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler);
+
+        viewModel.FileList.AddFiles(["/tmp/a.txt"]);
+
+        scheduler.RunPending();
+
+        await ((RelayCommandAsync)viewModel.ExecuteCommand).ExecuteAsync(null);
+
+        var row = viewModel.FileList.Files.Single(x => x.OriginalPath.EndsWith("a.txt"));
+
+        Assert.Equal(RowStatus.Failed, row.RowStatus);
+        Assert.Equal("in use", row.ErrorMessage);
+        Assert.Equal("in use", row.ErrorDescription);
+    }
+
+    [Fact]
+    public async Task TheExecute_DoesNotStartWhenThePreviewHasConflicts()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(new[]
+            {
+                new PreviewItem(
+                    "/tmp/a.txt",
+                    "/tmp/b.txt",
+                    RenameStatus.Success,
+                    null,
+                    null,
+                    ConflictKind.External),
+            }));
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var dialogService = new FakeDialogService();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler,
+            null,
+            dialogService);
+
+        viewModel.FileList.AddFiles(["/tmp/a.txt"]);
+
+        scheduler.RunPending();
+
+        await ((RelayCommandAsync)viewModel.ExecuteCommand).ExecuteAsync(null);
+
+        renameService.Verify(
+            x => x.Execute(It.IsAny<RenameRequest>()),
+            Times.Never);
+
+        Assert.Null(viewModel.LastSummary);
+        Assert.True(viewModel.IsBusy == false);
+        Assert.Contains(
+            "/tmp/a.txt -> /tmp/b.txt (a file already exists)",
+            dialogService.ConflictPaths);
+    }
+
+    [Fact]
+    public async Task TheExecute_BlocksTheDangerousActionsWhileItRuns()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        var entered = new ManualResetEventSlim(false);
+
+        var gate = new ManualResetEventSlim(false);
+
+        renameService
+            .Setup(x => x.Execute(It.IsAny<RenameRequest>()))
+            .Returns(() =>
+            {
+                entered.Set();
+
+                gate.Wait(5000);
+
+                return new ExecutionResult(Array.Empty<FileExecutionResult>());
+            });
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler);
+
+        var run = ((RelayCommandAsync)viewModel.ExecuteCommand).ExecuteAsync(null);
+
+        Assert.True(entered.Wait(5000));
+
+        Assert.True(viewModel.IsBusy);
+        Assert.False(viewModel.ExecuteCommand.CanExecute(null));
+        Assert.False(viewModel.AddFileCommand.CanExecute(null));
+        Assert.False(viewModel.RemoveFilesCommand.CanExecute(null));
+        Assert.False(viewModel.DeleteRuleCommand.CanExecute(null));
+        Assert.False(viewModel.MoveRuleUpCommand.CanExecute(null));
+        Assert.False(viewModel.MoveRuleDownCommand.CanExecute(null));
+
+        gate.Set();
+
+        await run;
+
+        Assert.False(viewModel.IsBusy);
+        Assert.True(viewModel.ExecuteCommand.CanExecute(null));
+        Assert.True(viewModel.RemoveFilesCommand.CanExecute(null));
+    }
+
     private sealed class FakeErrorNotifier : IErrorNotifier
     {
         public string? Message { get; private set; }
@@ -302,6 +538,16 @@ public class MainWindowViewModel_Tests
             Exception = exception;
 
             ErrorNotified?.Invoke(this, new ErrorNotification(message, exception));
+        }
+    }
+
+    private sealed class FakeDialogService : IDialogService
+    {
+        public IReadOnlyList<string> ConflictPaths { get; private set; } = Array.Empty<string>();
+
+        public void ShowConflicts(IReadOnlyList<string> paths)
+        {
+            ConflictPaths = paths;
         }
     }
 
