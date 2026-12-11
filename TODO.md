@@ -1,23 +1,29 @@
 ## Conflicts (was parked, now blocking)
-- [ ] External conflicts in preview: check NewPath against the real file system
+- [x] External conflicts in preview: check NewPath against the real file system
       via IFileSystem (destination exists, is not a source of any operation,
-      is not the file's own unchanged name). Today preview shows Success and
-      the failure appears only at execute as "File exists".
-- [ ] Execute failure attribution: "File exists" from CanExecuteBatch is
+      is not the file's own unchanged name). Done in `RenameService.Preview`:
+      the name that another file of the list frees is not a conflict.
+- [x] Execute failure attribution: "File exists" from CanExecuteBatch is
       attributed to every OriginalPath of the batch — narrow it to the
-      actually blocked operation(s).
-- [ ] Conflict UI (#13): IsConflict is computed but never shown — row
+      actually blocked operation(s). Done: `BatchExecutionResult` carries the
+      failed operations and the error belongs to the file of the failed
+      operation only.
+- [x] Conflict UI (#13): IsConflict is computed but never shown — row
       highlight or dedicated status; distinguish internal vs external.
-- [ ] Internal conflict attribution: FindConflicts marks every member of a
+      Done: `RowStatus.Conflict` and the "Error" column of the row.
+- [x] Internal conflict attribution: FindConflicts marks every member of a
       name group, including files that are not moving — decide who is guilty.
+      Done: only the files that are really renamed are guilty, a file that
+      keeps its name is the victim of the conflict.
 
 ## Files pipeline
 - [ ] Excluded files (checkbox off): reset NewPath to OriginalPath and show
       an explicit status (RowStatus.NotIncluded) — decision was made, not done.
 - [ ] Delete files by row selection: SelectionMode=Multiple + SelectedItems,
       DeleteSelected switches off checkboxes; checkboxes become pipeline-only.
-- [ ] Error column alignment: column binds ErrorMessage, sort key is
+- [x] Error column alignment: column binds ErrorMessage, sort key is
       ErrorDescription, comparison uses ErrorMessage — align all three.
+      Done: the column, the sort key and the comparison use ErrorDescription.
 
 ## Tests
 - [ ] RemoveRule: Count greater than name length → Failed

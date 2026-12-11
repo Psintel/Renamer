@@ -18,14 +18,16 @@ public sealed class RenameBatchExecutor
     {
         var completed = new List<RenameOperation>();
 
-        if (!CanExecuteBatch(batch))
+        var blocked = FindBlockedOperations(batch);
+
+        if (blocked.Count > 0)
         {
             return new BatchExecutionResult(
                 completed,
-                batch.Operations[0],
+                blocked,
                 "Batch cannot be executed");
         }
-        
+
         foreach (var operation in batch.Operations)
         {
             try
@@ -40,31 +42,65 @@ public sealed class RenameBatchExecutor
             {
                 return new BatchExecutionResult(
                     completed,
-                    operation,
+                    new[] { operation },
                     ex.Message);
             }
         }
 
         return new BatchExecutionResult(
             completed,
-            null,
+            Array.Empty<RenameOperation>(),
             null);
     }
-    private bool CanExecuteBatch(RenameBatch batch)
+
+    /// <summary>
+    /// The operations of the batch that cannot be executed: the source of the operation does
+    /// not exist or the destination is occupied by a file that the batch does not free.
+    /// </summary>
+    /// <remarks>
+    /// Every operation of the batch is checked, not only the first one: a chain that is blocked
+    /// in the middle has to be detected before the rename starts, otherwise the files of the
+    /// chain are renamed one by one and the batch fails in the middle of the rename.
+    /// The destination of an operation is free when an operation of the batch that has already
+    /// been executed has moved the file away from it.
+    /// </remarks>
+    private List<RenameOperation> FindBlockedOperations(RenameBatch batch)
     {
+        var blocked = new List<RenameOperation>();
+
+        // The paths that are free at the moment of the operation: the files that the previous
+        // operations of the batch have moved away.
+        var freed = new HashSet<string>(_comparer);
+
         foreach (var operation in batch.Operations)
         {
-            if (batch.TemporaryPath is not null && _comparer.Equals(operation.SourcePath, batch.TemporaryPath))
+            var isTemporary = IsTemporaryPath(batch, operation.SourcePath);
+
+            if (!isTemporary && !_fileSystem.FileExists(operation.SourcePath))
             {
-                continue;
+                blocked.Add(operation);
+            }
+            else if (!freed.Contains(operation.DestinationPath)
+                && !_comparer.Equals(operation.SourcePath, operation.DestinationPath)
+                && _fileSystem.FileExists(operation.DestinationPath))
+            {
+                blocked.Add(operation);
             }
 
-            if (!_fileSystem.FileExists(operation.SourcePath))
-                return false;
+            if (!isTemporary)
+            {
+                freed.Add(operation.SourcePath);
+            }
         }
 
-        var freeDestination = batch.Operations[0].DestinationPath;
-
-        return !_fileSystem.FileExists(freeDestination);
+        return blocked;
     }
+
+    /// <summary>
+    /// The path is the temporary file of the batch: the file does not exist before the batch
+    /// is executed.
+    /// </summary>
+    private bool IsTemporaryPath(RenameBatch batch, string path)
+        => batch.TemporaryPath is not null
+        && _comparer.Equals(path, batch.TemporaryPath);
 }

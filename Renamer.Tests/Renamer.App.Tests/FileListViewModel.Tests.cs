@@ -6,6 +6,10 @@ using Avalonia.Data.Converters;
 using Renamer.App.Models;
 using Renamer.App.Services;
 using Renamer.App.ViewModels;
+using Renamer.Application.Enums;
+using Renamer.Application.Models;
+using Renamer.Domain.Enums;
+using Renamer.Domain.Models;
 
 namespace Renamer.Tests.Renamer.App.Tests;
 
@@ -97,6 +101,8 @@ public class FileListViewModel_Tests
 
         row.IsSelected = false;
 
+        Assert.Equal(1, viewModel.SelectedCount);
+
         viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
 
         Assert.False(viewModel.Files.Last().IsSelected);
@@ -146,4 +152,119 @@ public class FileListViewModel_Tests
             string.Empty,
             converter.Convert(values, typeof(string), null, CultureInfo.InvariantCulture));
     }
+
+    [Fact]
+    public void Update_WithConflict_ShowsTheConflictInTheRow()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        viewModel.Update(CreatePreview(
+            new PreviewItem(
+                path,
+                path,
+                RenameStatus.Success,
+                null,
+                null,
+                ConflictKind.Internal)));
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(RowStatus.Conflict, row.RowStatus);
+        Assert.Equal(ConflictKind.Internal, row.Conflict);
+        Assert.Equal("Another file targets the same name", row.ErrorDescription);
+    }
+
+    [Fact]
+    public void Update_WithExternalConflict_ShowsTheConflictInTheRow()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        viewModel.Update(CreatePreview(
+            new PreviewItem(
+                path,
+                path,
+                RenameStatus.Success,
+                null,
+                null,
+                ConflictKind.External)));
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(RowStatus.Conflict, row.RowStatus);
+        Assert.Equal(ConflictKind.External, row.Conflict);
+        Assert.Equal("File already exists", row.ErrorDescription);
+    }
+
+    [Fact]
+    public void Update_WithRuleError_ShowsTheErrorInTheRow()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        viewModel.Update(CreatePreview(
+            new PreviewItem(
+                path,
+                path,
+                RenameStatus.Failed,
+                "Remove",
+                new RuleError(
+                    RuleErrorCode.InvalidRange,
+                    "End index is outside the valid range"),
+                ConflictKind.None)));
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(RowStatus.Failed, row.RowStatus);
+        Assert.Equal(
+            "Remove: End index is outside the valid range",
+            row.ErrorDescription);
+    }
+
+    [Fact]
+    public void Update_WithoutConflict_ClearsTheConflictOfTheRow()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        viewModel.Update(CreatePreview(
+            new PreviewItem(
+                path,
+                path,
+                RenameStatus.Success,
+                null,
+                null,
+                ConflictKind.Internal)));
+
+        viewModel.Update(CreatePreview(
+            new PreviewItem(
+                path,
+                path,
+                RenameStatus.Success,
+                null,
+                null,
+                ConflictKind.None)));
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(RowStatus.Success, row.RowStatus);
+        Assert.Equal(ConflictKind.None, row.Conflict);
+        Assert.Null(row.ErrorDescription);
+    }
+
+    private static PreviewResult CreatePreview(params PreviewItem[] items)
+        => new PreviewResult(items);
 }

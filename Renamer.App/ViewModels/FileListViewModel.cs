@@ -7,6 +7,7 @@ using System.Linq;
 using System.Windows.Input;
 using Renamer.App.Commands;
 using Renamer.App.Models;
+using Renamer.Application.Enums;
 using Renamer.Application.Models;
 using Renamer.Application.Services;
 using Renamer.Domain.Enums;
@@ -97,6 +98,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
             {
                 RenameStatus.Failed => RowStatus.Failed,
                 RenameStatus.Skipped => RowStatus.Skipped,
+                RenameStatus.Success when item.Conflict != ConflictKind.None => RowStatus.Conflict,
                 RenameStatus.Success => RowStatus.Success,
                 _ => RowStatus.Pending,
             };
@@ -159,7 +161,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
             SortColumns.NewPath => (a, b) => PathComparison.Comparer.Compare(a.NewPath, b.NewPath),
             SortColumns.RowStatus => (a, b) => a.RowStatus.CompareTo(b.RowStatus),
             SortColumns.ErrorDescription => (a, b) =>
-                CompareNullsLast(a.ErrorMessage, b.ErrorMessage),
+                CompareNullsLast(a.ErrorDescription, b.ErrorDescription),
             _ => null,
         };
 

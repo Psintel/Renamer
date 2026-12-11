@@ -35,8 +35,10 @@
 
 - [ ] The "Apply" button of the main window only previews; `IRenameService.Execute` is not
       reachable from the UI. Add the real rename command with progress and a result.
-- [ ] `RenameBatchExecutor.CanExecuteBatch` checks only the destination of the first operation of
+- [x] `RenameBatchExecutor.CanExecuteBatch` checks only the destination of the first operation of
       a batch, the rest of the chain is discovered as a failure in the middle of the rename.
+      Done: every operation of the batch is checked, the destination that the batch frees is
+      not a conflict, and the blocked operation is reported as the failed one.
 - [ ] `RenameService.Execute` throws an `IOException` on collisions — decide what the UI does with it.
 - [ ] `FileListViewModel.AddFile` calls `Path.GetFullPath` without handling an invalid path.
 
@@ -49,8 +51,10 @@
 
 ## Code
 
-- [ ] Tests for the App layer: there are none yet, and that is exactly why the notification loop
-      between `PreviewFiles` and `FileListViewModel.Update` survived.
+- [ ] Tests for the App layer: they exist for the display of the errors and the conflicts
+      (`FileRowViewModel.Tests`, `FileListViewModel.Tests`), but the coverage is thin — the
+      notification loop between `PreviewFiles` and `FileListViewModel.Update` is still
+      untested.
 - [ ] File management: folders, recursive adding, drag and drop.
 - [ ] Clear tests: the test names and the structure of the existing suites.
 - [ ] Naming convention.
