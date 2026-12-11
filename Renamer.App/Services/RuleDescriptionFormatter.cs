@@ -7,6 +7,14 @@ namespace Renamer.App.Services;
 
 public static class RuleDescriptionFormatter
 {
+    /// <summary>
+    /// The description of a rule for the table of the rules.
+    /// </summary>
+    /// <remarks>
+    /// The description follows the mode of the rule, like the editor does: the value that
+    /// does not apply to the mode is not shown at all, and the value that the mode needs but
+    /// that is not set yet is shown as a question mark.
+    /// </remarks>
     public static string Format(IRuleOptions options)
     {
         return options switch
@@ -21,31 +29,27 @@ public static class RuleDescriptionFormatter
         var from = options.ModeFrom switch
         {
             RemoveModeFrom.Position =>
-                $"position {options.Position + 1}",
+                FormatPosition(options.Position),
 
             RemoveModeFrom.Separator =>
-                $"\"{options.Separator}\"",
+                FormatSeparator(options.Separator),
 
             _ => "unknown"
         };
 
-        var to = options.ModeTo switch
+        var description = options.ModeTo switch
         {
             RemoveModeTo.Count =>
-                $"count {options.Count}",
+                $"From {from}, remove {FormatCount(options.Count)} chars",
 
             RemoveModeTo.Separator =>
-                $"\"{options.SeparatorTo}\"",
+                $"From {from} to {FormatSeparator(options.SeparatorTo)}",
 
             RemoveModeTo.ToTheEnd =>
-                "end",
+                $"From {from} to the end",
 
             _ => "unknown"
         };
-
-        var description = options.ModeTo == RemoveModeTo.Count
-            ? $"From {from}, remove {options.Count} chars"
-            : $"From {from} to {to}";
 
         var modifiers = new List<string>();
 
@@ -63,4 +67,22 @@ public static class RuleDescriptionFormatter
 
         return description;
     }
+
+    /// <summary>
+    /// The position is shown as the editor shows it: from one.
+    /// </summary>
+    private static string FormatPosition(int? position)
+        => position is null
+            ? "position ?"
+            : $"position {position.Value + 1}";
+
+    private static string FormatCount(int? count)
+        => count is null
+            ? "?"
+            : count.Value.ToString();
+
+    private static string FormatSeparator(string? separator)
+        => string.IsNullOrEmpty(separator)
+            ? "separator ?"
+            : $"\"{separator}\"";
 }

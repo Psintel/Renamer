@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using Renamer.App.Commands;
 using Renamer.App.Interfaces;
+using Renamer.App.Services;
 using Renamer.Application.DTOs;
 using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
@@ -13,6 +14,7 @@ public class MainWindowViewModel : ViewModelBase
 {
     private readonly IRenameService _renameService;
     private readonly IFileDialogService _fileDialogService;
+    private readonly IPreviewScheduler _previewScheduler;
 
     private bool _isPreviewing;
 
@@ -26,10 +28,14 @@ public class MainWindowViewModel : ViewModelBase
     public ICommand MoveRuleDownCommand { get; }
     public ICommand DeleteRuleCommand { get; }
     
-    public MainWindowViewModel(IRenameService renameService, IFileDialogService fileDialogService)
+    public MainWindowViewModel(
+        IRenameService renameService,
+        IFileDialogService fileDialogService,
+        IPreviewScheduler? previewScheduler = null)
     {
         _renameService = renameService;
         _fileDialogService = fileDialogService;
+        _previewScheduler = previewScheduler ?? new DispatcherPreviewScheduler();
 
         AddFileCommand = new RelayCommandAsync(AddFile);
         RemoveFilesCommand = new RelayCommand(RemoveFiles);
@@ -42,7 +48,16 @@ public class MainWindowViewModel : ViewModelBase
         FileList.FilesChanged += (_,_) => PreviewFiles();
     }
 
+    /// <summary>
+    /// The preview of the files is scheduled: a burst of changes of the lists costs one
+    /// preview instead of one preview per change.
+    /// </summary>
     private void PreviewFiles()
+    {
+        _previewScheduler.Schedule(RunPreview);
+    }
+
+    private void RunPreview()
     {
         if (_isPreviewing)
             return;

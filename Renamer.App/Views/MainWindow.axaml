@@ -103,9 +103,17 @@
             BorderBrush="Gray"
             BorderThickness="1"
             Padding="5">
-            <TableView ItemsSource="{Binding RuleList.Rules}"
-                       SelectedItem="{Binding RuleList.SelectedRule, Mode=TwoWay}"
-                       SelectionMode="Single">
+                <TableView ItemsSource="{Binding RuleList.Rules}"
+                           SelectedItem="{Binding RuleList.SelectedRule, Mode=TwoWay}"
+                           SelectionMode="Single">
+
+                        <!-- The rows are virtualized: the list of the rules can be long. -->
+                        <TableView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </TableView.ItemsPanel>
+
                     <TableView.Columns>
                             <TableViewColumn Width="70">
                                     <TableViewColumn.Header>
@@ -153,6 +161,13 @@
                 <TableView ItemsSource="{CompiledBinding FileList.Files}"
                            SelectedItem="{Binding FileList.SelectedFile, Mode=TwoWay}"
                            SelectionMode="Single">
+
+                        <!-- The rows are virtualized: the list of the files can be long. -->
+                        <TableView.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </TableView.ItemsPanel>
 
                         <TableView.Columns>
 
