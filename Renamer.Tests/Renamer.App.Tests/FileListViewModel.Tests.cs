@@ -314,7 +314,28 @@ public class FileListViewModel_Tests
     }
 
     [Fact]
-    public void Update_WithoutTheFile_ShowsTheFileAsNotIncluded()
+    public void Update_WithTheExcludedFile_ShowsTheFileAsNotIncluded()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        var row = Assert.Single(viewModel.Files);
+
+        row.IsSelected = false;
+
+        viewModel.Update(CreatePreview());
+
+        Assert.Equal(RowStatus.NotIncluded, row.RowStatus);
+        Assert.Equal(row.OriginalPath, row.NewPath);
+        Assert.Null(row.ErrorDescription);
+        Assert.Equal(ConflictKind.None, row.Conflict);
+    }
+
+    [Fact]
+    public void Update_WithoutTheCheckedFile_ShowsTheFileAsPending()
     {
         var viewModel = new FileListViewModel();
 
@@ -337,10 +358,7 @@ public class FileListViewModel_Tests
 
         viewModel.Update(CreatePreview());
 
-        Assert.Equal(RowStatus.NotIncluded, row.RowStatus);
-        Assert.Equal(row.OriginalPath, row.NewPath);
-        Assert.Null(row.ErrorDescription);
-        Assert.Equal(ConflictKind.None, row.Conflict);
+        Assert.Equal(RowStatus.Pending, row.RowStatus);
     }
 
     private static PreviewResult CreatePreview(params PreviewItem[] items)
