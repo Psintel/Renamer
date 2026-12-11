@@ -46,13 +46,21 @@
 
 ## Renaming
 
-- [ ] The "Apply" button of the main window only previews; `IRenameService.Execute` is not
+- [x] The "Apply" button of the main window only previews; `IRenameService.Execute` is not
       reachable from the UI. Add the real rename command with progress and a result.
+      Done: the "Rename" command (`ExecuteCommand`) recomputes the preview first, shows a dialog
+      with the conflicting paths and stops when the preview has Internal/External conflicts,
+      otherwise runs `IRenameService.Execute` on the same request the user sees. While it runs
+      `IsBusy` blocks every other command, the status bar shows a busy line and afterwards the
+      summary "Renamed / skipped / failed". The per-file errors stay in the rows of the table.
 - [x] `RenameBatchExecutor.CanExecuteBatch` checks only the destination of the first operation of
       a batch, the rest of the chain is discovered as a failure in the middle of the rename.
       Done: every operation of the batch is checked, the destination that the batch frees is
       not a conflict, and the blocked operation is reported as the failed one.
-- [ ] `RenameService.Execute` throws an `IOException` on collisions — decide what the UI does with it.
+- [x] `RenameService.Execute` throws an `IOException` on collisions — decide what the UI does with it.
+      Done: the UI refuses to start when the preview has conflicts, so the exception is only a
+      safety net for a disk that changed between the preview and the execute — it reaches the
+      user through the single notifier like any other failure.
 - [x] `FileListViewModel.AddFile` calls `Path.GetFullPath` without handling an invalid path.
       Done: the invalid path is ignored instead of breaking the whole list. The rejected
       paths are not reported yet, the notification system will do it.

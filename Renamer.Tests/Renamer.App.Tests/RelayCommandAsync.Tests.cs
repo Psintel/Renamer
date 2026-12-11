@@ -91,6 +91,50 @@ public class RelayCommandAsync_Tests
         Assert.True(command.CanExecute(null));
     }
 
+    [Fact]
+    public void TheCanExecutePredicate_BlocksTheCommand()
+    {
+        var notifier = new FakeErrorNotifier();
+
+        var command = new RelayCommandAsync(
+            () => Task.CompletedTask,
+            notifier,
+            () => false);
+
+        Assert.False(command.CanExecute(null));
+    }
+
+    [Fact]
+    public void TheCanExecutePredicate_IsRespected()
+    {
+        var notifier = new FakeErrorNotifier();
+
+        var command = new RelayCommandAsync(
+            () => Task.CompletedTask,
+            notifier,
+            () => true);
+
+        Assert.True(command.CanExecute(null));
+    }
+
+    [Fact]
+    public void TheRaiseOfCanExecuteChanged_IsRaised()
+    {
+        var notifier = new FakeErrorNotifier();
+
+        var command = new RelayCommandAsync(
+            () => Task.CompletedTask,
+            notifier);
+
+        var raised = false;
+
+        command.CanExecuteChanged += (_, _) => raised = true;
+
+        command.RaiseCanExecuteChanged();
+
+        Assert.True(raised);
+    }
+
     private sealed class FakeErrorNotifier : IErrorNotifier
     {
         public string? Message { get; private set; }
