@@ -1,3 +1,4 @@
+using Renamer.Application.Enums;
 using Renamer.Domain.Enums;
 
 namespace Renamer.Application.Models;
@@ -11,7 +12,7 @@ public class PreviewResult
     public PreviewResult(IEnumerable<PreviewItem> items)
     {
         Items = items.ToList();
-        HasConflicts = Items.Any(x => x.IsConflict);
+        HasConflicts = Items.Any(x => x.Conflict != ConflictKind.None);
         HasErrors = Items.Any(x => x.Status == RenameStatus.Failed);
     }
 }

@@ -1,3 +1,4 @@
+using Renamer.Application.Enums;
 using Renamer.Domain.Enums;
 using Renamer.Domain.Models;
 
@@ -9,4 +10,5 @@ public record PreviewItem(
     RenameStatus Status,
     string? RuleName,
     RuleError? RuleError,
-    bool IsConflict = false);
+    ConflictKind Conflict
+);

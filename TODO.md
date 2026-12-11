@@ -1,40 +1,29 @@
-# TODO
+## Conflicts (was parked, now blocking)
+- [ ] External conflicts in preview: check NewPath against the real file system
+      via IFileSystem (destination exists, is not a source of any operation,
+      is not the file's own unchanged name). Today preview shows Success and
+      the failure appears only at execute as "File exists".
+- [ ] Execute failure attribution: "File exists" from CanExecuteBatch is
+      attributed to every OriginalPath of the batch — narrow it to the
+      actually blocked operation(s).
+- [ ] Conflict UI (#13): IsConflict is computed but never shown — row
+      highlight or dedicated status; distinguish internal vs external.
+- [ ] Internal conflict attribution: FindConflicts marks every member of a
+      name group, including files that are not moving — decide who is guilty.
 
-## Error notifications (planned)
+## Files pipeline
+- [ ] Excluded files (checkbox off): reset NewPath to OriginalPath and show
+      an explicit status (RowStatus.NotIncluded) — decision was made, not done.
+- [ ] Delete files by row selection: SelectionMode=Multiple + SelectedItems,
+      DeleteSelected switches off checkboxes; checkboxes become pipeline-only.
+- [ ] Error column alignment: column binds ErrorMessage, sort key is
+      ErrorDescription, comparison uses ErrorMessage — align all three.
 
-- [ ] Rule editor: show the validation errors of `INotifyDataErrorInfo` (`HasErrors`,
-      `GetErrors`) next to the inputs — `DataValidationErrors.IsDataValid="True"` on the controls.
-      The rules are already in place, only the display is missing.
-- [ ] Main window: show the domain errors of the preview (`RuleError`, `RuleErrorCode`) and not
-      only the message in the "Error" column.
-- [ ] `RelayCommandAsync.Execute` swallows every exception (`catch (Exception ex) { }`) — replace
-      it with the notification system, otherwise a failed file dialog is invisible.
+## Tests
+- [ ] RemoveRule: Count greater than name length → Failed
+      "End index is outside the valid range" (fix the Q2 contract).
 
-## Renaming
-
-- [ ] The "Apply" button of the main window only previews; `IRenameService.Execute` is not
-      reachable from the UI. Add the real rename command with progress and a result.
-- [ ] `RenameBatchExecutor.CanExecuteBatch` checks only the destination of the first operation of
-      a batch, the rest of the chain is discovered as a failure in the middle of the rename.
-- [ ] `RenameService.Execute` throws an `IOException` on collisions — decide what the UI does with it.
-
-## Rules
-
-- [ ] `RuleDescriptionFormatter` prints "position " when the position is null — the description
-      has to follow the mode, like the editor does now.
-
-## Code
-
-- [ ] Tests for the App layer: there are none yet, and that is exactly why the notification loop
-      between `PreviewFiles` and `FileListViewModel.Update` survived.
-- [ ] File management: folders, recursive adding, drag and drop.
-- [ ] Clear tests: the test names and the structure of the existing suites.
-- [ ] Naming convention.
-- [ ] Threading: the preview and the rename run on the UI thread, a long rename freezes the window.
-- [ ] Include files' checkboxes into pipeline.
-- [ ] `RelayCommandAsync` catch exceptions
-
-## Rules of the house
-
-- [ ] No error is reported twice: the notification system is the single place where a failure
-      becomes visible to the user.
+## Preview performance
+- [ ] Preview is synchronous and runs on every checkbox tick / file add —
+      debounce or throttle once disk checks land in preview (pairs with
+      the threading item).

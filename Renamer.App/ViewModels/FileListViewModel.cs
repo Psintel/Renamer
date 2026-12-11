@@ -18,12 +18,13 @@ public class FileListViewModel : ViewModelBase, IDisposable
     public event EventHandler? FilesChanged;
     private readonly ObservableCollection<FileRowViewModel> _files = new();
     public ReadOnlyObservableCollection<FileRowViewModel> Files { get; }
-    
+
     public FileListViewModel()
     {
         Files = new ReadOnlyObservableCollection<FileRowViewModel>(_files);
         SortByCommand = new RelayCommand<string>(SortBy);
     }
+
     private int _selectedCount;
     public int SelectedCount
     {
@@ -37,19 +38,20 @@ public class FileListViewModel : ViewModelBase, IDisposable
         get => _selectedFile;
         set => SetField(ref _selectedFile, value);
     }
-    
+
     private SortState _sortState = new(null, false);
     public SortState SortState
     {
         get => _sortState;
         private set => SetField(ref _sortState, value);
     }
-    
+
     public ICommand SortByCommand { get; }
 
     public void AddFiles(IEnumerable<string> paths)
     {
-        paths.Select(x => Path.GetFullPath(x))
+        paths
+            .Select(x => Path.GetFullPath(x))
             .Except(_files.Select(x => x.OriginalPath))
             .ToList()
             .ForEach(x =>
@@ -63,7 +65,6 @@ public class FileListViewModel : ViewModelBase, IDisposable
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-
     public void DeleteSelected()
     {
         var rows = _files.Where(x => x.IsSelected).ToList();
@@ -73,40 +74,41 @@ public class FileListViewModel : ViewModelBase, IDisposable
             row.PropertyChanged -= OnRowPropertyChanged;
             _files.Remove(row);
         }
-        
+
         RefreshSelectedCount();
-        
+
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Update(PreviewResult preview)
     {
         var rows = _files.ToDictionary(x => x.OriginalPath, PathComparison.Comparer);
-        
+
         foreach (var item in preview.Items)
         {
             if (!rows.TryGetValue(item.OriginalPath, out var row))
             {
                 continue;
             }
-            
+
             row.NewPath = item.NewPath;
-            
+
             row.RowStatus = item.Status switch
             {
                 RenameStatus.Failed => RowStatus.Failed,
                 RenameStatus.Skipped => RowStatus.Skipped,
                 RenameStatus.Success => RowStatus.Success,
-                _ => RowStatus.Pending
+                _ => RowStatus.Pending,
             };
 
             row.ErrorMessage = item.RuleError?.Message;
             row.FailedRule = item.Status == RenameStatus.Failed ? item.RuleName : null;
-            row.IsConflict = item.IsConflict;
+            row.Conflict = item.Conflict;
         }
 
         ApplySort();
     }
+
     private void RefreshSelectedCount()
     {
         SelectedCount = _files.Count(f => f.IsSelected);
@@ -134,10 +136,8 @@ public class FileListViewModel : ViewModelBase, IDisposable
         {
             return;
         }
-        
-        var sorted = _files
-            .OrderBy(f => f, Comparer<FileRowViewModel>.Create(comparison))
-            .ToList();
+
+        var sorted = _files.OrderBy(f => f, Comparer<FileRowViewModel>.Create(comparison)).ToList();
 
         for (var i = 0; i < sorted.Count; i++)
         {
@@ -154,11 +154,13 @@ public class FileListViewModel : ViewModelBase, IDisposable
     {
         Comparison<FileRowViewModel>? ascending = SortState.Column switch
         {
-            SortColumns.OriginalPath => (a, b) => PathComparison.Comparer.Compare(a.OriginalPath, b.OriginalPath),
+            SortColumns.OriginalPath => (a, b) =>
+                PathComparison.Comparer.Compare(a.OriginalPath, b.OriginalPath),
             SortColumns.NewPath => (a, b) => PathComparison.Comparer.Compare(a.NewPath, b.NewPath),
             SortColumns.RowStatus => (a, b) => a.RowStatus.CompareTo(b.RowStatus),
-            SortColumns.ErrorDescription => (a, b) => CompareNullsLast(a.ErrorMessage, b.ErrorMessage),
-            _ => null
+            SortColumns.ErrorDescription => (a, b) =>
+                CompareNullsLast(a.ErrorMessage, b.ErrorMessage),
+            _ => null,
         };
 
         if (ascending is null)
@@ -166,9 +168,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
             return null;
         }
 
-        return SortState.Descending
-            ? (a, b) => ascending(b, a)
-            : ascending;
+        return SortState.Descending ? (a, b) => ascending(b, a) : ascending;
     }
 
     private static int CompareNullsLast(string? x, string? y)
@@ -178,7 +178,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
             (true, true) => 0,
             (true, false) => 1,
             (false, true) => -1,
-            _ => PathComparison.Comparer.Compare(x, y)
+            _ => PathComparison.Comparer.Compare(x, y),
         };
     }
 

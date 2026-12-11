@@ -14,8 +14,13 @@ public class RenameService : IRenameService
     private readonly RenameBatchExecutor _batchExecutor;
     private readonly IRenamePlanner _renamePlanner;
 
-    public RenameService(IFileSystem fileSystem, IRuleFactory ruleFactory, IFileMapper fileMapper,
-        RenameBatchExecutor batchExecutor, RenamePlanner renamePlanner)
+    public RenameService(
+        IFileSystem fileSystem,
+        IRuleFactory ruleFactory,
+        IFileMapper fileMapper,
+        RenameBatchExecutor batchExecutor,
+        RenamePlanner renamePlanner
+    )
     {
         _fileSystem = fileSystem;
         _ruleFactory = ruleFactory;
@@ -26,14 +31,9 @@ public class RenameService : IRenameService
 
     private PipelineResult Calculate(RenameRequest request)
     {
-        var rules = request.Rules
-            .Where(x => x.IsEnabled)
-            .Select(_ruleFactory.CreateRule)
-            .ToList();
+        var rules = request.Rules.Where(x => x.IsEnabled).Select(_ruleFactory.CreateRule).ToList();
 
-        var files = request.FilePaths
-            .Select(x => _fileMapper.CreateRenamingFile(x))
-            .ToList();
+        var files = request.FilePaths.Select(x => _fileMapper.CreateRenamingFile(x)).ToList();
 
         return new RenamePipeline(rules).Execute(files);
     }
@@ -46,8 +46,32 @@ public class RenameService : IRenameService
 
         var previewItemsWithConflicts = ConflictDetector.FindConflicts(previewItems);
 
+        var sources = previewItemsWithConflicts
+            .Where(x =>
+                x.Status == RenameStatus.Success
+                && !PathComparison.Equals(x.NewPath, x.OriginalPath)
+            )
+            .Select(x => x.OriginalPath)
+            .ToHashSet(PathComparison.Comparer);
+
+        previewItemsWithConflicts = previewItemsWithConflicts
+            .Select(x =>
+                IsExternal(x, sources, PathComparison.Comparer)
+                    ? x with
+                    {
+                        Conflict = Enums.ConflictKind.External,
+                    }
+                    : x
+            )
+            .ToList();
         return new PreviewResult(previewItemsWithConflicts);
     }
+
+    private bool IsExternal(PreviewItem x, HashSet<string> sources, StringComparer comparer) =>
+        x.Status == RenameStatus.Success
+        && !comparer.Equals(x.NewPath, x.OriginalPath)
+        && !sources.Contains(x.NewPath)
+        && _fileSystem.FileExists(x.NewPath);
 
     public ExecutionResult Execute(RenameRequest request)
     {
@@ -55,21 +79,27 @@ public class RenameService : IRenameService
 
         var renameOperations = RenameOperationMapper.Map(pipelineResult);
 
-        var collisions = ConflictDetector.DetectCollisions(renameOperations, PathComparison.Comparer);
+        var collisions = ConflictDetector.DetectCollisions(
+            renameOperations,
+            PathComparison.Comparer
+        );
 
         if (collisions.Any())
         {
             throw new IOException(
-                "The following files would be overwritten: " +
-                string.Join(", ", collisions.Select(x => x.DestinationPath)));
+                "The following files would be overwritten: "
+                    + string.Join(", ", collisions.Select(x => x.DestinationPath))
+            );
         }
 
-        var renameBatches = _renamePlanner.BuildPlan(renameOperations, _fileSystem.GenerateTemporaryPath);
+        var renameBatches = _renamePlanner.BuildPlan(
+            renameOperations,
+            _fileSystem.GenerateTemporaryPath
+        );
 
         var tracker = new FileLocationTracker(renameOperations, PathComparison.Comparer);
 
-        var batchResults =
-            new List<(RenameBatch Batch, BatchExecutionResult Result)>();
+        var batchResults = new List<(RenameBatch Batch, BatchExecutionResult Result)>();
 
         foreach (var batch in renameBatches)
         {
@@ -83,20 +113,21 @@ public class RenameService : IRenameService
 
         return BuildExecutionResult(pipelineResult, renameOperations, batchResults, tracker);
     }
-    
 
     private ExecutionResult BuildExecutionResult(
         PipelineResult pipelineResult,
         IReadOnlyList<RenameOperation> operations,
         IReadOnlyList<(RenameBatch Batch, BatchExecutionResult Result)> batchResults,
-        FileLocationTracker tracker)
+        FileLocationTracker tracker
+    )
     {
         var comparer = PathComparison.Comparer;
 
         var destinations = operations.ToDictionary(
             x => x.SourcePath,
             x => x.DestinationPath,
-            comparer);
+            comparer
+        );
 
         var failures = new Dictionary<string, string>(comparer);
 
@@ -107,8 +138,7 @@ public class RenameService : IRenameService
 
             foreach (var originalPath in batch.OriginalPaths)
             {
-                failures[originalPath] =
-                    result.ErrorMessage ?? "Batch execution failed.";
+                failures[originalPath] = result.ErrorMessage ?? "Batch execution failed.";
             }
         }
 
@@ -116,27 +146,27 @@ public class RenameService : IRenameService
 
         foreach (var file in pipelineResult.Results)
         {
-            var originalPath = Path.Join(
-                file.Original.DirectoryPath,
-                file.Original.Name);
+            var originalPath = Path.Join(file.Original.DirectoryPath, file.Original.Name);
 
             if (file.Status == RenameStatus.Failed)
             {
-                items.Add(new FileExecutionResult(
-                    originalPath,
-                    originalPath,
-                    ExecutionStatus.Failed,
-                    file.Failure?.Error.Message));
+                items.Add(
+                    new FileExecutionResult(
+                        originalPath,
+                        originalPath,
+                        ExecutionStatus.Failed,
+                        file.Failure?.Error.Message
+                    )
+                );
 
                 continue;
             }
 
             if (!destinations.TryGetValue(originalPath, out var destination))
             {
-                items.Add(new FileExecutionResult(
-                    originalPath,
-                    originalPath,
-                    ExecutionStatus.Skipped));
+                items.Add(
+                    new FileExecutionResult(originalPath, originalPath, ExecutionStatus.Skipped)
+                );
 
                 continue;
             }
@@ -145,11 +175,14 @@ public class RenameService : IRenameService
 
             if (failures.TryGetValue(originalPath, out var error))
             {
-                items.Add(new FileExecutionResult(
-                    originalPath,
-                    currentPath,
-                    ExecutionStatus.Failed,
-                    error));
+                items.Add(
+                    new FileExecutionResult(
+                        originalPath,
+                        currentPath,
+                        ExecutionStatus.Failed,
+                        error
+                    )
+                );
 
                 continue;
             }
@@ -158,10 +191,7 @@ public class RenameService : IRenameService
                 ? ExecutionStatus.Renamed
                 : ExecutionStatus.Failed;
 
-            items.Add(new FileExecutionResult(
-                originalPath,
-                currentPath,
-                status));
+            items.Add(new FileExecutionResult(originalPath, currentPath, status));
         }
 
         return new ExecutionResult(items);

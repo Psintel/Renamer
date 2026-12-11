@@ -25,7 +25,7 @@ public partial class App : Avalonia.Application
     public override void OnFrameworkInitializationCompleted()
     {
         var mainWindow = new MainWindow();
-        
+
         var services = new ServiceCollection();
 
         ConfigureServices(services, mainWindow);
@@ -34,8 +34,7 @@ public partial class App : Avalonia.Application
 
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            mainWindow.DataContext =
-                Services.GetRequiredService<MainWindowViewModel>();
+            mainWindow.DataContext = Services.GetRequiredService<MainWindowViewModel>();
 
             desktop.MainWindow = mainWindow;
         }
@@ -43,7 +42,7 @@ public partial class App : Avalonia.Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    private void ConfigureServices(IServiceCollection services,  MainWindow mainWindow)
+    private void ConfigureServices(IServiceCollection services, MainWindow mainWindow)
     {
         services.AddSingleton<IRenameService, RenameService>();
         services.AddSingleton<IRuleFactory, RuleFactory>();
@@ -52,9 +51,8 @@ public partial class App : Avalonia.Application
         services.AddSingleton<RenameBatchExecutor, RenameBatchExecutor>();
         services.AddSingleton<RenamePlanner, RenamePlanner>();
         services.AddSingleton(PathComparison.Comparer);
-        
+
         services.AddSingleton<MainWindowViewModel>();
-        services.AddSingleton<IFileDialogService>(
-            new FileDialogService(mainWindow));
+        services.AddSingleton<IFileDialogService>(new FileDialogService(mainWindow));
     }
 }
