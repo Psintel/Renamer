@@ -3,10 +3,6 @@ using System.Windows.Input;
 
 namespace Renamer.App.Commands;
 
-/// <summary>
-/// Command that passes the parameter of the command invocation to the execute method.
-/// </summary>
-/// <typeparam name="T">Type of the command parameter.</typeparam>
 public class RelayCommand<T> : ICommand
 {
     private readonly Action<T?> _execute;

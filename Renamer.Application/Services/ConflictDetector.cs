@@ -1,3 +1,4 @@
+using Renamer.Application.Enums;
 using Renamer.Application.Models;
 
 namespace Renamer.Application.Services;
@@ -14,19 +15,27 @@ public static class ConflictDetector
             .Select(g => g.Key)
             .ToHashSet(PathComparison.Comparer);
 
-        return source.Select(x => x with
-        {
-            IsConflict = conflictingPaths.Contains(x.NewPath)
-        }).ToList();
+        return source
+            .Select(x =>
+                x with
+                {
+                    Conflict = conflictingPaths.Contains(x.NewPath)
+                        ? ConflictKind.Internal
+                        : ConflictKind.None,
+                }
+            )
+            .ToList();
     }
-    public static IReadOnlyList<PathCollision> DetectCollisions(IEnumerable<RenameOperation> operations, StringComparer comparer)
+
+    public static IReadOnlyList<PathCollision> DetectCollisions(
+        IEnumerable<RenameOperation> operations,
+        StringComparer comparer
+    )
     {
         return operations
             .GroupBy(x => x.DestinationPath, comparer)
             .Where(x => x.Count() > 1)
-            .Select(group => new PathCollision(
-                group.Key,
-                group.Select(x => x.SourcePath).ToList()))
+            .Select(group => new PathCollision(group.Key, group.Select(x => x.SourcePath).ToList()))
             .ToList();
     }
 }

@@ -16,8 +16,8 @@ public class FileListViewModel_Tests
     {
         var viewModel = new FileListViewModel();
 
-        viewModel.AddFile("/tmp/b.txt");
-        viewModel.AddFile("/tmp/a.txt");
+        viewModel.AddFiles(["/tmp/b.txt"]);
+        viewModel.AddFiles(["/tmp/a.txt"]);
 
         viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
 
@@ -34,8 +34,8 @@ public class FileListViewModel_Tests
     {
         var viewModel = new FileListViewModel();
 
-        viewModel.AddFile("/tmp/b.txt");
-        viewModel.AddFile("/tmp/a.txt");
+        viewModel.AddFiles(["/tmp/b.txt"]);
+        viewModel.AddFiles(["/tmp/a.txt"]);
 
         viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
         viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
@@ -52,8 +52,8 @@ public class FileListViewModel_Tests
     {
         var viewModel = new FileListViewModel();
 
-        viewModel.AddFile("/tmp/a.txt");
-        viewModel.AddFile("/tmp/b.txt");
+        viewModel.AddFiles(["/tmp/a.txt"]);
+        viewModel.AddFiles(["/tmp/b.txt"]);
 
         viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
         viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
@@ -68,12 +68,12 @@ public class FileListViewModel_Tests
     {
         var viewModel = new FileListViewModel();
 
-        viewModel.AddFile("/tmp/b.txt");
-        viewModel.AddFile("/tmp/c.txt");
+        viewModel.AddFiles(["/tmp/b.txt"]);
+        viewModel.AddFiles(["/tmp/c.txt"]);
 
         viewModel.SortByCommand.Execute(SortColumns.OriginalPath);
 
-        viewModel.AddFile("/tmp/a.txt");
+        viewModel.AddFiles(["/tmp/a.txt"]);
 
         Assert.Equal(
             new[]
@@ -90,8 +90,8 @@ public class FileListViewModel_Tests
     {
         var viewModel = new FileListViewModel();
 
-        viewModel.AddFile("/tmp/b.txt");
-        viewModel.AddFile("/tmp/a.txt");
+        viewModel.AddFiles(["/tmp/b.txt"]);
+        viewModel.AddFiles(["/tmp/a.txt"]);
 
         var row = viewModel.Files.First();
 

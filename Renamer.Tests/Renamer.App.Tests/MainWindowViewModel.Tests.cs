@@ -26,7 +26,7 @@ public class MainWindowViewModel_Tests
             renameService.Object,
             fileDialogService.Object);
 
-        viewModel.FileList.AddFile("/tmp/file.txt");
+        viewModel.FileList.AddFiles(["/tmp/file.txt"]);
 
         renameService.Verify(
             x => x.Preview(It.IsAny<RenameRequest>()),

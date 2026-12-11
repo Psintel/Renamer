@@ -3,11 +3,6 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Renamer.App.Validation;
 
-/// <summary>
-/// Marks a property as required only while another property of the same object
-/// holds a given value. Used by the rule editor, where every input is only
-/// meaningful for one of the modes and must not block the other ones.
-/// </summary>
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Field)]
 public sealed class RequiredWhenAttribute : ValidationAttribute
 {
@@ -49,7 +44,7 @@ public sealed class RequiredWhenAttribute : ValidationAttribute
         return isEmpty
             ? new ValidationResult(
                 FormatErrorMessage(validationContext.DisplayName),
-                validationContext.MemberName)
+                [validationContext.MemberName])
             : ValidationResult.Success;
     }
 }

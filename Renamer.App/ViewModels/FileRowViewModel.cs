@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Renamer.App.Models;
+using Renamer.Application.Enums;
 
 namespace Renamer.App.ViewModels;
 
@@ -10,8 +11,9 @@ public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
         OriginalPath = originalPath;
         NewPath = originalPath;
     }
+
     public string OriginalPath { get; }
-    
+
     private string _newPath = string.Empty;
     public string NewPath
     {
@@ -32,7 +34,7 @@ public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
         get => _status;
         set => SetField(ref _status, value);
     }
-    
+
     private string? _errorMessage;
     public string? ErrorMessage
     {
@@ -45,7 +47,7 @@ public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
             }
         }
     }
-    
+
     private string? _failedRule;
     public string? FailedRule
     {
@@ -59,23 +61,30 @@ public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
         }
     }
 
-    private bool? _isConflict;
+    private ConflictKind _conflict;
 
-    public bool? IsConflict
+    public ConflictKind Conflict
     {
-        get => _isConflict;
-        set => SetField(ref _isConflict, value);
+        get => _conflict;
+        set => OnPropertyChanged(nameof(ErrorDescription));
     }
     public string? ErrorDescription
     {
         get
         {
             if (ErrorMessage is null)
+            {
                 return null;
-
-            return FailedRule is null
-                ? ErrorMessage
-                : $"{FailedRule}: {ErrorMessage}";
+            }
+            if (Conflict == ConflictKind.External)
+            {
+                return "File already exists";
+            }
+            if (Conflict == ConflictKind.Internal)
+            {
+                return "Another file targets the same name";
+            }
+            return FailedRule is null ? ErrorMessage : $"{FailedRule}: {ErrorMessage}";
         }
     }
 }

@@ -44,9 +44,6 @@ public class MainWindowViewModel : ViewModelBase
 
     private void PreviewFiles()
     {
-        // The preview is triggered by the change notifications of the lists it
-        // reads from, so it has to stay re-entrancy safe: a cycle here ends in a
-        // StackOverflowException, which cannot be caught and kills the process.
         if (_isPreviewing)
             return;
 
@@ -73,10 +70,7 @@ public class MainWindowViewModel : ViewModelBase
     {
         var files = await _fileDialogService.OpenFilesAsync();
 
-        foreach (var file in files)
-        {
-            FileList.AddFile(file);
-        }
+        FileList.AddFiles(files);
     }
 
     private void RemoveFiles()
