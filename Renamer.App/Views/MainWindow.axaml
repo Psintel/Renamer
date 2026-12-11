@@ -160,7 +160,8 @@
 
                 <TableView ItemsSource="{CompiledBinding FileList.Files}"
                            SelectedItem="{Binding FileList.SelectedFile, Mode=TwoWay}"
-                           SelectionMode="Single">
+                           SelectedItems="{Binding FileList.SelectedItems, Mode=TwoWay}"
+                           SelectionMode="Multiple">
 
                         <!-- The rows are virtualized: the list of the files can be long. -->
                         <TableView.ItemsPanel>

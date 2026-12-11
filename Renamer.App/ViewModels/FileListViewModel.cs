@@ -1,10 +1,12 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Linq;
 using System.Windows.Input;
+using Avalonia.Collections;
 using Renamer.App.Commands;
 using Renamer.App.Models;
 using Renamer.Application.Enums;
@@ -26,11 +28,13 @@ public class FileListViewModel : ViewModelBase, IDisposable
         SortByCommand = new RelayCommand<string>(SortBy);
     }
 
-    private int _selectedCount;
-    public int SelectedCount
+    public IList SelectedItems { get; } = new AvaloniaList<object>();
+
+    private int _includedCount;
+    public int IncludedCount
     {
-        get => _selectedCount;
-        private set => SetField(ref _selectedCount, value);
+        get => _includedCount;
+        private set => SetField(ref _includedCount, value);
     }
 
     private FileRowViewModel? _selectedFile;
@@ -64,7 +68,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
                 _files.Add(row);
             });
         ApplySort();
-        RefreshSelectedCount();
+        RefreshIncludedCount();
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -85,7 +89,9 @@ public class FileListViewModel : ViewModelBase, IDisposable
 
     public void DeleteSelected()
     {
-        var rows = _files.Where(x => x.IsSelected).ToList();
+        var rows = SelectedItems
+            .OfType<FileRowViewModel>()
+            .ToList();
 
         foreach (var row in rows)
         {
@@ -93,7 +99,9 @@ public class FileListViewModel : ViewModelBase, IDisposable
             _files.Remove(row);
         }
 
-        RefreshSelectedCount();
+        SelectedItems.Clear();
+
+        RefreshIncludedCount();
 
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -155,9 +163,9 @@ public class FileListViewModel : ViewModelBase, IDisposable
         row.Conflict = ConflictKind.None;
     }
 
-    private void RefreshSelectedCount()
+    private void RefreshIncludedCount()
     {
-        SelectedCount = _files.Count(f => f.IsSelected);
+        IncludedCount = _files.Count(f => f.IsSelected);
     }
 
     private void SortBy(string? column)
@@ -237,7 +245,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
 
         SetState(row, row.IsSelected ? RowStatus.Pending : RowStatus.NotIncluded);
 
-        RefreshSelectedCount();
+        RefreshIncludedCount();
 
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
