@@ -48,6 +48,7 @@ public partial class App : Avalonia.Application
         services.AddSingleton<IRuleFactory, RuleFactory>();
         services.AddSingleton<IFileMapper, FileMapper>();
         services.AddSingleton<IFileSystem, PhysicalFileSystem>();
+        services.AddSingleton<IFileEnumerator, FileEnumerator>();
         services.AddSingleton<RenameBatchExecutor, RenameBatchExecutor>();
         services.AddSingleton<IRenamePlanner, RenamePlanner>();
         services.AddSingleton(PathComparison.Comparer);
