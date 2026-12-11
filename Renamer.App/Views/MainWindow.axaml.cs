@@ -18,6 +18,9 @@ public partial class MainWindow : Window
         if (DataContext is not MainWindowViewModel mainVm)
             return;
 
+        if (mainVm.IsBusy)
+            return;
+
         var editor = new RemoveRuleEditorViewModel();
         var window = new RuleWindow(editor);
 
@@ -31,6 +34,9 @@ public partial class MainWindow : Window
     private async void EditRule_Click(object? sender, RoutedEventArgs e)
     {
         if (DataContext is not MainWindowViewModel mainVm)
+            return;
+
+        if (mainVm.IsBusy)
             return;
 
         var selected = mainVm.RuleList.SelectedRule;

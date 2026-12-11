@@ -1,10 +1,13 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Renamer.App.Commands;
 using Renamer.App.Interfaces;
 using Renamer.App.Services;
 using Renamer.Application.DTOs;
+using Renamer.Application.Enums;
 using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
 
@@ -16,18 +19,80 @@ public class MainWindowViewModel : ViewModelBase
     private readonly IFileDialogService _fileDialogService;
     private readonly IPreviewScheduler _previewScheduler;
     private readonly IErrorNotifier _errorNotifier;
+    private readonly IDialogService _dialogService;
 
     private bool _isPreviewing;
 
     public FileListViewModel FileList { get; } = new();
     public RuleListViewModel RuleList { get; } = new();
-    
-    public ICommand AddFileCommand { get; }
-    public ICommand RemoveFilesCommand { get; }
-    public ICommand PreviewCommand { get; }
-    public ICommand MoveRuleUpCommand { get; }
-    public ICommand MoveRuleDownCommand { get; }
-    public ICommand DeleteRuleCommand { get; }
+
+    public ICommand AddFileCommand => _addFileCommand;
+    public ICommand RemoveFilesCommand => _removeFilesCommand;
+    public ICommand MoveRuleUpCommand => _moveRuleUpCommand;
+    public ICommand MoveRuleDownCommand => _moveRuleDownCommand;
+    public ICommand DeleteRuleCommand => _deleteRuleCommand;
+    public ICommand ExecuteCommand => _executeCommand;
+
+    private readonly RelayCommandAsync _addFileCommand;
+    private readonly RelayCommand _removeFilesCommand;
+    private readonly RelayCommand _moveRuleUpCommand;
+    private readonly RelayCommand _moveRuleDownCommand;
+    private readonly RelayCommand _deleteRuleCommand;
+    private readonly RelayCommandAsync _executeCommand;
+
+    private bool _isBusy;
+    public bool IsBusy
+    {
+        get => _isBusy;
+        private set
+        {
+            if (SetField(ref _isBusy, value))
+                RaiseCommandsChanged();
+        }
+    }
+
+    private string? _lastSummary;
+    public string? LastSummary
+    {
+        get => _lastSummary;
+        private set
+        {
+            if (SetField(ref _lastSummary, value))
+                OnPropertyChanged(nameof(HasSummary));
+        }
+    }
+
+    public bool HasSummary => LastSummary is not null;
+
+    public MainWindowViewModel(
+        IRenameService renameService,
+        IFileDialogService fileDialogService,
+        IPreviewScheduler? previewScheduler = null,
+        IErrorNotifier? errorNotifier = null,
+        IDialogService? dialogService = null)
+    {
+        _renameService = renameService;
+        _fileDialogService = fileDialogService;
+        _previewScheduler = previewScheduler ?? new DispatcherPreviewScheduler();
+        _errorNotifier = errorNotifier ?? new ErrorNotifier();
+        _dialogService = dialogService ?? new NoDialogService();
+
+        _addFileCommand = new RelayCommandAsync(AddFile, _errorNotifier, () => !IsBusy);
+        _removeFilesCommand = new RelayCommand(RemoveFiles, () => !IsBusy);
+        _moveRuleUpCommand = new RelayCommand(MoveRuleUp, () => !IsBusy);
+        _moveRuleDownCommand = new RelayCommand(MoveRuleDown, () => !IsBusy);
+        _deleteRuleCommand = new RelayCommand(DeleteRule, () => !IsBusy);
+        _executeCommand = new RelayCommandAsync(ExecuteRename, _errorNotifier, () => !IsBusy);
+
+        RuleList.RulesChanged += (_,_) => PreviewFiles();
+        FileList.FilesChanged += (_,_) => PreviewFiles();
+
+        _errorNotifier.ErrorNotified += (_, notification) =>
+        {
+            LastError = notification.Message;
+            LastErrorDetails = notification.Exception?.ToString();
+        };
+    }
 
     private string? _lastError;
     public string? LastError
@@ -49,32 +114,14 @@ public class MainWindowViewModel : ViewModelBase
 
     public bool HasError => LastError is not null;
 
-    public MainWindowViewModel(
-        IRenameService renameService,
-        IFileDialogService fileDialogService,
-        IPreviewScheduler? previewScheduler = null,
-        IErrorNotifier? errorNotifier = null)
+    private void RaiseCommandsChanged()
     {
-        _renameService = renameService;
-        _fileDialogService = fileDialogService;
-        _previewScheduler = previewScheduler ?? new DispatcherPreviewScheduler();
-        _errorNotifier = errorNotifier ?? new ErrorNotifier();
-
-        AddFileCommand = new RelayCommandAsync(AddFile, _errorNotifier);
-        RemoveFilesCommand = new RelayCommand(RemoveFiles);
-        PreviewCommand = new RelayCommand(PreviewFiles);
-        MoveRuleUpCommand = new RelayCommand(MoveRuleUp);
-        MoveRuleDownCommand = new RelayCommand(MoveRuleDown);
-        DeleteRuleCommand = new RelayCommand(DeleteRule);
-
-        RuleList.RulesChanged += (_,_) => PreviewFiles();
-        FileList.FilesChanged += (_,_) => PreviewFiles();
-
-        _errorNotifier.ErrorNotified += (_, notification) =>
-        {
-            LastError = notification.Message;
-            LastErrorDetails = notification.Exception?.ToString();
-        };
+        _addFileCommand.RaiseCanExecuteChanged();
+        _removeFilesCommand.RaiseCanExecuteChanged();
+        _moveRuleUpCommand.RaiseCanExecuteChanged();
+        _moveRuleDownCommand.RaiseCanExecuteChanged();
+        _deleteRuleCommand.RaiseCanExecuteChanged();
+        _executeCommand.RaiseCanExecuteChanged();
     }
 
     private void PreviewFiles()
@@ -111,6 +158,52 @@ public class MainWindowViewModel : ViewModelBase
             FilePaths = FileList.GetIncludedPaths(),
             Rules = RuleList.GetRules(),
         };
+
+    private async Task ExecuteRename()
+    {
+        if (_isBusy)
+            return;
+
+        IsBusy = true;
+
+        await Task.Yield();
+
+        try
+        {
+            var preview = _renameService.Preview(CreateRequest());
+
+            FileList.Update(preview);
+
+            if (preview.HasConflicts)
+            {
+                _dialogService.ShowConflicts(GetConflictPaths(preview));
+
+                return;
+            }
+
+            var result = _renameService.Execute(CreateRequest());
+
+            FileList.UpdateExecution(result);
+
+            LastSummary = $"Renamed: {result.RenamedCount}, skipped: {result.SkippedCount}, failed: {result.FailedCount}.";
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private static IReadOnlyList<string> GetConflictPaths(PreviewResult preview)
+        => preview.Items
+            .Where(x => x.Conflict != ConflictKind.None)
+            .Select(x => $"{x.OriginalPath} -> {x.NewPath} ({DescribeConflict(x.Conflict)})")
+            .ToList();
+
+    private static string DescribeConflict(ConflictKind conflict)
+        => conflict == ConflictKind.Internal
+            ? "another file targets the same name"
+            : "a file already exists";
+
     private async Task AddFile()
     {
         var files = await _fileDialogService.OpenFilesAsync();
@@ -155,5 +248,12 @@ public class MainWindowViewModel : ViewModelBase
     public void UpdateRule(RuleRowViewModel row, RuleDto rule)
     {
         RuleList.UpdateRule(row, rule);
+    }
+
+    private sealed class NoDialogService : IDialogService
+    {
+        public void ShowConflicts(IReadOnlyList<string> paths)
+        {
+        }
     }
 }

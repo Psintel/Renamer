@@ -273,4 +273,223 @@ public class RenameService_Tests
 
           fileSystem.Verify(x => x.MoveFile(It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
      }
+     private static RenameService CreateService(
+          Mock<IFileSystem> fileSystem,
+          IRenamePlanner? planner = null)
+     {
+          var ruleFactory = new RuleFactory();
+
+          var fileMapper = new Mock<IFileMapper>();
+
+          fileMapper
+               .Setup(x => x.CreateRenamingFile(It.IsAny<string>()))
+               .Returns((string path) =>
+                    new RenamingFile(
+                         Path.GetDirectoryName(path)!,
+                         Path.GetFileName(path)));
+
+          return new RenameService(
+               fileSystem.Object,
+               ruleFactory,
+               fileMapper.Object,
+               new RenameBatchExecutor(fileSystem.Object),
+               planner ?? new RenamePlanner(PathComparison.Comparer));
+     }
+     [Fact]
+     public void Execute_TheFirstMoveOfTheChainFails_TheNextFileIsSkipped()
+     {
+          var fileSystem = new Mock<IFileSystem>();
+
+          fileSystem
+               .Setup(x => x.FileExists("/photo/abcdXXefg.txt"))
+               .Returns(true);
+
+          fileSystem
+               .Setup(x => x.FileExists("/photo/abcdefg.txt"))
+               .Returns(true);
+
+          fileSystem
+               .Setup(x => x.MoveFile("/photo/abcdefg.txt", "/photo/abcdg.txt"))
+               .Throws(new IOException("in use"));
+
+          var service = CreateService(fileSystem);
+
+          var request = CreateRequest("/photo/abcdXXefg.txt", "/photo/abcdefg.txt");
+
+          var result = service.Execute(request);
+
+          Assert.Equal(0, result.RenamedCount);
+          Assert.Equal(1, result.FailedCount);
+          Assert.Equal(1, result.SkippedCount);
+
+          Assert.Collection(result.Items,
+               e =>
+               {
+                    Assert.Equal("/photo/abcdXXefg.txt", e.OriginalPath);
+                    Assert.Equal("/photo/abcdXXefg.txt", e.CurrentPath);
+                    Assert.Equal(ExecutionStatus.Skipped, e.Status);
+                    Assert.Null(e.ErrorMessage);
+               },
+               e =>
+               {
+                    Assert.Equal("/photo/abcdefg.txt", e.OriginalPath);
+                    Assert.Equal("/photo/abcdefg.txt", e.CurrentPath);
+                    Assert.Equal(ExecutionStatus.Failed, e.Status);
+                    Assert.Equal("in use", e.ErrorMessage);
+               });
+
+          fileSystem.Verify(
+               x => x.MoveFile(It.IsAny<string>(), It.IsAny<string>()),
+               Times.Once);
+     }
+     [Fact]
+     public void Execute_TheChainFailsInTheMiddle_TheCompletedFileKeepsItsNewPath()
+     {
+          var fileSystem = new Mock<IFileSystem>();
+
+          fileSystem
+               .Setup(x => x.FileExists("/photo/abcdXXefg.txt"))
+               .Returns(true);
+
+          fileSystem
+               .Setup(x => x.FileExists("/photo/abcdefg.txt"))
+               .Returns(true);
+
+          fileSystem
+               .Setup(x => x.MoveFile("/photo/abcdXXefg.txt", "/photo/abcdefg.txt"))
+               .Throws(new IOException("locked"));
+
+          var service = CreateService(fileSystem);
+
+          var request = CreateRequest("/photo/abcdXXefg.txt", "/photo/abcdefg.txt");
+
+          var result = service.Execute(request);
+
+          Assert.Equal(1, result.RenamedCount);
+          Assert.Equal(1, result.FailedCount);
+          Assert.Equal(0, result.SkippedCount);
+
+          Assert.Collection(result.Items,
+               e =>
+               {
+                    Assert.Equal("/photo/abcdXXefg.txt", e.OriginalPath);
+                    Assert.Equal("/photo/abcdXXefg.txt", e.CurrentPath);
+                    Assert.Equal(ExecutionStatus.Failed, e.Status);
+                    Assert.Equal("locked", e.ErrorMessage);
+               },
+               e =>
+               {
+                    Assert.Equal("/photo/abcdefg.txt", e.OriginalPath);
+                    Assert.Equal("/photo/abcdg.txt", e.CurrentPath);
+                    Assert.Equal(ExecutionStatus.Renamed, e.Status);
+               });
+
+          fileSystem.Verify(
+               x => x.MoveFile("/photo/abcdefg.txt", "/photo/abcdg.txt"),
+               Times.Once);
+     }
+     [Fact]
+     public void Execute_TheMoveFromTheTemporaryPathFails_TheFileStaysVisibleAtTheTemporaryPath()
+     {
+          var fileSystem = new Mock<IFileSystem>();
+
+          fileSystem
+               .Setup(x => x.FileExists("/photo/aa.txt"))
+               .Returns(true);
+
+          fileSystem
+               .Setup(x => x.FileExists("/photo/bb.txt"))
+               .Returns(true);
+
+          fileSystem
+               .Setup(x => x.GenerateTemporaryPath(It.IsAny<string>()))
+               .Returns("/photo/aa.tmp");
+
+          fileSystem
+               .Setup(x => x.MoveFile("/photo/aa.tmp", "/photo/aa.t"))
+               .Throws(new IOException("locked"));
+
+          var temp = "/photo/aa.tmp";
+
+          var batch = new RenameBatch(
+               new[]
+               {
+                    new RenameOperation("/photo/aa.txt", temp),
+                    new RenameOperation(temp, "/photo/aa.t"),
+                    new RenameOperation("/photo/bb.txt", "/photo/bb.t"),
+               },
+               new[] { "/photo/aa.txt" },
+               temp);
+
+          var planner = new Mock<IRenamePlanner>();
+
+          planner
+               .Setup(x => x.BuildPlan(
+                    It.IsAny<IReadOnlyList<RenameOperation>>(),
+                    It.IsAny<Func<string, string>>()))
+               .Returns(new[] { batch });
+
+          var service = CreateService(fileSystem, planner.Object);
+
+          var request = CreateRequest("/photo/aa.txt", "/photo/bb.txt");
+
+          var result = service.Execute(request);
+
+          Assert.Equal(0, result.RenamedCount);
+          Assert.Equal(1, result.FailedCount);
+          Assert.Equal(1, result.SkippedCount);
+
+          Assert.Collection(result.Items,
+               e =>
+               {
+                    Assert.Equal("/photo/aa.txt", e.OriginalPath);
+                    Assert.Equal("/photo/aa.tmp", e.CurrentPath);
+                    Assert.Equal(ExecutionStatus.Failed, e.Status);
+                    Assert.Equal("locked", e.ErrorMessage);
+               },
+               e =>
+               {
+                    Assert.Equal("/photo/bb.txt", e.OriginalPath);
+                    Assert.Equal("/photo/bb.txt", e.CurrentPath);
+                    Assert.Equal(ExecutionStatus.Skipped, e.Status);
+               });
+     }
+     [Fact]
+     public void Execute_TheSourceHasDisappeared_TheChainIsNotExecuted()
+     {
+          var fileSystem = new Mock<IFileSystem>();
+
+          fileSystem
+               .Setup(x => x.FileExists("/photo/abcdefg.txt"))
+               .Returns(true);
+
+          var service = CreateService(fileSystem);
+
+          var request = CreateRequest("/photo/abcdXXefg.txt", "/photo/abcdefg.txt");
+
+          var result = service.Execute(request);
+
+          Assert.Equal(0, result.RenamedCount);
+          Assert.Equal(1, result.FailedCount);
+          Assert.Equal(1, result.SkippedCount);
+
+          Assert.Collection(result.Items,
+               e =>
+               {
+                    Assert.Equal("/photo/abcdXXefg.txt", e.OriginalPath);
+                    Assert.Equal("/photo/abcdXXefg.txt", e.CurrentPath);
+                    Assert.Equal(ExecutionStatus.Failed, e.Status);
+                    Assert.Equal("Batch cannot be executed", e.ErrorMessage);
+               },
+               e =>
+               {
+                    Assert.Equal("/photo/abcdefg.txt", e.OriginalPath);
+                    Assert.Equal("/photo/abcdefg.txt", e.CurrentPath);
+                    Assert.Equal(ExecutionStatus.Skipped, e.Status);
+               });
+
+          fileSystem.Verify(
+               x => x.MoveFile(It.IsAny<string>(), It.IsAny<string>()),
+               Times.Never);
+     }
 }
