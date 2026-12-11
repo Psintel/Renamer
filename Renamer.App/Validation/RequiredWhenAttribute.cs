@@ -14,7 +14,7 @@ public sealed class RequiredWhenAttribute : ValidationAttribute
         _propertyName = propertyName;
         _value = value;
 
-        ErrorMessage = "The {0} field is required.";
+        ErrorMessage = "{0} is required.";
     }
 
     protected override ValidationResult? IsValid(

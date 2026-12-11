@@ -59,7 +59,7 @@ public class FileListViewModel : ViewModelBase, IDisposable
             .Select(TryGetFullPath)
             .Where(x => x is not null)
             .Select(x => x!)
-            .Except(_files.Select(x => x.OriginalPath))
+            .Except(_files.Select(x => x.OriginalPath), PathComparison.Comparer)
             .ToList()
             .ForEach(x =>
             {

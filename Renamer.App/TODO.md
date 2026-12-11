@@ -12,9 +12,18 @@
 
 ## Error notifications (planned)
 
-- [ ] Rule editor: show the validation errors of `INotifyDataErrorInfo` (`HasErrors`,
+- [x] Rule editor: show the validation errors of `INotifyDataErrorInfo` (`HasErrors`,
       `GetErrors`) next to the inputs — `DataValidationErrors.IsDataValid="True"` on the controls.
       The rules are already in place, only the display is missing.
+      Done: the editor tells why the Apply button is blocked. The reason is a property of
+      the editor (`ApplyBlockReason`), it is rebuilt every time the validation changes, and
+      it is shown next to the Apply button. The fields are named for the user
+      (`[DisplayName]`), so the message reads "Start position is required.".
+      The note above was wrong about the way of the display: `DataValidationErrors.IsDataValid`
+      does not exist in Avalonia 12 — the validation is enabled by the property itself
+      (`TextBox.Text` and `NumericUpDown.Value` are registered with `enableDataValidation: true`),
+      and the templates of the Fluent theme show the error of the field. The explanation of
+      the blocked Apply is the part that was missing.
 - [ ] Main window: show the domain errors of the preview (`RuleError`, `RuleErrorCode`) and not
       only the message in the "Error" column.
 - [x] `RelayCommandAsync.Execute` swallows every exception (`catch (Exception ex) { }`) — replace

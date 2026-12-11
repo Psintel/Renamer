@@ -67,6 +67,18 @@
       the table of the files is checked for the multiple selection, the selection
       of the rows is checked to reach the view model, and the button of the
       removal is checked to remove the selected rows only.
+- [x] The rule editor blocks the Apply button and does not say why.
+      Done: the editor tells the reason (`ApplyBlockReason`), the reason is shown
+      next to the Apply button, and the fields are named for the user
+      ("Start position is required."). The window of the rule is opened in the
+      headless Avalonia, so the blocked button and the shown reason are checked.
+
+## The paths of the files
+- [x] The duplicate of a path is looked for with the default comparer, so on
+      Windows the same file can be in the list twice ("C:\a.txt" and "c:\a.txt").
+      Done: the list compares the paths with `PathComparison.Comparer`, which ignores
+      the case on Windows and does not on the other systems — the same rule as the
+      conflicts use.
 
 ## Preview performance
 - [x] Preview is synchronous and runs on every checkbox tick / file add —

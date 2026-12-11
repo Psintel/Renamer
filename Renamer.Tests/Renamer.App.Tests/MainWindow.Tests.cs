@@ -14,21 +14,6 @@ using Renamer.Application.Models;
 
 namespace Renamer.Tests.Renamer.App.Tests;
 
-public sealed class HeadlessAvaloniaFixture : IDisposable
-{
-    public HeadlessUnitTestSession Session { get; }
-
-    public HeadlessAvaloniaFixture()
-    {
-        Session = HeadlessUnitTestSession.StartNew(typeof(global::Renamer.App.App));
-    }
-
-    public void Dispose()
-    {
-        Session.Dispose();
-    }
-}
-
 public class MainWindow_Tests : IClassFixture<HeadlessAvaloniaFixture>
 {
     private readonly HeadlessAvaloniaFixture _fixture;
