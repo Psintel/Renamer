@@ -4,10 +4,6 @@ using Renamer.Domain.Rules.RemoveRule.Modes;
 
 namespace Renamer.Tests.Renamer.App.Tests;
 
-/// <summary>
-/// The description of a rule in the table of the rules: it follows the mode of the rule,
-/// like the editor of the rule does.
-/// </summary>
 public class RuleDescriptionFormatter_Tests
 {
     [Fact]

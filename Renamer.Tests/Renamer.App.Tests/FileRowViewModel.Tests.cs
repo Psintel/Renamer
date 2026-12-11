@@ -4,10 +4,6 @@ using Renamer.Application.Enums;
 
 namespace Renamer.Tests.Renamer.App.Tests;
 
-/// <summary>
-/// The "Error" column of the table shows the description of the row: the error of the rule
-/// and the conflict of the name of the file.
-/// </summary>
 public class FileRowViewModel_Tests
 {
     [Fact]

@@ -75,16 +75,10 @@ public class FileRowViewModel : ViewModelBase, INotifyPropertyChanged
         }
     }
 
-    /// <summary>
-    /// The text of the "Error" column of the table: the error of the rule and the conflict
-    /// of the name of the file.
-    /// </summary>
     public string? ErrorDescription
     {
         get
         {
-            // The conflict is checked first: a conflict is not an error of a rule, so the
-            // message of the rule can be empty while the file cannot be renamed.
             var conflict = Conflict switch
             {
                 ConflictKind.External => "File already exists",

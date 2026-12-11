@@ -68,13 +68,6 @@ public class FileListViewModel : ViewModelBase, IDisposable
         FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    /// <summary>
-    /// The full path of the file, or null when the path is not a path of the file system.
-    /// </summary>
-    /// <remarks>
-    /// The path can be invalid (it comes from the outside), then there is no file to add.
-    /// The rejected paths are not reported yet, the notification system will do it.
-    /// </remarks>
     private static string? TryGetFullPath(string path)
     {
         try
@@ -109,6 +102,14 @@ public class FileListViewModel : ViewModelBase, IDisposable
     {
         var rows = _files.ToDictionary(x => x.OriginalPath, PathComparison.Comparer);
 
+        foreach (var row in _files)
+        {
+            if (rows.ContainsKey(row.OriginalPath))
+                continue;
+
+            SetState(row, row.IsSelected ? RowStatus.Pending : RowStatus.NotIncluded);
+        }
+
         foreach (var item in preview.Items)
         {
             if (!rows.TryGetValue(item.OriginalPath, out var row))
@@ -133,6 +134,21 @@ public class FileListViewModel : ViewModelBase, IDisposable
         }
 
         ApplySort();
+    }
+
+    public IReadOnlyList<string> GetIncludedPaths()
+        => _files
+            .Where(x => x.IsSelected)
+            .Select(x => x.OriginalPath)
+            .ToList();
+
+    private static void SetState(FileRowViewModel row, RowStatus status)
+    {
+        row.NewPath = row.OriginalPath;
+        row.RowStatus = status;
+        row.ErrorMessage = null;
+        row.FailedRule = null;
+        row.Conflict = ConflictKind.None;
     }
 
     private void RefreshSelectedCount()
@@ -210,10 +226,16 @@ public class FileListViewModel : ViewModelBase, IDisposable
 
     private void OnRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(FileRowViewModel.IsSelected))
-        {
-            RefreshSelectedCount();
-        }
+        if (e.PropertyName != nameof(FileRowViewModel.IsSelected))
+            return;
+
+        var row = (FileRowViewModel)sender!;
+
+        SetState(row, row.IsSelected ? RowStatus.Pending : RowStatus.NotIncluded);
+
+        RefreshSelectedCount();
+
+        FilesChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public void Dispose()

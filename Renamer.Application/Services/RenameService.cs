@@ -46,7 +46,6 @@ public class RenameService : IRenameService
 
         var previewItemsWithConflicts = ConflictDetector.FindConflicts(previewItems);
 
-        // The names that are freed by the rename: the files that leave their path.
         var freedNames = previewItemsWithConflicts
             .Where(x =>
                 x.Status == RenameStatus.Success
@@ -69,13 +68,6 @@ public class RenameService : IRenameService
         return new PreviewResult(previewItemsWithConflicts);
     }
 
-    /// <summary>
-    /// The destination of the file is occupied by a file of the disk that is not renamed.
-    /// </summary>
-    /// <remarks>
-    /// The destination of a file that is renamed by another file of the list is not a conflict:
-    /// the file that occupies the name now leaves it.
-    /// </remarks>
     private bool IsExternal(PreviewItem x, HashSet<string> freedNames) =>
         x.Status == RenameStatus.Success
         && PathComparison.FreesName(x.OriginalPath, x.NewPath)
@@ -145,9 +137,6 @@ public class RenameService : IRenameService
             if (result.IsSuccess)
                 continue;
 
-            // The error belongs to the file of the failed operation, not to every file of
-            // the batch: the other files of the batch are not renamed, but they have no
-            // error of their own.
             foreach (var operation in result.FailedOperations)
             {
                 var originalPath = GetOriginalPath(batch, operation);
@@ -214,13 +203,6 @@ public class RenameService : IRenameService
         return new ExecutionResult(items);
     }
 
-    /// <summary>
-    /// The path of the file of the list that the operation of the batch belongs to.
-    /// </summary>
-    /// <remarks>
-    /// The operation that moves the temporary file of a cycle belongs to the file that is
-    /// moved to the temporary file at the beginning of the cycle.
-    /// </remarks>
     private static string? GetOriginalPath(RenameBatch batch, RenameOperation operation)
     {
         if (batch.TemporaryPath is not null

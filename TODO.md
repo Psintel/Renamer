@@ -17,10 +17,19 @@
       keeps its name is the victim of the conflict.
 
 ## Files pipeline
-- [ ] Excluded files (checkbox off): reset NewPath to OriginalPath and show
+- [x] Excluded files (checkbox off): reset NewPath to OriginalPath and show
       an explicit status (RowStatus.NotIncluded) — decision was made, not done.
+      Done: the excluded file keeps its name, has the status `NotIncluded` and no
+      error and no conflict. The request of the rename carries only the checked
+      files, so the excluded files take no part in the conflicts and in the
+      planning of the rename. The preview is recalculated when a checkbox
+      changes. The request is built in one place (`MainWindowViewModel.CreateRequest`),
+      so the rename will work with the same files as the preview.
 - [ ] Delete files by row selection: SelectionMode=Multiple + SelectedItems,
       DeleteSelected switches off checkboxes; checkboxes become pipeline-only.
+      The checkboxes are pipeline-only now, but the deletion still uses them: the
+      "Remove File" button deletes the checked files. The deletion by the selected
+      rows is still to do.
 - [x] Error column alignment: column binds ErrorMessage, sort key is
       ErrorDescription, comparison uses ErrorMessage — align all three.
       Done: the column, the sort key and the comparison use ErrorDescription.

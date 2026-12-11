@@ -4,13 +4,6 @@ using Renamer.App.Interfaces;
 
 namespace Renamer.App.Services;
 
-/// <summary>
-/// The scheduler of the preview: it runs the preview on the UI thread after a short delay.
-/// </summary>
-/// <remarks>
-/// The timer is the timer of the dispatcher of the UI thread, so the preview runs where the
-/// rows of the table are updated.
-/// </remarks>
 public sealed class DispatcherPreviewScheduler : IPreviewScheduler, IDisposable
 {
     public static readonly TimeSpan DefaultDelay = TimeSpan.FromMilliseconds(250);

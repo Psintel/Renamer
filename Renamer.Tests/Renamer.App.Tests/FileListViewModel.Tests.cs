@@ -278,6 +278,71 @@ public class FileListViewModel_Tests
         Assert.Null(row.ErrorDescription);
     }
 
+    [Fact]
+    public void GetIncludedPaths_CarriesOnlyTheCheckedFiles()
+    {
+        var viewModel = new FileListViewModel();
+
+        var a = Path.GetFullPath("/photo/a.txt");
+        var b = Path.GetFullPath("/photo/b.txt");
+
+        viewModel.AddFiles([a]);
+        viewModel.AddFiles([b]);
+
+        viewModel.Files.First(x => x.OriginalPath == a).IsSelected = false;
+
+        Assert.Equal(new[] { b }, viewModel.GetIncludedPaths());
+    }
+
+    [Fact]
+    public void TheExcludedFile_KeepsItsNameAndHasNoError()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        var row = Assert.Single(viewModel.Files);
+
+        row.IsSelected = false;
+
+        Assert.Equal(RowStatus.NotIncluded, row.RowStatus);
+        Assert.Equal(row.OriginalPath, row.NewPath);
+        Assert.Null(row.ErrorDescription);
+        Assert.Equal(ConflictKind.None, row.Conflict);
+    }
+
+    [Fact]
+    public void Update_WithoutTheFile_ShowsTheFileAsNotIncluded()
+    {
+        var viewModel = new FileListViewModel();
+
+        var path = Path.GetFullPath("/photo/test.txt");
+
+        viewModel.AddFiles([path]);
+
+        viewModel.Update(CreatePreview(
+            new PreviewItem(
+                path,
+                Path.GetFullPath("/photo/other.txt"),
+                RenameStatus.Success,
+                null,
+                null,
+                ConflictKind.None)));
+
+        var row = Assert.Single(viewModel.Files);
+
+        Assert.Equal(RowStatus.Success, row.RowStatus);
+
+        viewModel.Update(CreatePreview());
+
+        Assert.Equal(RowStatus.NotIncluded, row.RowStatus);
+        Assert.Equal(row.OriginalPath, row.NewPath);
+        Assert.Null(row.ErrorDescription);
+        Assert.Equal(ConflictKind.None, row.Conflict);
+    }
+
     private static PreviewResult CreatePreview(params PreviewItem[] items)
         => new PreviewResult(items);
 }

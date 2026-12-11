@@ -106,8 +106,6 @@ public class MainWindowViewModel_Tests
             }
         });
 
-        // The preview is not run on every change, it is scheduled: the changes that come
-        // while the preview is pending are one preview.
         renameService.Verify(
             x => x.Preview(It.IsAny<RenameRequest>()),
             Times.Never);
@@ -119,10 +117,82 @@ public class MainWindowViewModel_Tests
             Times.Once);
     }
 
-    /// <summary>
-    /// The scheduler of the preview that does nothing until it is told to: the pending action
-    /// replaces the previous one, like the scheduler of the application does.
-    /// </summary>
+    [Fact]
+    public void TheRequest_CarriesOnlyTheCheckedFiles()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        RenameRequest? request = null;
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns((RenameRequest r) =>
+            {
+                request = r;
+
+                return new PreviewResult(Array.Empty<PreviewItem>());
+            });
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler);
+
+        viewModel.FileList.AddFiles(["/tmp/a.txt"]);
+        viewModel.FileList.AddFiles(["/tmp/b.txt"]);
+
+        scheduler.RunPending();
+
+        viewModel.FileList
+            .Files
+            .First(x => x.OriginalPath.EndsWith("a.txt"))
+            .IsSelected = false;
+
+        scheduler.RunPending();
+
+        Assert.NotNull(request);
+        Assert.Equal(new[] { Path.GetFullPath("/tmp/b.txt") }, request.FilePaths);
+    }
+
+    [Fact]
+    public void TheChangeOfACheckbox_RecalculatesThePreview()
+    {
+        var renameService = new Mock<IRenameService>();
+
+        renameService
+            .Setup(x => x.Preview(It.IsAny<RenameRequest>()))
+            .Returns(new PreviewResult(Array.Empty<PreviewItem>()));
+
+        var fileDialogService = new Mock<IFileDialogService>();
+
+        var scheduler = new ManualPreviewScheduler();
+
+        var viewModel = new MainWindowViewModel(
+            renameService.Object,
+            fileDialogService.Object,
+            scheduler);
+
+        viewModel.FileList.AddFiles(["/tmp/a.txt"]);
+
+        scheduler.RunPending();
+
+        renameService.Verify(
+            x => x.Preview(It.IsAny<RenameRequest>()),
+            Times.Once);
+
+        viewModel.FileList.Files[0].IsSelected = false;
+
+        scheduler.RunPending();
+
+        renameService.Verify(
+            x => x.Preview(It.IsAny<RenameRequest>()),
+            Times.Exactly(2));
+    }
+
     private sealed class ManualPreviewScheduler : IPreviewScheduler
     {
         private Action? _pending;

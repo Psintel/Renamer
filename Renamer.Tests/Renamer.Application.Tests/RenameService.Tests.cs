@@ -1,5 +1,6 @@
 using Moq;
 using Renamer.Application.DTOs;
+using Renamer.Application.Enums;
 using Renamer.Application.Interfaces;
 using Renamer.Application.Models;
 using Renamer.Application.Services;
@@ -139,6 +140,65 @@ public class RenameService_Tests
                     "/photo/1.txt",
                     "/photo/test.txt"),
                Times.Never);
+     }
+     [Fact]
+     public void Preview_TheDestinationIsTakenByAFileThatIsNotInTheRequest_ShowsAnExternalConflict()
+     {
+          var fileSystem = new Mock<IFileSystem>();
+
+          fileSystem
+               .Setup(x => x.FileExists("/photo/abtest.txt"))
+               .Returns(true);
+
+          var ruleFactory = new RuleFactory();
+
+          var fileMapper = new Mock<IFileMapper>();
+
+          fileMapper
+               .Setup(x => x.CreateRenamingFile(It.IsAny<string>()))
+               .Returns((string path) =>
+                    new RenamingFile(
+                         Path.GetDirectoryName(path)!,
+                         Path.GetFileName(path)));
+
+          var batchExecutor = new RenameBatchExecutor(fileSystem.Object);
+          var planner = new RenamePlanner(PathComparison.Comparer);
+
+          var service = new RenameService(
+               fileSystem.Object,
+               ruleFactory,
+               fileMapper.Object,
+               batchExecutor,
+               planner);
+
+          // The file "/photo/abtest.txt" is not in the request: it keeps its name and it
+          // occupies the name that the file of the request wants.
+          var request = new RenameRequest
+          {
+               FilePaths = ["/photo/ab__test.txt"],
+               Rules =
+               [
+                    new RuleDto
+                    {
+                         Options = new RemoveRuleOptions
+                         {
+                              ModeFrom = RemoveModeFrom.Position,
+                              Position = 2,
+
+                              ModeTo = RemoveModeTo.Count,
+                              Count = 2
+                         },
+                         IsEnabled = true
+                    }
+               ]
+          };
+
+          var result = service.Preview(request);
+
+          var item = Assert.Single(result.Items);
+
+          Assert.Equal(RenameStatus.Success, item.Status);
+          Assert.Equal(ConflictKind.External, item.Conflict);
      }
      [Fact]
      public void Execute_ThreeFiles_ExecutesOneBatch()

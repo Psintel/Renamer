@@ -7,14 +7,6 @@ namespace Renamer.App.Services;
 
 public static class RuleDescriptionFormatter
 {
-    /// <summary>
-    /// The description of a rule for the table of the rules.
-    /// </summary>
-    /// <remarks>
-    /// The description follows the mode of the rule, like the editor does: the value that
-    /// does not apply to the mode is not shown at all, and the value that the mode needs but
-    /// that is not set yet is shown as a question mark.
-    /// </remarks>
     public static string Format(IRuleOptions options)
     {
         return options switch
@@ -68,9 +60,6 @@ public static class RuleDescriptionFormatter
         return description;
     }
 
-    /// <summary>
-    /// The position is shown as the editor shows it: from one.
-    /// </summary>
     private static string FormatPosition(int? position)
         => position is null
             ? "position ?"

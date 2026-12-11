@@ -6,14 +6,6 @@ namespace Renamer.Application.Services;
 
 public static class ConflictDetector
 {
-    /// <summary>
-    /// Finds the internal conflicts: two files of the list are renamed to the same name.
-    /// </summary>
-    /// <remarks>
-    /// Only the files that are really renamed take part in it. A file that keeps its name is
-    /// not guilty, it is the victim of the conflict. The file that takes the name of such a
-    /// file is reported as an external conflict, because the name is occupied on the disk.
-    /// </remarks>
     public static IReadOnlyList<PreviewItem> FindConflicts(IEnumerable<PreviewItem> items)
     {
         var source = items.ToList();
@@ -37,9 +29,6 @@ public static class ConflictDetector
             .ToList();
     }
 
-    /// <summary>
-    /// The file is renamed: the rule was applied and the name of the file is changed.
-    /// </summary>
     private static bool IsRenamed(PreviewItem item)
         => item.Status == RenameStatus.Success
         && PathComparison.IsRenamed(item.OriginalPath, item.NewPath);

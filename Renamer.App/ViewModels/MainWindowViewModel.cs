@@ -1,4 +1,3 @@
-using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Renamer.App.Commands;
@@ -48,10 +47,6 @@ public class MainWindowViewModel : ViewModelBase
         FileList.FilesChanged += (_,_) => PreviewFiles();
     }
 
-    /// <summary>
-    /// The preview of the files is scheduled: a burst of changes of the lists costs one
-    /// preview instead of one preview per change.
-    /// </summary>
     private void PreviewFiles()
     {
         _previewScheduler.Schedule(RunPreview);
@@ -66,13 +61,7 @@ public class MainWindowViewModel : ViewModelBase
 
         try
         {
-            var request = new RenameRequest
-            {
-                FilePaths = FileList.Files.Select(f => f.OriginalPath).ToList(),
-                Rules = RuleList.GetRules()
-            };
-
-            var result = _renameService.Preview(request);
+            var result = _renameService.Preview(CreateRequest());
 
             FileList.Update(result);
         }
@@ -81,6 +70,13 @@ public class MainWindowViewModel : ViewModelBase
             _isPreviewing = false;
         }
     }
+
+    private RenameRequest CreateRequest()
+        => new RenameRequest
+        {
+            FilePaths = FileList.GetIncludedPaths(),
+            Rules = RuleList.GetRules(),
+        };
     private async Task AddFile()
     {
         var files = await _fileDialogService.OpenFilesAsync();
