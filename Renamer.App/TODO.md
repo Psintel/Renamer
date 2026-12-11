@@ -96,6 +96,11 @@
       (`RuleDescriptionFormatter.Tests`) and for the schedule of the preview
       (`MainWindowViewModel.Tests`), but the coverage is thin — the notification loop between
       `PreviewFiles` and `FileListViewModel.Update` is still untested.
+      The commands of the main window are covered now: a headless test looks at every public
+      `ICommand` of `MainWindowViewModel` and checks that it is the command of a real button of
+      the window (`MainWindow.Tests`), and two more tests click the real buttons
+      (`ButtonAutomationPeer.Invoke` — the same path as a click of the mouse) and check the
+      result of the command.
 - [x] File management: folders, recursive adding, drag and drop.
       Done: the "Add Folder" button opens the folder picker (`IFileDialogService.OpenFolderAsync`),
       the folder is walked recursively by `FileEnumerator` (Application) through `IFileSystem`
