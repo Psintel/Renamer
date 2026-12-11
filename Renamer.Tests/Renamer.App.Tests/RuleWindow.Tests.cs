@@ -1,7 +1,13 @@
+using System.Linq;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Renamer.App.ViewModels.RuleViewModels;
 using Renamer.App.Views;
+using Renamer.App.Views.RuleEditors;
+using Renamer.Application.DTOs;
+using Renamer.Domain.Rules.RemoveRule;
 using Renamer.Domain.Rules.RemoveRule.Modes;
 
 namespace Renamer.Tests.Renamer.App.Tests;
@@ -16,12 +22,32 @@ public class RuleWindow_Tests
         _fixture = fixture;
     }
 
+    private static RuleDto CreateRemoveRule()
+    {
+        return new RuleDto
+        {
+            Options = new RemoveRuleOptions
+            {
+                ModeFrom = RemoveModeFrom.Position,
+                Position = 0,
+                ModeTo = RemoveModeTo.Count,
+                Count = 1
+            },
+            IsEnabled = true
+        };
+    }
+
     [Fact]
     public void TheApplyButton_IsBlocked_AndTheReasonIsShown()
     {
         _fixture.Run(() =>
         {
-            var window = new RuleWindow(new RemoveRuleEditorViewModel());
+            var viewModel = new RuleWindowViewModel([]);
+
+            // The rule without the text is not ready.
+            viewModel.AddRule("Insert");
+
+            var window = new RuleWindow(viewModel);
 
             window.Show();
 
@@ -41,19 +67,13 @@ public class RuleWindow_Tests
     }
 
     [Fact]
-    public void TheApplyButton_IsEnabled_WhenTheRuleIsReady()
+    public void TheApplyButton_IsEnabled_WhenEveryRuleIsReady()
     {
         _fixture.Run(() =>
         {
-            var editor = new RemoveRuleEditorViewModel
-            {
-                ModeFrom = RemoveModeFrom.Position,
-                ModeTo = RemoveModeTo.Count,
-                Position = 1,
-                Count = 2
-            };
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
 
-            var window = new RuleWindow(editor);
+            var window = new RuleWindow(viewModel);
 
             window.Show();
 
@@ -71,4 +91,68 @@ public class RuleWindow_Tests
         });
     }
 
+    [Fact]
+    public void ThePanelOfTheSelectedRule_IsShown()
+    {
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            var panels = window.GetVisualDescendants()
+                .OfType<RemoveRuleEditorView>()
+                .ToList();
+
+            Assert.Single(panels);
+        });
+    }
+
+    [Fact]
+    public void ThePanelOfTheKindOfTheSelectedRule_IsShown()
+    {
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([]);
+
+            viewModel.AddRule("Insert");
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Single(window.GetVisualDescendants().OfType<InsertRuleEditorView>());
+            Assert.Empty(window.GetVisualDescendants().OfType<RemoveRuleEditorView>());
+        });
+    }
+
+    [Fact]
+    public void TheListOfTheRules_ShowsEveryRule()
+    {
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+
+            viewModel.AddRule("Insert");
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            var list = window.GetVisualDescendants()
+                .OfType<ListBox>()
+                .FirstOrDefault();
+
+            Assert.NotNull(list);
+            Assert.Equal(2, list!.ItemsSource?.Cast<object>().Count());
+        });
+    }
 }

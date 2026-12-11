@@ -1,22 +1,12 @@
 using System.Collections.Generic;
-using Renamer.Domain.Rules;
 using Renamer.Domain.Rules.RemoveRule;
 using Renamer.Domain.Rules.RemoveRule.Modes;
 
-namespace Renamer.App.Services;
+namespace Renamer.App.Services.RuleDescriptions;
 
-public static class RuleDescriptionFormatter
+public static class RemoveRuleDescription
 {
-    public static string Format(IRuleOptions options)
-    {
-        return options switch
-        {
-            RemoveRuleOptions remove => FormatRemove(remove),
-            _ => string.Empty
-        };
-    }
-
-    private static string FormatRemove(RemoveRuleOptions options)
+    public static string Format(RemoveRuleOptions options)
     {
         var from = options.ModeFrom switch
         {

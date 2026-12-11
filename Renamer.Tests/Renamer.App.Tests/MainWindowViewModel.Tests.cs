@@ -50,7 +50,7 @@ public class MainWindowViewModel_Tests
     }
 
     [Fact]
-    public void AddingRule_PreviewsOnce()
+    public void SettingTheRules_PreviewsOnce()
     {
         var renameService = new Mock<IRenameService>();
 
@@ -67,7 +67,7 @@ public class MainWindowViewModel_Tests
             fileDialogService.Object,
             scheduler);
 
-        viewModel.AddRule(new RuleDto
+        viewModel.SetRules([new RuleDto
         {
             Options = new RemoveRuleOptions
             {
@@ -76,7 +76,7 @@ public class MainWindowViewModel_Tests
                 ModeTo = RemoveModeTo.Count,
                 Count = 1
             }
-        });
+        }]);
 
         scheduler.RunPending();
 
@@ -105,7 +105,7 @@ public class MainWindowViewModel_Tests
 
         viewModel.FileList.AddFiles(["/tmp/a.txt"]);
         viewModel.FileList.AddFiles(["/tmp/b.txt"]);
-        viewModel.AddRule(new RuleDto
+        viewModel.SetRules([new RuleDto
         {
             Options = new RemoveRuleOptions
             {
@@ -114,7 +114,7 @@ public class MainWindowViewModel_Tests
                 ModeTo = RemoveModeTo.Count,
                 Count = 1
             }
-        });
+        }]);
 
         renameService.Verify(
             x => x.Preview(It.IsAny<RenameRequest>()),
@@ -744,9 +744,6 @@ public class MainWindowViewModel_Tests
         Assert.False(viewModel.ExecuteCommand.CanExecute(null));
         Assert.False(viewModel.AddFileCommand.CanExecute(null));
         Assert.False(viewModel.RemoveFilesCommand.CanExecute(null));
-        Assert.False(viewModel.DeleteRuleCommand.CanExecute(null));
-        Assert.False(viewModel.MoveRuleUpCommand.CanExecute(null));
-        Assert.False(viewModel.MoveRuleDownCommand.CanExecute(null));
 
         gate.Set();
 

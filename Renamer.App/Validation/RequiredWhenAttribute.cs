@@ -1,5 +1,6 @@
 using System;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 
 namespace Renamer.App.Validation;
 
@@ -7,12 +8,12 @@ namespace Renamer.App.Validation;
 public sealed class RequiredWhenAttribute : ValidationAttribute
 {
     private readonly string _propertyName;
-    private readonly object? _value;
+    private readonly object?[] _values;
 
-    public RequiredWhenAttribute(string propertyName, object? value)
+    public RequiredWhenAttribute(string propertyName, params object?[] values)
     {
         _propertyName = propertyName;
-        _value = value;
+        _values = values;
 
         ErrorMessage = "{0} is required.";
     }
@@ -31,7 +32,9 @@ public sealed class RequiredWhenAttribute : ValidationAttribute
         if (property is null)
             return ValidationResult.Success;
 
-        if (!Equals(property.GetValue(instance), _value))
+        var current = property.GetValue(instance);
+
+        if (!_values.Any(x => Equals(x, current)))
             return ValidationResult.Success;
 
         var isEmpty = value switch

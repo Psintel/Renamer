@@ -7,7 +7,7 @@ namespace Renamer.Domain.Rules.RemoveRule;
 public class RemoveRule : RenameRuleBase
 {
     private readonly RemoveRuleOptions _options;
-    public override string Name { get; } = "Remove";
+    public override string Name => _options.Title;
 
     public RemoveRule(RemoveRuleOptions options)
     {
