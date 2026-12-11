@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Threading;
 using System.Windows.Input;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
@@ -35,7 +34,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheTableOfTheFiles_SelectsSeveralRows()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -60,7 +59,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheRemoveButton_RemovesTheSelectedRowsOnly()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -88,7 +87,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheRemoveButton_KeepsTheRowsThatAreNotSelected()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -112,7 +111,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheConflictedRow_IsHighlightedInTheTable()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, _) = CreateWindowWithPreview(new[]
             {
@@ -147,7 +146,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheFailedRow_IsHighlightedInTheTable()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, _) = CreateWindowWithPreview(new[]
             {
@@ -184,7 +183,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheThemeButton_SwitchesTheThemeOfTheApplication()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -205,7 +204,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheTableOfTheFiles_ShowsTheNameAndTheFolderOfEveryFile()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, _) = CreateWindow();
 
@@ -231,7 +230,7 @@ public class MainWindow_Tests
     [Fact]
     public void EveryCommandOfTheViewModel_IsBoundToARealButtonOfTheWindow()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -294,7 +293,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheRemoveButton_WhenItIsClicked_RemovesTheSelectedRows()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -317,7 +316,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheAddFilesButton_WhenItIsClicked_AddsTheChosenFiles()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var chosen = Path.GetFullPath("/photo/chosen.txt");
 
@@ -349,14 +348,6 @@ public class MainWindow_Tests
 
             Assert.Contains(viewModel.FileList.Files, x => x.OriginalPath == chosen);
         });
-    }
-
-    private void Run(Action action)
-    {
-        _fixture.Session
-            .Dispatch(action, CancellationToken.None)
-            .GetAwaiter()
-            .GetResult();
     }
 
     /// <summary>

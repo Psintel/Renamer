@@ -87,6 +87,15 @@
       The tests of the windows share one session of the headless Avalonia and run
       one after another: the state of Avalonia is global, two sessions that work at
       the same time corrupt it.
+- [x] The headless Avalonia creates the application inside every dispatch, and the creation
+      of the compositor can lose the race for the global dispatcher of Avalonia: the thread of
+      the render loop of the previous application takes the dispatcher first, and the new
+      compositor is built on the dispatcher of another thread ("The calling thread cannot
+      access this object because a different thread owns it"). A test of the window fails at
+      random.
+      Done: the action of the test has not run yet when this happens, so the fixture repeats
+      the dispatch (`HeadlessAvaloniaFixture.Run`). Every dispatch of the tests of the windows
+      goes through the fixture now.
 
 ## The paths of the files
 - [x] The duplicate of a path is looked for with the default comparer, so on

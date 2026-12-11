@@ -1,5 +1,3 @@
-using System;
-using System.Threading;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using Renamer.App.ViewModels.RuleViewModels;
@@ -21,7 +19,7 @@ public class RuleWindow_Tests
     [Fact]
     public void TheApplyButton_IsBlocked_AndTheReasonIsShown()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var window = new RuleWindow(new RemoveRuleEditorViewModel());
 
@@ -45,7 +43,7 @@ public class RuleWindow_Tests
     [Fact]
     public void TheApplyButton_IsEnabled_WhenTheRuleIsReady()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var editor = new RemoveRuleEditorViewModel
             {
@@ -73,11 +71,4 @@ public class RuleWindow_Tests
         });
     }
 
-    private void Run(Action action)
-    {
-        _fixture.Session
-            .Dispatch(action, CancellationToken.None)
-            .GetAwaiter()
-            .GetResult();
-    }
 }
