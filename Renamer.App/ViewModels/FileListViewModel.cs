@@ -254,9 +254,12 @@ public class FileListViewModel : ViewModelBase, IDisposable
     {
         Comparison<FileRowViewModel>? ascending = SortState.Column switch
         {
-            SortColumns.OriginalPath => (a, b) =>
-                PathComparison.Comparer.Compare(a.OriginalPath, b.OriginalPath),
-            SortColumns.NewPath => (a, b) => PathComparison.Comparer.Compare(a.NewPath, b.NewPath),
+            SortColumns.Name => (a, b) =>
+                PathComparison.Comparer.Compare(a.OriginalName, b.OriginalName),
+            SortColumns.NewName => (a, b) =>
+                PathComparison.Comparer.Compare(a.NewName, b.NewName),
+            SortColumns.Folder => (a, b) =>
+                PathComparison.Comparer.Compare(a.Directory, b.Directory),
             SortColumns.RowStatus => (a, b) => a.RowStatus.CompareTo(b.RowStatus),
             SortColumns.ErrorDescription => (a, b) =>
                 CompareNullsLast(a.ErrorDescription, b.ErrorDescription),

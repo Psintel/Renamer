@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Renamer.App.Views.RuleEditors.RemoveRuleEditorView"
+             xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
+             xmlns:views="using:Renamer.App.Views.RuleEditors"
+             x:DataType="vm:RemoveRuleEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="16">
+
+            <!-- Откуда удалять -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Start"
+                           FontWeight="SemiBold" />
+
+                <Grid ColumnDefinitions="Auto,*"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="6">
+
+                    <RadioButton
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Content="Position"
+                        GroupName="StartMode"
+                        IsChecked="{Binding FromPosition}"/>
+
+                    <NumericUpDown
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Increment="1"
+                        Maximum="999"
+                        Minimum="1"
+                        ParsingNumberStyle="Integer"
+                        FormatString="0"
+                        ClipValueToMinMax="True"
+                        IsEnabled="{Binding FromPosition}"
+                        Value="{Binding Position}"/>
+
+                    <RadioButton
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Content="Separator"
+                        GroupName="StartMode"
+                        IsChecked="{Binding FromSeparator}"/>
+
+                    <TextBox
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        IsEnabled="{Binding FromSeparator}"
+                        Text="{Binding Separator}"
+                        PlaceholderText="Separator"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Сколько / до какого места -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="End"
+                           FontWeight="SemiBold" />
+
+                <Grid ColumnDefinitions="Auto,*"
+                      RowDefinitions="Auto,Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="6">
+
+                    <RadioButton
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Content="Count"
+                        GroupName="EndMode"
+                        IsChecked="{Binding ToCount}"/>
+
+                    <NumericUpDown
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Increment="1"
+                        Maximum="999"
+                        Minimum="1"
+                        ParsingNumberStyle="Integer"
+                        FormatString="0"
+                        ClipValueToMinMax="True"
+                        IsEnabled="{Binding ToCount}"
+                        Value="{Binding Count}"/>
+
+                    <RadioButton
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Content="Separator to"
+                        GroupName="EndMode"
+                        IsChecked="{Binding ToSeparator}"/>
+
+                    <TextBox
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        IsEnabled="{Binding ToSeparator}"
+                        Text="{Binding SeparatorTo}"
+                        PlaceholderText="Separator"/>
+
+                    <RadioButton
+                        Grid.Row="2"
+                        Grid.Column="0"
+                        Content="To the end"
+                        GroupName="EndMode"
+                        IsChecked="{Binding ToTheEnd}"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Дополнительные параметры -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Options"
+                           FontWeight="SemiBold" />
+
+                <views:SkipExtensionView />
+
+                <CheckBox IsChecked="{Binding ReverseCounter}"
+                          Content="Reverse counter"/>
+
+                <CheckBox IsChecked="{Binding DontRemoveSeparators}"
+                          Content="Don't remove separators"/>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -87,6 +87,15 @@
       The tests of the windows share one session of the headless Avalonia and run
       one after another: the state of Avalonia is global, two sessions that work at
       the same time corrupt it.
+- [x] The headless Avalonia creates the application inside every dispatch, and the creation
+      of the compositor can lose the race for the global dispatcher of Avalonia: the thread of
+      the render loop of the previous application takes the dispatcher first, and the new
+      compositor is built on the dispatcher of another thread ("The calling thread cannot
+      access this object because a different thread owns it"). A test of the window fails at
+      random.
+      Done: the action of the test has not run yet when this happens, so the fixture repeats
+      the dispatch (`HeadlessAvaloniaFixture.Run`). Every dispatch of the tests of the windows
+      goes through the fixture now.
 
 ## The paths of the files
 - [x] The duplicate of a path is looked for with the default comparer, so on
@@ -94,6 +103,21 @@
       Done: the list compares the paths with `PathComparison.Comparer`, which ignores
       the case on Windows and does not on the other systems — the same rule as the
       conflicts use.
+- [x] The table of the files shows the whole path in two columns ("Original path" and
+      "New path"), but the rules change only the name: the folder is the same in both
+      columns and takes the place of the name that is read.
+      Done: the columns are "Name", "New name" and "Folder". The name is the part the
+      rules change, the folder tells the files of different folders apart (the identity
+      of a row and the conflicts are counted by the whole path), the whole path is in the
+      tooltip of the cell. The folder is cut to its last two parts (`DirectoryTailConverter`):
+      the head of the path is the same for every file of the list. The sorting follows the
+      columns — by the name, by the new name and by the folder.
+- [x] The size, the date of the change and the extension of the file are not columns.
+      No rule reads them, the model does not have them (`IFileSystem` cannot even read
+      the size), and they would take the width of the name — the only column that is
+      really read. The extension is a part of the name (the rule works with the name
+      with or without it). A filter by the extension, if it is ever needed, is a filter
+      and not a column.
 
 ## Preview performance
 - [x] Preview is synchronous and runs on every checkbox tick / file add —
@@ -125,3 +149,54 @@
       one by one, because the old `*.sln` is ignored.
       Done: `Renamer.slnx` lists the five projects, and the CI restores and
       builds the solution.
+
+## The rules of the rename
+- [x] The window of one rule (it could only add a `Remove`) becomes the window of
+      all the rules: the list of the rules on the left, the settings of the selected
+      rule on the right.
+      Done: `RuleWindow` shows the list (`RuleWindowViewModel.Rules`) and the panel
+      of the selected rule. The rules of the rename live in that window, the main
+      window opens it with the button "Rules…" and takes the rules back when the
+      window is closed with Apply (the window works with its own copy of the
+      settings, so Cancel changes nothing).
+- [x] The kinds of the rules were known through `switch` by the type of the
+      settings: the factory of the rules, the description of a rule, the row of the
+      list and the window of the rule all grew with every new kind of the rule.
+      Done: the settings of a rule know their rule (`IRuleOptions.CreateRule`), the
+      kind of a rule is one object (`IRuleKind`) that knows the settings, the editor
+      and the description of a rule, and the list of the kinds (`RuleKinds`) is the
+      one place that knows every kind. The window of the rules knows only the
+      contract of the editor (`IRuleEditorViewModel`) and chooses the panel of the
+      settings by the kind of the selected rule.
+- [x] The `Remove` moves into the window of the rules without a change of its
+      behaviour.
+      Done: the rule and its settings are the same, the panel of its settings is
+      the same form as before. The position is still counted from zero by the rule
+      and shown from one by the editor.
+- [x] The `Insert`: what to insert, where to insert (a position that can be
+      counted from the end, after a separator, before a separator), the separator
+      is a string and not a single character, and the option to leave the
+      extension alone.
+      Done: `InsertRule` and `InsertRuleOptions`. The position is counted from the
+      chosen edge of the name: the first position is the edge itself (from the
+      start it is before the first character, from the end it is after the last
+      character). The extension is a part of the name, unless the option says
+      otherwise.
+- [x] The `Replace`: what to search for and what to replace it with, the
+      occurrence (all, the first, the last), the case of the letters, the whole
+      word only, and the option to leave the extension alone.
+      Done: `ReplaceRule` and `ReplaceRuleOptions`. The case is compared with
+      `StringComparison.Ordinal` (or `OrdinalIgnoreCase`): the comparison of the
+      letters is the same on every system, it does not depend on the language of
+      the system.
+- [ ] The rules of the next packages: the case (`Case`), the cleanup (the
+      diacritics, the emojis, the extra spaces), the numbering and the date. They
+      are not in this package: the kinds of the rules are ready for them, every
+      new kind is one file with the rule, one file with the settings, one editor
+      and one panel.
+- [ ] "Make a copy" is not a rule: it is an operation on the file and not only on
+      its name. It needs a product decision (where the copy goes, what happens to
+      the original) before it becomes a part of the pipeline.
+- [ ] The random string inside the `Insert` and the copy are not confirmed by the
+      user: the placement of the random string and the place of the copy in the
+      pipeline are still open.

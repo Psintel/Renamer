@@ -4,6 +4,7 @@ public enum RuleErrorCode
 {
     InvalidRange,
     InvalidSeparator,
+    InvalidSearch,
     EmptyResult,
     Skipped
 }

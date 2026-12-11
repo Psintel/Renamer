@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Renamer.App.Views.RuleEditors.InsertRuleEditorView"
+             xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
+             xmlns:views="using:Renamer.App.Views.RuleEditors"
+             x:DataType="vm:InsertRuleEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="16">
+
+            <!-- Что вставить -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Text to insert"
+                           FontWeight="SemiBold" />
+
+                <TextBox Text="{Binding Text}"
+                         PlaceholderText="Text to insert"/>
+            </StackPanel>
+
+            <!-- Куда вставить -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Where"
+                           FontWeight="SemiBold" />
+
+                <Grid ColumnDefinitions="Auto,*"
+                      RowDefinitions="Auto,Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="6">
+
+                    <RadioButton
+                        Grid.Row="0"
+                        Grid.Column="0"
+                        Content="Position"
+                        GroupName="InsertMode"
+                        IsChecked="{Binding AtPosition}"/>
+
+                    <NumericUpDown
+                        Grid.Row="0"
+                        Grid.Column="1"
+                        Increment="1"
+                        Maximum="999"
+                        Minimum="1"
+                        ParsingNumberStyle="Integer"
+                        FormatString="0"
+                        ClipValueToMinMax="True"
+                        IsEnabled="{Binding AtPosition}"
+                        Value="{Binding Position}"/>
+
+                    <RadioButton
+                        Grid.Row="1"
+                        Grid.Column="0"
+                        Content="After"
+                        GroupName="InsertMode"
+                        IsChecked="{Binding AfterSeparator}"/>
+
+                    <TextBox
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        IsEnabled="{Binding AfterSeparator}"
+                        Text="{Binding Separator}"
+                        PlaceholderText="Separator"/>
+
+                    <RadioButton
+                        Grid.Row="2"
+                        Grid.Column="0"
+                        Content="Before"
+                        GroupName="InsertMode"
+                        IsChecked="{Binding BeforeSeparator}"/>
+
+                    <TextBox
+                        Grid.Row="2"
+                        Grid.Column="1"
+                        IsEnabled="{Binding BeforeSeparator}"
+                        Text="{Binding Separator}"
+                        PlaceholderText="Separator"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Откуда считать позицию -->
+            <StackPanel Spacing="6"
+                        IsVisible="{Binding AtPosition}">
+                <TextBlock Text="Count the position from"
+                           FontWeight="SemiBold" />
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="16">
+                    <RadioButton Content="The start"
+                                GroupName="InsertDirection"
+                                IsChecked="{Binding FromStart}"/>
+
+                    <RadioButton Content="The end"
+                                GroupName="InsertDirection"
+                                IsChecked="{Binding FromEnd}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Дополнительные параметры -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Options"
+                           FontWeight="SemiBold" />
+
+                <views:SkipExtensionView />
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

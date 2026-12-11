@@ -1,9 +1,14 @@
-using System;
-using System.Threading;
+using System.Linq;
 using Avalonia.Controls;
+using Avalonia;
+using Avalonia.Headless;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using Renamer.App.ViewModels.RuleViewModels;
 using Renamer.App.Views;
+using Renamer.App.Views.RuleEditors;
+using Renamer.Application.DTOs;
+using Renamer.Domain.Rules.RemoveRule;
 using Renamer.Domain.Rules.RemoveRule.Modes;
 
 namespace Renamer.Tests.Renamer.App.Tests;
@@ -18,12 +23,32 @@ public class RuleWindow_Tests
         _fixture = fixture;
     }
 
+    private static RuleDto CreateRemoveRule()
+    {
+        return new RuleDto
+        {
+            Options = new RemoveRuleOptions
+            {
+                ModeFrom = RemoveModeFrom.Position,
+                Position = 0,
+                ModeTo = RemoveModeTo.Count,
+                Count = 1
+            },
+            IsEnabled = true
+        };
+    }
+
     [Fact]
     public void TheApplyButton_IsBlocked_AndTheReasonIsShown()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
-            var window = new RuleWindow(new RemoveRuleEditorViewModel());
+            var viewModel = new RuleWindowViewModel([]);
+
+            // The rule without the text is not ready.
+            viewModel.AddRule("Insert");
+
+            var window = new RuleWindow(viewModel);
 
             window.Show();
 
@@ -43,19 +68,13 @@ public class RuleWindow_Tests
     }
 
     [Fact]
-    public void TheApplyButton_IsEnabled_WhenTheRuleIsReady()
+    public void TheApplyButton_IsEnabled_WhenEveryRuleIsReady()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
-            var editor = new RemoveRuleEditorViewModel
-            {
-                ModeFrom = RemoveModeFrom.Position,
-                ModeTo = RemoveModeTo.Count,
-                Position = 1,
-                Count = 2
-            };
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
 
-            var window = new RuleWindow(editor);
+            var window = new RuleWindow(viewModel);
 
             window.Show();
 
@@ -73,11 +92,145 @@ public class RuleWindow_Tests
         });
     }
 
-    private void Run(Action action)
+    [Fact]
+    public void ThePanelOfTheSelectedRule_IsShown()
     {
-        _fixture.Session
-            .Dispatch(action, CancellationToken.None)
-            .GetAwaiter()
-            .GetResult();
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            var panels = window.GetVisualDescendants()
+                .OfType<RemoveRuleEditorView>()
+                .ToList();
+
+            Assert.Single(panels);
+        });
+    }
+
+    [Fact]
+    public void ThePanelOfTheKindOfTheSelectedRule_IsShown()
+    {
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([]);
+
+            viewModel.AddRule("Insert");
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.Single(window.GetVisualDescendants().OfType<InsertRuleEditorView>());
+            Assert.Empty(window.GetVisualDescendants().OfType<RemoveRuleEditorView>());
+        });
+    }
+
+    [Fact]
+    public void TheListOfTheRules_ShowsEveryRule()
+    {
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+
+            viewModel.AddRule("Insert");
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            var list = window.GetVisualDescendants()
+                .OfType<ListBox>()
+                .FirstOrDefault();
+
+            Assert.NotNull(list);
+            Assert.Equal(2, list!.ItemsSource?.Cast<object>().Count());
+        });
+    }
+
+    [Fact]
+    public void TheListIsOnTheLeft_AndTheSettingsAreOnTheRight()
+    {
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            var list = window.GetVisualDescendants()
+                .OfType<ListBox>()
+                .First();
+
+            var panel = window.GetVisualDescendants()
+                .OfType<RemoveRuleEditorView>()
+                .First();
+
+            Assert.True(list.Bounds.Width > 0);
+            Assert.True(panel.Bounds.Width > 0);
+
+            // The right edge of the list is on the left of the settings.
+            var rightEdge = list.TranslatePoint(
+                new Point(list.Bounds.Width, 0),
+                panel);
+
+            Assert.NotNull(rightEdge);
+            Assert.True(rightEdge!.Value.X <= 0);
+        });
+    }
+
+    [Fact]
+    public void TheSharedPanelOfTheExtension_IsBoundToTheSettingsOfTheRule()
+    {
+        _fixture.Run(() =>
+        {
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+
+            var window = new RuleWindow(viewModel);
+
+            window.Show();
+
+            Dispatcher.UIThread.RunJobs();
+
+            var panel = window.GetVisualDescendants()
+                .OfType<SkipExtensionView>()
+                .FirstOrDefault();
+
+            Assert.NotNull(panel);
+
+            var checkBox = panel!
+                .GetVisualDescendants()
+                .OfType<CheckBox>()
+                .FirstOrDefault();
+
+            Assert.NotNull(checkBox);
+
+            var editor = (RemoveRuleEditorViewModel)viewModel.Editor!;
+
+            editor.SkipExtension = true;
+
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.True(checkBox!.IsChecked);
+
+            // The panel works in both directions: the click of the user changes the rule.
+            checkBox.IsChecked = false;
+
+            Dispatcher.UIThread.RunJobs();
+
+            Assert.False(editor.SkipExtension);
+        });
     }
 }

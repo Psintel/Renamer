@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Renamer.App.Views.RuleEditors.ReplaceRuleEditorView"
+             xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
+             xmlns:views="using:Renamer.App.Views.RuleEditors"
+             x:DataType="vm:ReplaceRuleEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="16">
+
+            <!-- Что найти и чем заменить -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Replace"
+                           FontWeight="SemiBold" />
+
+                <Grid ColumnDefinitions="Auto,*"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="6">
+
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="0"
+                               Text="Find"
+                               VerticalAlignment="Center"/>
+
+                    <TextBox Grid.Row="0"
+                             Grid.Column="1"
+                             Text="{Binding Find}"
+                             PlaceholderText="Text to search for"/>
+
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="0"
+                               Text="With"
+                               VerticalAlignment="Center"/>
+
+                    <TextBox Grid.Row="1"
+                             Grid.Column="1"
+                             Text="{Binding Replace}"
+                             PlaceholderText="Text to replace with"/>
+                </Grid>
+            </StackPanel>
+
+            <!-- Сколько совпадений заменить -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Occurrence"
+                           FontWeight="SemiBold" />
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="16">
+                    <RadioButton Content="All"
+                                GroupName="Occurrence"
+                                IsChecked="{Binding ReplaceAll}"/>
+
+                    <RadioButton Content="The first"
+                                GroupName="Occurrence"
+                                IsChecked="{Binding ReplaceFirst}"/>
+
+                    <RadioButton Content="The last"
+                                GroupName="Occurrence"
+                                IsChecked="{Binding ReplaceLast}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Дополнительные параметры -->
+            <StackPanel Spacing="6">
+                <TextBlock Text="Options"
+                           FontWeight="SemiBold" />
+
+                <CheckBox IsChecked="{Binding MatchCase}"
+                          Content="Match the case"/>
+
+                <CheckBox IsChecked="{Binding WholeWord}"
+                          Content="Whole word only"/>
+
+                <views:SkipExtensionView />
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

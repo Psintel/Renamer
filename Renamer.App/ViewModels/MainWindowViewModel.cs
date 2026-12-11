@@ -29,23 +29,21 @@ public class MainWindowViewModel : ViewModelBase
     private bool _isPreviewing;
 
     public FileListViewModel FileList { get; } = new();
-    public RuleListViewModel RuleList { get; } = new();
+
+    /// <summary>
+    /// The rules of the rename. The window of the rules is their only editor.
+    /// </summary>
+    private readonly List<RuleDto> _rules = new();
 
     public ICommand AddFileCommand => _addFileCommand;
     public ICommand AddFolderCommand => _addFolderCommand;
     public ICommand RemoveFilesCommand => _removeFilesCommand;
-    public ICommand MoveRuleUpCommand => _moveRuleUpCommand;
-    public ICommand MoveRuleDownCommand => _moveRuleDownCommand;
-    public ICommand DeleteRuleCommand => _deleteRuleCommand;
     public ICommand ExecuteCommand => _executeCommand;
     public ICommand ToggleThemeCommand { get; }
 
     private readonly RelayCommandAsync _addFileCommand;
     private readonly RelayCommandAsync _addFolderCommand;
     private readonly RelayCommand _removeFilesCommand;
-    private readonly RelayCommand _moveRuleUpCommand;
-    private readonly RelayCommand _moveRuleDownCommand;
-    private readonly RelayCommand _deleteRuleCommand;
     private readonly RelayCommandAsync _executeCommand;
 
     private bool _isBusy;
@@ -107,13 +105,9 @@ public class MainWindowViewModel : ViewModelBase
         _addFileCommand = new RelayCommandAsync(AddFile, _errorNotifier, () => !IsBusy);
         _addFolderCommand = new RelayCommandAsync(AddFolder, _errorNotifier, () => !IsBusy);
         _removeFilesCommand = new RelayCommand(RemoveFiles, () => !IsBusy);
-        _moveRuleUpCommand = new RelayCommand(MoveRuleUp, () => !IsBusy);
-        _moveRuleDownCommand = new RelayCommand(MoveRuleDown, () => !IsBusy);
-        _deleteRuleCommand = new RelayCommand(DeleteRule, () => !IsBusy);
         _executeCommand = new RelayCommandAsync(ExecuteRename, _errorNotifier, () => !IsBusy);
         ToggleThemeCommand = new RelayCommand(ToggleTheme);
 
-        RuleList.RulesChanged += (_,_) => PreviewFiles();
         FileList.FilesChanged += (_,_) => PreviewFiles();
 
         _errorNotifier.ErrorNotified += (_, notification) =>
@@ -148,9 +142,6 @@ public class MainWindowViewModel : ViewModelBase
         _addFileCommand.RaiseCanExecuteChanged();
         _addFolderCommand.RaiseCanExecuteChanged();
         _removeFilesCommand.RaiseCanExecuteChanged();
-        _moveRuleUpCommand.RaiseCanExecuteChanged();
-        _moveRuleDownCommand.RaiseCanExecuteChanged();
-        _deleteRuleCommand.RaiseCanExecuteChanged();
         _executeCommand.RaiseCanExecuteChanged();
     }
 
@@ -188,7 +179,7 @@ public class MainWindowViewModel : ViewModelBase
             FilePaths = FileList.GetIncludedPaths()
                 .Where(x => excluded is null || !excluded.Contains(x))
                 .ToList(),
-            Rules = RuleList.GetRules(),
+            Rules = GetRules(),
         };
 
     private async Task ExecuteRename()
@@ -302,38 +293,51 @@ public class MainWindowViewModel : ViewModelBase
         IsDarkTheme = !isDark;
     }
     
-    public void AddRule(RuleDto ruleDto)
+    /// <summary>
+    /// The rules of the rename for the pipeline.
+    /// </summary>
+    public IReadOnlyList<RuleDto> GetRules()
     {
-        RuleList.Add(ruleDto);
+        return _rules
+            .Select(x => new RuleDto
+            {
+                Options = x.Options.Copy(),
+                IsEnabled = x.IsEnabled
+            })
+            .ToList();
     }
 
-    private void MoveRuleUp()
+    /// <summary>
+    /// Replaces the rules of the rename with the rules of the window of the rules.
+    /// </summary>
+    public void SetRules(IEnumerable<RuleDto> rules)
     {
-        var rule = RuleList.SelectedRule;
+        _rules.Clear();
 
-        if (rule is null)
-            return;
+        _rules.AddRange(rules);
 
-        RuleList.MoveUp(rule);
-    }
-    private void MoveRuleDown()
-    {
-        var rule = RuleList.SelectedRule;
+        OnPropertyChanged(nameof(RulesSummary));
 
-        if (rule is null)
-            return;
-
-        RuleList.MoveDown(rule);
+        PreviewFiles();
     }
 
-    private void DeleteRule()
+    /// <summary>
+    /// How many rules of the rename work: the summary is shown next to the button of
+    /// the window of the rules.
+    /// </summary>
+    public string RulesSummary
     {
-        RuleList.DeleteSelected();
-    }
+        get
+        {
+            if (_rules.Count == 0)
+                return "No rules";
 
-    public void UpdateRule(RuleRowViewModel row, RuleDto rule)
-    {
-        RuleList.UpdateRule(row, rule);
+            var enabled = _rules.Count(x => x.IsEnabled);
+
+            return enabled == _rules.Count
+                ? $"{enabled} rules"
+                : $"{enabled} of {_rules.Count} rules";
+        }
     }
 
     private sealed class NoDialogService : IDialogService

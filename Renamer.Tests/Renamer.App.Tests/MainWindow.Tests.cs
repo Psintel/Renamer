@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
-using System.Threading;
 using System.Windows.Input;
 using Avalonia.Automation.Peers;
 using Avalonia.Controls;
@@ -35,7 +34,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheTableOfTheFiles_SelectsSeveralRows()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -60,7 +59,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheRemoveButton_RemovesTheSelectedRowsOnly()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -88,7 +87,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheRemoveButton_KeepsTheRowsThatAreNotSelected()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -112,7 +111,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheConflictedRow_IsHighlightedInTheTable()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, _) = CreateWindowWithPreview(new[]
             {
@@ -138,15 +137,16 @@ public class MainWindow_Tests
                 .Select(x => x.Text)
                 .ToList();
 
-            Assert.Contains(Path.GetFullPath("/photo/a.txt"), marks);
-            Assert.DoesNotContain(Path.GetFullPath("/photo/b.txt"), marks);
+            // The cell of the row shows the name of the file, not the whole path.
+            Assert.Contains("a.txt", marks);
+            Assert.DoesNotContain("b.txt", marks);
         });
     }
 
     [Fact]
     public void TheFailedRow_IsHighlightedInTheTable()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, _) = CreateWindowWithPreview(new[]
             {
@@ -174,15 +174,16 @@ public class MainWindow_Tests
                 .Select(x => x.Text)
                 .ToList();
 
-            Assert.Contains(Path.GetFullPath("/photo/a.txt"), marks);
-            Assert.DoesNotContain(Path.GetFullPath("/photo/b.txt"), marks);
+            // The cell of the row shows the name of the file, not the whole path.
+            Assert.Contains("a.txt", marks);
+            Assert.DoesNotContain("b.txt", marks);
         });
     }
 
     [Fact]
     public void TheThemeButton_SwitchesTheThemeOfTheApplication()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -201,9 +202,35 @@ public class MainWindow_Tests
     }
 
     [Fact]
+    public void TheTableOfTheFiles_ShowsTheNameAndTheFolderOfEveryFile()
+    {
+        _fixture.Run(() =>
+        {
+            var (window, _) = CreateWindow();
+
+            var path = Path.GetFullPath("/photo/b.txt");
+            var name = Path.GetFileName(path);
+            var folder = Path.GetDirectoryName(path)!;
+
+            var texts = window.GetVisualDescendants()
+                .OfType<TextBlock>()
+                .Select(x => x.Text)
+                .OfType<string>()
+                .ToList();
+
+            // The name of the file and its folder are in the table, the whole path is not:
+            // the path never changes, the name is the only part the rules work with.
+            Assert.Contains(name, texts);
+            Assert.Contains(folder, texts);
+
+            Assert.DoesNotContain(texts, x => x.Contains(path));
+        });
+    }
+
+    [Fact]
     public void EveryCommandOfTheViewModel_IsBoundToARealButtonOfTheWindow()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -216,10 +243,7 @@ public class MainWindow_Tests
                 {
                     "AddFileCommand",
                     "AddFolderCommand",
-                    "DeleteRuleCommand",
                     "ExecuteCommand",
-                    "MoveRuleDownCommand",
-                    "MoveRuleUpCommand",
                     "RemoveFilesCommand",
                     "ToggleThemeCommand"
                 },
@@ -266,7 +290,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheRemoveButton_WhenItIsClicked_RemovesTheSelectedRows()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var (window, viewModel) = CreateWindow();
 
@@ -289,7 +313,7 @@ public class MainWindow_Tests
     [Fact]
     public void TheAddFilesButton_WhenItIsClicked_AddsTheChosenFiles()
     {
-        Run(() =>
+        _fixture.Run(() =>
         {
             var chosen = Path.GetFullPath("/photo/chosen.txt");
 
@@ -323,14 +347,6 @@ public class MainWindow_Tests
         });
     }
 
-    private void Run(Action action)
-    {
-        _fixture.Session
-            .Dispatch(action, CancellationToken.None)
-            .GetAwaiter()
-            .GetResult();
-    }
-
     /// <summary>
     /// The commands of the view model and the titles of the buttons that carry them.
     /// The theme button is not in the list: its title is the name of the theme.
@@ -340,10 +356,7 @@ public class MainWindow_Tests
         ["AddFileCommand"] = "Add Files",
         ["AddFolderCommand"] = "Add Folder",
         ["RemoveFilesCommand"] = "Remove File",
-        ["ExecuteCommand"] = "Rename",
-        ["DeleteRuleCommand"] = "Delete",
-        ["MoveRuleUpCommand"] = "Up",
-        ["MoveRuleDownCommand"] = "Down"
+        ["ExecuteCommand"] = "Rename"
     };
 
     /// <summary>

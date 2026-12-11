@@ -6,10 +6,13 @@ namespace Renamer.Tests.Renamer.App.Tests.RuleViewModels;
 
 public class RemoveRuleEditorViewModel_Tests
 {
+    private static RemoveRuleEditorViewModel CreateEditor()
+        => new(new RemoveRuleOptions());
+
     [Fact]
     public void NewRule_HasErrors_BecausePositionAndCountAreMissing()
     {
-        var viewModel = new RemoveRuleEditorViewModel();
+        var viewModel = CreateEditor();
 
         Assert.True(viewModel.HasErrors);
 
@@ -25,13 +28,12 @@ public class RemoveRuleEditorViewModel_Tests
     [Fact]
     public void PositionMode_RequiresPositionOnly()
     {
-        var viewModel = new RemoveRuleEditorViewModel
-        {
-            ModeFrom = RemoveModeFrom.Position,
-            ModeTo = RemoveModeTo.Count,
-            Position = 1,
-            Count = 2
-        };
+        var viewModel = CreateEditor();
+
+        viewModel.ModeFrom = RemoveModeFrom.Position;
+        viewModel.ModeTo = RemoveModeTo.Count;
+        viewModel.Position = 1;
+        viewModel.Count = 2;
 
         Assert.False(viewModel.HasErrors);
     }
@@ -39,11 +41,10 @@ public class RemoveRuleEditorViewModel_Tests
     [Fact]
     public void SeparatorMode_RequiresSeparatorAndNotPosition()
     {
-        var viewModel = new RemoveRuleEditorViewModel
-        {
-            ModeFrom = RemoveModeFrom.Separator,
-            ModeTo = RemoveModeTo.ToTheEnd
-        };
+        var viewModel = CreateEditor();
+
+        viewModel.ModeFrom = RemoveModeFrom.Separator;
+        viewModel.ModeTo = RemoveModeTo.ToTheEnd;
 
         Assert.True(viewModel.HasErrors);
 
@@ -61,12 +62,11 @@ public class RemoveRuleEditorViewModel_Tests
     [Fact]
     public void SeparatorEndMode_RequiresSeparatorTo()
     {
-        var viewModel = new RemoveRuleEditorViewModel
-        {
-            ModeFrom = RemoveModeFrom.Position,
-            ModeTo = RemoveModeTo.Separator,
-            Position = 1
-        };
+        var viewModel = CreateEditor();
+
+        viewModel.ModeFrom = RemoveModeFrom.Position;
+        viewModel.ModeTo = RemoveModeTo.Separator;
+        viewModel.Position = 1;
 
         Assert.True(viewModel.HasErrors);
 
@@ -82,13 +82,12 @@ public class RemoveRuleEditorViewModel_Tests
     [Fact]
     public void ChangingTheMode_ValidatesTheInputsAgain()
     {
-        var viewModel = new RemoveRuleEditorViewModel
-        {
-            ModeFrom = RemoveModeFrom.Position,
-            ModeTo = RemoveModeTo.Count,
-            Position = 1,
-            Count = 2
-        };
+        var viewModel = CreateEditor();
+
+        viewModel.ModeFrom = RemoveModeFrom.Position;
+        viewModel.ModeTo = RemoveModeTo.Count;
+        viewModel.Position = 1;
+        viewModel.Count = 2;
 
         Assert.False(viewModel.HasErrors);
 
@@ -123,9 +122,11 @@ public class RemoveRuleEditorViewModel_Tests
     }
 
     [Fact]
-    public void CreateRuleDto_ConvertsPositionToZeroBased()
+    public void TheSettings_AreChangedByTheEditor()
     {
-        var viewModel = new RemoveRuleEditorViewModel
+        var options = new RemoveRuleOptions();
+
+        var viewModel = new RemoveRuleEditorViewModel(options)
         {
             ModeFrom = RemoveModeFrom.Position,
             ModeTo = RemoveModeTo.Count,
@@ -133,23 +134,22 @@ public class RemoveRuleEditorViewModel_Tests
             Count = 2
         };
 
-        var options = Assert.IsType<RemoveRuleOptions>(viewModel.CreateRuleDto().Options);
-
+        // The position is counted from zero by the rule.
         Assert.Equal(4, options.Position);
         Assert.Equal(2, options.Count);
     }
 
     [Fact]
-    public void CreateRuleDto_KeepsPositionEmpty_WhenItIsNotUsed()
+    public void ThePositionThatIsNotUsed_StaysEmpty()
     {
-        var viewModel = new RemoveRuleEditorViewModel
+        var options = new RemoveRuleOptions();
+
+        var viewModel = new RemoveRuleEditorViewModel(options)
         {
             ModeFrom = RemoveModeFrom.Separator,
             ModeTo = RemoveModeTo.ToTheEnd,
             Separator = "["
         };
-
-        var options = Assert.IsType<RemoveRuleOptions>(viewModel.CreateRuleDto().Options);
 
         Assert.Null(options.Position);
         Assert.Null(options.Count);
@@ -158,7 +158,7 @@ public class RemoveRuleEditorViewModel_Tests
     [Fact]
     public void TheReason_ExplainsWhyApplyIsBlocked()
     {
-        var viewModel = new RemoveRuleEditorViewModel();
+        var viewModel = CreateEditor();
 
         Assert.True(viewModel.HasErrors);
 
@@ -170,13 +170,12 @@ public class RemoveRuleEditorViewModel_Tests
     [Fact]
     public void TheReason_IsEmpty_WhenTheRuleIsReady()
     {
-        var viewModel = new RemoveRuleEditorViewModel
-        {
-            ModeFrom = RemoveModeFrom.Position,
-            ModeTo = RemoveModeTo.Count,
-            Position = 1,
-            Count = 2
-        };
+        var viewModel = CreateEditor();
+
+        viewModel.ModeFrom = RemoveModeFrom.Position;
+        viewModel.ModeTo = RemoveModeTo.Count;
+        viewModel.Position = 1;
+        viewModel.Count = 2;
 
         Assert.False(viewModel.HasErrors);
         Assert.Equal(string.Empty, viewModel.ApplyBlockReason);
@@ -185,13 +184,12 @@ public class RemoveRuleEditorViewModel_Tests
     [Fact]
     public void TheReason_ChangesWithTheInput()
     {
-        var viewModel = new RemoveRuleEditorViewModel
-        {
-            ModeFrom = RemoveModeFrom.Position,
-            ModeTo = RemoveModeTo.Count,
-            Position = 1,
-            Count = 2
-        };
+        var viewModel = CreateEditor();
+
+        viewModel.ModeFrom = RemoveModeFrom.Position;
+        viewModel.ModeTo = RemoveModeTo.Count;
+        viewModel.Position = 1;
+        viewModel.Count = 2;
 
         Assert.Equal(string.Empty, viewModel.ApplyBlockReason);
 
@@ -207,15 +205,34 @@ public class RemoveRuleEditorViewModel_Tests
     [Fact]
     public void TheReason_NamesTheFieldOfTheMode()
     {
-        var viewModel = new RemoveRuleEditorViewModel
-        {
-            ModeFrom = RemoveModeFrom.Separator,
-            ModeTo = RemoveModeTo.Separator,
-            Separator = "["
-        };
+        var viewModel = CreateEditor();
+
+        viewModel.ModeFrom = RemoveModeFrom.Separator;
+        viewModel.ModeTo = RemoveModeTo.Separator;
+        viewModel.Separator = "[";
 
         Assert.True(viewModel.HasErrors);
         Assert.Contains("End separator", viewModel.ApplyBlockReason);
         Assert.DoesNotContain("Start position", viewModel.ApplyBlockReason);
+    }
+
+    [Fact]
+    public void TheDescription_FollowsTheSettings()
+    {
+        var options = new RemoveRuleOptions
+        {
+            ModeFrom = RemoveModeFrom.Position,
+            Position = 2,
+            ModeTo = RemoveModeTo.Count,
+            Count = 4
+        };
+
+        var viewModel = new RemoveRuleEditorViewModel(options);
+
+        Assert.Equal("From position 3, remove 4 chars", viewModel.Description);
+
+        options.Count = 6;
+
+        Assert.Equal("From position 3, remove 6 chars", viewModel.Description);
     }
 }

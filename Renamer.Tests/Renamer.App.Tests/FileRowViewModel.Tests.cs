@@ -118,4 +118,43 @@ public class FileRowViewModel_Tests
         Assert.True(row.IsFailed);
         Assert.Contains(nameof(FileRowViewModel.IsFailed), changed);
     }
+
+    [Fact]
+    public void TheRow_SplitsThePathIntoTheNameAndTheFolder()
+    {
+        var row = new FileRowViewModel("/photo/test.txt");
+
+        Assert.Equal("test.txt", row.OriginalName);
+        Assert.Equal("test.txt", row.NewName);
+        Assert.Equal("/photo", row.Directory);
+    }
+
+    [Fact]
+    public void TheRow_FollowsTheNewNameOfTheFile()
+    {
+        var row = new FileRowViewModel("/photo/test.txt");
+
+        row.NewPath = "/photo/renamed.txt";
+
+        Assert.Equal("renamed.txt", row.NewName);
+    }
+
+    [Fact]
+    public void TheRow_NotifiesAboutTheNameAndTheFolder()
+    {
+        var row = new FileRowViewModel("/photo/test.txt");
+
+        var changed = new List<string?>();
+
+        row.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        row.NewPath = "/photo/renamed.txt";
+
+        Assert.Contains(nameof(FileRowViewModel.NewName), changed);
+
+        row.OriginalPath = "/other/test.txt";
+
+        Assert.Contains(nameof(FileRowViewModel.OriginalName), changed);
+        Assert.Contains(nameof(FileRowViewModel.Directory), changed);
+    }
 }

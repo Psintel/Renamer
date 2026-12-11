@@ -2,151 +2,143 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="Renamer.App.Views.RuleWindow"
         xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
-        x:DataType="vm:RemoveRuleEditorViewModel"
+        xmlns:views="using:Renamer.App.Views.RuleEditors"
+        x:DataType="vm:RuleWindowViewModel"
         Title="Rules"
-        Width="620" Height="560"
-        MinWidth="520" MinHeight="420"
+        Width="800" Height="560"
+        MinWidth="660" MinHeight="440"
         WindowStartupLocation="CenterOwner">
+
+    <!--
+        Every kind of the rule has its own panel of the settings. The window chooses the
+        panel by the kind of the selected rule, so a new kind of the rule does not change
+        the window.
+    -->
+    <Window.DataTemplates>
+        <DataTemplate DataType="vm:RemoveRuleEditorViewModel">
+            <views:RemoveRuleEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:InsertRuleEditorViewModel">
+            <views:InsertRuleEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:ReplaceRuleEditorViewModel">
+            <views:ReplaceRuleEditorView />
+        </DataTemplate>
+    </Window.DataTemplates>
+
     <Grid RowDefinitions="*,Auto">
 
-        <ScrollViewer Grid.Row="0">
-            <StackPanel Margin="16" Spacing="16">
+        <Grid Grid.Row="0" ColumnDefinitions="300,*">
 
-                <!-- Откуда удалять -->
-                <StackPanel Spacing="6">
-                    <TextBlock Text="Start"
-                               FontWeight="SemiBold" />
+            <!-- ========================= -->
+            <!-- COLUMN 0 — the list of the rules -->
+            <!-- ========================= -->
+            <Border Grid.Column="0"
+                    BorderThickness="0,0,1,0"
+                    BorderBrush="{DynamicResource AppDividerBrush}">
 
-                    <Grid ColumnDefinitions="Auto,*"
-                          RowDefinitions="Auto,Auto"
-                          ColumnSpacing="12"
-                          RowSpacing="6">
+                <Grid RowDefinitions="Auto,*,Auto"
+                      Margin="12"
+                      RowSpacing="8">
 
-                        <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Content="Position"
-                            GroupName="StartMode"
-                            IsChecked="{Binding FromPosition}"/>
+                    <!-- The kind of the rule that the button adds. -->
+                    <Grid Grid.Row="0"
+                          ColumnDefinitions="*,Auto"
+                          ColumnSpacing="6">
 
-                        <NumericUpDown
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Increment="1"
-                            Maximum="999"
-                            Minimum="1"
-                            ParsingNumberStyle="Integer"
-                            FormatString="0"
-                            ClipValueToMinMax="True"
-                            IsEnabled="{Binding FromPosition}"
-                            Value="{Binding Position}"/>
+                        <ComboBox Grid.Column="0"
+                                  HorizontalAlignment="Stretch"
+                                  ItemsSource="{Binding AvailableKinds}"
+                                  SelectedItem="{Binding SelectedKindTitle}"/>
 
-                        <RadioButton
-                            Grid.Row="1"
-                            Grid.Column="0"
-                            Content="Separator"
-                            GroupName="StartMode"
-                            IsChecked="{Binding FromSeparator}"/>
-
-                        <TextBox
-                            Grid.Row="1"
-                            Grid.Column="1"
-                            IsEnabled="{Binding FromSeparator}"
-                            Text="{Binding Separator}"
-                            PlaceholderText="Separator"/>
+                        <Button Grid.Column="1"
+                                Content="Add"
+                                Command="{Binding AddRuleCommand}"/>
                     </Grid>
-                </StackPanel>
 
-                <!-- Сколько / до какого места -->
-                <StackPanel Spacing="6">
-                    <TextBlock Text="End"
-                               FontWeight="SemiBold" />
+                    <!-- The rules of the rename. -->
+                    <ListBox Grid.Row="1"
+                             ItemsSource="{Binding Rules}"
+                             SelectedItem="{Binding SelectedRule, Mode=TwoWay}">
 
-                    <Grid ColumnDefinitions="Auto,*"
-                          RowDefinitions="Auto,Auto,Auto"
-                          ColumnSpacing="12"
-                          RowSpacing="6">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:RuleItemViewModel">
+                                <Grid ColumnDefinitions="Auto,*"
+                                      ColumnSpacing="8">
 
-                        <RadioButton
-                            Grid.Row="0"
-                            Grid.Column="0"
-                            Content="Count"
-                            GroupName="EndMode"
-                            IsChecked="{Binding ToCount}"/>
+                                    <CheckBox Grid.Column="0"
+                                              VerticalAlignment="Center"
+                                              IsChecked="{Binding IsEnabled, Mode=TwoWay}"/>
 
-                        <NumericUpDown
-                            Grid.Row="0"
-                            Grid.Column="1"
-                            Increment="1"
-                            Maximum="999"
-                            Minimum="1"
-                            ParsingNumberStyle="Integer"
-                            FormatString="0"
-                            ClipValueToMinMax="True"
-                            IsEnabled="{Binding ToCount}"
-                            Value="{Binding Count}"/>
+                                    <StackPanel Grid.Column="1">
+                                        <TextBlock Text="{Binding Title}"
+                                                   FontWeight="SemiBold"/>
 
-                        <RadioButton
-                            Grid.Row="1"
-                            Grid.Column="0"
-                            Content="Separator to"
-                            GroupName="EndMode"
-                            IsChecked="{Binding ToSeparator}"/>
+                                        <TextBlock Text="{Binding Description}"
+                                                   FontSize="11"
+                                                   TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource AppMutedTextBrush}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
 
-                        <TextBox
-                            Grid.Row="1"
-                            Grid.Column="1"
-                            IsEnabled="{Binding ToSeparator}"
-                            Text="{Binding SeparatorTo}"
-                            PlaceholderText="Separator"/>
+                    <!-- The order of the rules and the removal of a rule. -->
+                    <StackPanel Grid.Row="2"
+                                Orientation="Horizontal"
+                                Spacing="6">
 
-                        <RadioButton
-                            Grid.Row="2"
-                            Grid.Column="0"
-                            Content="To the end"
-                            GroupName="EndMode"
-                            IsChecked="{Binding ToTheEnd}"/>
-                    </Grid>
-                </StackPanel>
+                        <Button Content="Up"
+                                Command="{Binding MoveUpCommand}"/>
 
-                <!-- Дополнительные параметры -->
-                <StackPanel Spacing="6">
-                    <TextBlock Text="Options"
-                               FontWeight="SemiBold" />
+                        <Button Content="Down"
+                                Command="{Binding MoveDownCommand}"/>
 
-                    <CheckBox IsChecked="{Binding SkipExtension}"
-                              Content="Skip extension"/>
+                        <Button Content="Delete"
+                                Command="{Binding DeleteRuleCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-                    <CheckBox IsChecked="{Binding ReverseCounter}"
-                              Content="Reverse counter"/>
+            <!-- ========================= -->
+            <!-- COLUMN 1 — the settings of the selected rule -->
+            <!-- ========================= -->
+            <Grid Grid.Column="1">
 
-                    <CheckBox IsChecked="{Binding DontRemoveSeparators}"
-                              Content="Don't remove separators"/>
-                </StackPanel>
+                <ContentControl Content="{Binding Editor}"
+                                IsVisible="{Binding HasEditor}"/>
 
-            </StackPanel>
-        </ScrollViewer>
+                <TextBlock Text="Select a rule to see its settings"
+                           IsVisible="{Binding !HasEditor}"
+                           Foreground="{DynamicResource AppMutedTextBrush}"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Grid>
+        </Grid>
 
-        <Border
-            Grid.Row="1"
-            BorderThickness="0,1,0,0"
-            BorderBrush="{DynamicResource AppDividerBrush}"
-            Padding="12">
+        <!-- ========================= -->
+        <!-- ROW 1 — the buttons of the window -->
+        <!-- ========================= -->
+        <Border Grid.Row="1"
+                BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource AppDividerBrush}"
+                Padding="12">
 
             <StackPanel
                 Orientation="Horizontal"
                 HorizontalAlignment="Right"
                 Spacing="8">
 
-                <!-- The Apply button is blocked while the rule is not ready: the reason is shown here. -->
+                <!-- The Apply button is blocked while a rule is not ready: the reason is shown here. -->
                 <TextBlock
                     x:Name="ApplyBlockReasonText"
                     Text="{Binding ApplyBlockReason}"
-                    IsVisible="{Binding HasErrors}"
+                    IsVisible="{Binding HasApplyBlockReason}"
                     Foreground="{DynamicResource AppErrorBrush}"
                     VerticalAlignment="Center"
                     TextWrapping="Wrap"
-                    MaxWidth="320"
+                    MaxWidth="360"
                     Margin="0,0,8,0"/>
 
                 <Button
@@ -157,7 +149,7 @@
                 <Button
                     Content="Apply"
                     x:Name="ApplyButton"
-                    IsEnabled="{Binding !HasErrors}"
+                    IsEnabled="{Binding CanApply}"
                     Width="90"
                     Click="Apply_Click"/>
 

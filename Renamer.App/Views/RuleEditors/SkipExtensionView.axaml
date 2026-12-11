@@ -1,0 +1,10 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Renamer.App.Views.RuleEditors.SkipExtensionView"
+             xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
+             x:DataType="vm:ISkipExtensionEditor">
+
+    <!-- The option is the same for every kind of the rule, so it is written once. -->
+    <CheckBox Content="Skip extension"
+              IsChecked="{Binding SkipExtension}" />
+</UserControl>
