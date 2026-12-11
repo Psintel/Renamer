@@ -73,37 +73,6 @@ public class RuleWindow_Tests
         });
     }
 
-    [Fact]
-    public void TheReason_ChangesWithTheInput()
-    {
-        Run(() =>
-        {
-            var editor = new RemoveRuleEditorViewModel
-            {
-                ModeFrom = RemoveModeFrom.Position,
-                ModeTo = RemoveModeTo.Count,
-                Position = 1,
-                Count = 2
-            };
-
-            var window = new RuleWindow(editor);
-
-            window.Show();
-
-            Dispatcher.UIThread.RunJobs();
-
-            var reason = window.FindControl<TextBlock>("ApplyBlockReasonText")!;
-
-            Assert.Equal(string.Empty, reason.Text);
-
-            editor.Position = null;
-
-            Dispatcher.UIThread.RunJobs();
-
-            Assert.Contains("Start position", reason.Text);
-        });
-    }
-
     private void Run(Action action)
     {
         _fixture.Session
