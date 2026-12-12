@@ -25,6 +25,12 @@
         <DataTemplate DataType="vm:ExcludeRuleEditorViewModel">
             <views:ExcludeRuleEditorView />
         </DataTemplate>
+        <DataTemplate DataType="vm:TrimRuleEditorViewModel">
+            <views:TrimRuleEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:DateRuleEditorViewModel">
+            <views:DateRuleEditorView />
+        </DataTemplate>
     </Window.DataTemplates>
 
     <Grid RowDefinitions="*,Auto">
@@ -62,16 +68,10 @@
                         </ListBox.ItemTemplate>
                     </ListBox>
 
-                    <StackPanel Grid.Row="2" Spacing="8">
-
-                        <Button Content="Add"
-                                HorizontalAlignment="Stretch"
-                                Command="{Binding AddRuleCommand}"/>
-
-                        <TextBlock Text="{Binding RulesSummary}"
-                                   FontSize="11"
-                                   Foreground="{DynamicResource AppMutedTextBrush}"/>
-                    </StackPanel>
+                    <TextBlock Grid.Row="2"
+                               Text="{Binding RulesSummary}"
+                               FontSize="11"
+                               Foreground="{DynamicResource AppMutedTextBrush}"/>
                 </Grid>
             </Border>
 
@@ -109,7 +109,7 @@
                     <ContentControl Content="{Binding Editor}"
                                     IsVisible="{Binding HasEditor}"/>
 
-                    <TextBlock Text="Choose a kind on the left and add it to the rename"
+                    <TextBlock Text="Pick a kind on the left to add a rule"
                                IsVisible="{Binding !HasEditor}"
                                Foreground="{DynamicResource AppMutedTextBrush}"
                                HorizontalAlignment="Center"
