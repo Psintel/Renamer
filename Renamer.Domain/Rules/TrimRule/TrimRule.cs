@@ -70,14 +70,14 @@ public class TrimRule : RenameRuleBase
     }
 
     private static bool IsEmoji(int code)
-        => code is >= 0x1F300 and <= 0x1F9FF
-            or >= 0x1FA00 and <= 0x1FAFF
-            or >= 0x2600 and <= 0x27BF
-            or >= 0x2300 and <= 0x23FF
-            or >= 0x2B50 and <= 0x2BFF
-            or code == 0xFE0F
-            or code == 0x200D
-            or code == 0x20E3;
+        => code >= 0x1F300 && <= 0x1F9FF
+            || >= 0x1FA00 && <= 0x1FAFF
+            || >= 0x2600 && <= 0x27BF
+            || >= 0x2300 && <= 0x23FF
+            || >= 0x2B50 && <= 0x2BFF
+            || code == 0xFE0F
+            || code == 0x200D
+            || code == 0x20E3;
 
     private static string RemoveDiacritics(string value)
     {
