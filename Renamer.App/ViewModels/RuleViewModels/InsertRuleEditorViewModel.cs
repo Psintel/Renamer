@@ -21,6 +21,11 @@ public partial class InsertRuleEditorViewModel : RuleEditorViewModelBase, ISkipE
         Position = options.Position;
         Separator = options.Separator;
         Text = options.Text;
+        UseRandomText = options.UseRandomText;
+        RandomLength = options.RandomLength;
+        RandomLetters = options.RandomLetters;
+        RandomDigits = options.RandomDigits;
+        RandomCustom = options.RandomCustom;
         SkipExtension = options.SkipExtension;
 
         Validate();
@@ -45,10 +50,6 @@ public partial class InsertRuleEditorViewModel : RuleEditorViewModelBase, ISkipE
         ValidateProperty(Separator, nameof(Separator));
     }
 
-    /// <summary>
-    /// The position is counted from the chosen edge of the name: from the start it is
-    /// before the first character, from the end it is after the last character.
-    /// </summary>
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [Display(Name = "Position")]
@@ -80,10 +81,45 @@ public partial class InsertRuleEditorViewModel : RuleEditorViewModelBase, ISkipE
     [ObservableProperty]
     [NotifyDataErrorInfo]
     [Display(Name = "Text to insert")]
-    [Required(ErrorMessage = "{0} is required.")]
+    [RequiredWhen(nameof(UseRandomText), false)]
     public partial string Text { get; set; } = string.Empty;
 
     partial void OnTextChanged(string value) => _options.Text = value;
+
+    [ObservableProperty]
+    public partial bool UseRandomText { get; set; }
+
+    partial void OnUseRandomTextChanged(bool value)
+    {
+        _options.UseRandomText = value;
+
+        ValidateProperty(Text, nameof(Text));
+        ValidateProperty(RandomLength, nameof(RandomLength));
+    }
+
+    [ObservableProperty]
+    [NotifyDataErrorInfo]
+    [Display(Name = "Length")]
+    [RequiredWhen(nameof(UseRandomText), true)]
+    [Range(1, 999)]
+    public partial int? RandomLength { get; set; }
+
+    partial void OnRandomLengthChanged(int? value) => _options.RandomLength = value;
+
+    [ObservableProperty]
+    public partial bool RandomLetters { get; set; } = true;
+
+    partial void OnRandomLettersChanged(bool value) => _options.RandomLetters = value;
+
+    [ObservableProperty]
+    public partial bool RandomDigits { get; set; } = true;
+
+    partial void OnRandomDigitsChanged(bool value) => _options.RandomDigits = value;
+
+    [ObservableProperty]
+    public partial string? RandomCustom { get; set; }
+
+    partial void OnRandomCustomChanged(string? value) => _options.RandomCustom = value;
 
     [ObservableProperty]
     public partial bool SkipExtension { get; set; }

@@ -8,16 +8,52 @@
     <ScrollViewer>
         <StackPanel Margin="16" Spacing="16">
 
-            <!-- Что вставить -->
+            <!-- What to insert -->
             <StackPanel Spacing="6">
                 <TextBlock Text="Text to insert"
                            FontWeight="SemiBold" />
 
+                <CheckBox Content="Use a random text"
+                          IsChecked="{Binding UseRandomText}" />
+
                 <TextBox Text="{Binding Text}"
-                         PlaceholderText="Text to insert"/>
+                         PlaceholderText="Text to insert"
+                         IsVisible="{Binding !UseRandomText}"/>
+
+                <StackPanel Spacing="6"
+                            IsVisible="{Binding UseRandomText}">
+
+                    <Grid ColumnDefinitions="Auto,*"
+                          ColumnSpacing="12">
+                        <TextBlock Grid.Column="0"
+                                   Text="Length"
+                                   VerticalAlignment="Center"/>
+
+                        <NumericUpDown Grid.Column="1"
+                                       Increment="1"
+                                       Maximum="999"
+                                       Minimum="1"
+                                       ParsingNumberStyle="Integer"
+                                       FormatString="0"
+                                       ClipValueToMinMax="True"
+                                       Value="{Binding RandomLength}"/>
+                    </Grid>
+
+                    <TextBlock Text="Characters"
+                               FontWeight="SemiBold" />
+
+                    <CheckBox Content="Letters (a-z)"
+                              IsChecked="{Binding RandomLetters}"/>
+
+                    <CheckBox Content="Digits (0-9)"
+                              IsChecked="{Binding RandomDigits}"/>
+
+                    <TextBox Text="{Binding RandomCustom}"
+                             PlaceholderText="Custom characters"/>
+                </StackPanel>
             </StackPanel>
 
-            <!-- Куда вставить -->
+            <!-- Where to insert -->
             <StackPanel Spacing="6">
                 <TextBlock Text="Where"
                            FontWeight="SemiBold" />
@@ -76,7 +112,7 @@
                 </Grid>
             </StackPanel>
 
-            <!-- Откуда считать позицию -->
+            <!-- Count the position from -->
             <StackPanel Spacing="6"
                         IsVisible="{Binding AtPosition}">
                 <TextBlock Text="Count the position from"
@@ -94,7 +130,7 @@
                 </StackPanel>
             </StackPanel>
 
-            <!-- Дополнительные параметры -->
+            <!-- Options -->
             <StackPanel Spacing="6">
                 <TextBlock Text="Options"
                            FontWeight="SemiBold" />

@@ -31,9 +31,35 @@ public class InsertRuleOptions : IRuleOptions
     public string? Separator { get; set; }
 
     /// <summary>
-    /// The text that is inserted into the name.
+    /// The text that is inserted into the name. Ignored when the random text is on.
     /// </summary>
     public string Text { get; set; } = string.Empty;
+
+    /// <summary>
+    /// A random text is inserted instead of the plain text. The length and the
+    /// characters of the random text are controlled by the options below.
+    /// </summary>
+    public bool UseRandomText { get; set; }
+
+    /// <summary>
+    /// The length of the random text.
+    /// </summary>
+    public int? RandomLength { get; set; } = 8;
+
+    /// <summary>
+    /// The letters a-z are a part of the pool of the random characters.
+    /// </summary>
+    public bool RandomLetters { get; set; } = true;
+
+    /// <summary>
+    /// The digits 0-9 are a part of the pool of the random characters.
+    /// </summary>
+    public bool RandomDigits { get; set; } = true;
+
+    /// <summary>
+    /// The characters that the user typed are a part of the pool of the random characters.
+    /// </summary>
+    public string? RandomCustom { get; set; }
 
     /// <summary>
     /// The extension is not a part of the name: the position and the separator are
@@ -50,6 +76,11 @@ public class InsertRuleOptions : IRuleOptions
         Position = Position,
         Separator = Separator,
         Text = Text,
+        UseRandomText = UseRandomText,
+        RandomLength = RandomLength,
+        RandomLetters = RandomLetters,
+        RandomDigits = RandomDigits,
+        RandomCustom = RandomCustom,
         SkipExtension = SkipExtension,
     };
 }
