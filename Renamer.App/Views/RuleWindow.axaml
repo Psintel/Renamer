@@ -24,6 +24,9 @@
         <DataTemplate DataType="vm:ReplaceRuleEditorViewModel">
             <views:ReplaceRuleEditorView />
         </DataTemplate>
+        <DataTemplate DataType="vm:CaseRuleEditorViewModel">
+            <views:CaseRuleEditorView />
+        </DataTemplate>
     </Window.DataTemplates>
 
     <Grid RowDefinitions="*,Auto">

@@ -53,7 +53,7 @@ public class RuleWindowViewModel_Tests
         var viewModel = new RuleWindowViewModel([]);
 
         Assert.Equal(
-            new[] { "Remove", "Insert", "Replace" },
+            new[] { "Remove", "Insert", "Replace", "Case" },
             viewModel.AvailableKinds.Select(x => x.Title).ToArray());
     }
 
@@ -299,9 +299,9 @@ public class RuleWindowViewModel_Tests
         foreach (var kind in RuleKinds.All)
             viewModel.AddRule(kind);
 
-        Assert.Equal(3, viewModel.Rules.Count);
+        Assert.Equal(4, viewModel.Rules.Count);
         Assert.Equal(
-            new[] { "Remove", "Insert", "Replace" },
+            new[] { "Remove", "Insert", "Replace", "Case" },
             viewModel.Rules.Select(x => x.Title).ToArray());
     }
 
