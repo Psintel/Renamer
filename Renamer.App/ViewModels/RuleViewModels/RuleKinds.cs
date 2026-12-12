@@ -17,6 +17,7 @@ public static class RuleKinds
         new InsertRuleKind(),
         new ReplaceRuleKind(),
         new CaseRuleKind(),
+        new ExcludeRuleKind(),
     ];
 
     /// <summary>
