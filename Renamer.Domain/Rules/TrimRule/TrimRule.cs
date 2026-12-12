@@ -11,19 +11,6 @@ public class TrimRule : RenameRuleBase
 {
     private readonly TrimRuleOptions _options;
 
-    private static readonly Regex EmojiPattern = new(
-        "[" +
-        char.ConvertFromUtf32(0x1F300) + "-" + char.ConvertFromUtf32(0x1F9FF) +
-        char.ConvertFromUtf32(0x1FA00) + "-" + char.ConvertFromUtf32(0x1FAFF) +
-        char.ConvertFromUtf32(0x2600) + "-" + char.ConvertFromUtf32(0x27BF) +
-        char.ConvertFromUtf32(0x2300) + "-" + char.ConvertFromUtf32(0x23FF) +
-        char.ConvertFromUtf32(0x2B50) + "-" + char.ConvertFromUtf32(0x2BFF) +
-        char.ConvertFromUtf32(0xFE0F) +
-        char.ConvertFromUtf32(0x200D) +
-        char.ConvertFromUtf32(0x20E3) +
-        "]",
-        RegexOptions.Compiled);
-
     private static readonly Regex MultiSpace = new(@"\s+", RegexOptions.Compiled);
 
     public override string Name => _options.Title;
@@ -64,7 +51,33 @@ public class TrimRule : RenameRuleBase
     }
 
     private static string RemoveEmojis(string value)
-        => EmojiPattern.Replace(value, string.Empty);
+    {
+        var builder = new StringBuilder(value.Length);
+        var i = 0;
+
+        while (i < value.Length)
+        {
+            var code = char.ConvertToUtf32(value, i);
+            var charLength = char.IsSurrogatePair(value, i) ? 2 : 1;
+
+            if (!IsEmoji(code))
+                builder.Append(value, i, charLength);
+
+            i += charLength;
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool IsEmoji(int code)
+        => code is >= 0x1F300 and <= 0x1F9FF
+            or >= 0x1FA00 and <= 0x1FAFF
+            or >= 0x2600 and <= 0x27BF
+            or >= 0x2300 and <= 0x23FF
+            or >= 0x2B50 and <= 0x2BFF
+            or code == 0xFE0F
+            or code == 0x200D
+            or code == 0x20E3;
 
     private static string RemoveDiacritics(string value)
     {

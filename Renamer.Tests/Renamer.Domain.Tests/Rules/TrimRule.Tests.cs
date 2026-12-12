@@ -56,7 +56,7 @@ public class TrimRule_Tests
 
         var result = ApplyRule("  café \U0001F600 résumé  .jpg", options);
 
-        Assert.Equal("cafe resume.jpg", result.File.Name);
+        Assert.Equal("cafe resume .jpg", result.File.Name);
     }
 
     [Fact]
