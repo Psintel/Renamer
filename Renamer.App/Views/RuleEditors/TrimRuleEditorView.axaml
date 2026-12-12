@@ -1,0 +1,34 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Renamer.App.Views.RuleEditors.TrimRuleEditorView"
+             xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
+             xmlns:views="using:Renamer.App.Views.RuleEditors"
+             x:DataType="vm:TrimRuleEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="16">
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Cleanup"
+                           FontWeight="SemiBold" />
+
+                <CheckBox IsChecked="{Binding TrimSpaces}"
+                          Content="Trim and collapse spaces"/>
+
+                <CheckBox IsChecked="{Binding RemoveEmojis}"
+                          Content="Remove emojis"/>
+
+                <CheckBox IsChecked="{Binding ReplaceDiacritics}"
+                          Content="Replace diacritics (é → e, ñ → n)"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Options"
+                           FontWeight="SemiBold" />
+
+                <views:SkipExtensionView />
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
