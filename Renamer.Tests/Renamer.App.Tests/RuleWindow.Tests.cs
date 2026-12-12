@@ -45,7 +45,6 @@ public class RuleWindow_Tests
         {
             var viewModel = new RuleWindowViewModel([]);
 
-            // The rule without the text is not ready.
             viewModel.AddRule(RuleKinds.FindByTitle("Insert"));
 
             var window = new RuleWindow(viewModel);
@@ -151,7 +150,7 @@ public class RuleWindow_Tests
                 .FirstOrDefault();
 
             Assert.NotNull(list);
-            Assert.Equal(5, list!.ItemsSource?.Cast<object>().Count());
+            Assert.Equal(7, list!.ItemsSource?.Cast<object>().Count());
         });
     }
 
@@ -179,7 +178,6 @@ public class RuleWindow_Tests
             Assert.True(list.Bounds.Width > 0);
             Assert.True(panel.Bounds.Width > 0);
 
-            // The right edge of the list is on the left of the settings.
             var rightEdge = list.TranslatePoint(
                 new Point(list.Bounds.Width, 0),
                 panel);
@@ -223,7 +221,6 @@ public class RuleWindow_Tests
 
             Assert.True(checkBox!.IsChecked);
 
-            // The panel works in both directions: the click of the user changes the rule.
             checkBox.IsChecked = false;
 
             Dispatcher.UIThread.RunJobs();
