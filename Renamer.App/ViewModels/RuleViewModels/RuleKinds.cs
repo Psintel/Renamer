@@ -18,33 +18,20 @@ public static class RuleKinds
         new ReplaceRuleKind(),
         new CaseRuleKind(),
         new ExcludeRuleKind(),
+        new TrimRuleKind(),
+        new DateRuleKind(),
     ];
 
-    /// <summary>
-    /// Every kind of the rule that the application knows.
-    /// </summary>
     public static IReadOnlyList<IRuleKind> All => _kinds;
 
-    /// <summary>
-    /// The names of the kinds for the user: the list of the rules offers them.
-    /// </summary>
     public static IReadOnlyList<string> Titles => _kinds.Select(x => x.Title).ToList();
 
-    /// <summary>
-    /// The kind of the rule with this name.
-    /// </summary>
     public static IRuleKind? Find(string key)
         => _kinds.FirstOrDefault(x => x.Key == key);
 
-    /// <summary>
-    /// The kind of the rule with this name for the user.
-    /// </summary>
     public static IRuleKind? FindByTitle(string title)
         => _kinds.FirstOrDefault(x => x.Title == title);
 
-    /// <summary>
-    /// The description of the rule for the list of the rules.
-    /// </summary>
     public static string Describe(IRuleOptions options)
         => Find(options.Key)?.Describe(options) ?? string.Empty;
 }

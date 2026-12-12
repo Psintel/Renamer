@@ -53,7 +53,7 @@ public class RuleWindowViewModel_Tests
         var viewModel = new RuleWindowViewModel([]);
 
         Assert.Equal(
-            new[] { "Remove", "Insert", "Replace", "Case", "Exclude" },
+            new[] { "Remove", "Insert", "Replace", "Case", "Exclude", "Trim", "Date" },
             viewModel.AvailableKinds.Select(x => x.Title).ToArray());
     }
 
@@ -110,12 +110,10 @@ public class RuleWindowViewModel_Tests
 
         viewModel.SelectedKind = RuleKinds.FindByTitle("Replace");
 
-        // A new Replace rule is created and becomes the selected rule.
         Assert.Equal(2, viewModel.Rules.Count);
         Assert.Equal("Replace", viewModel.SelectedRule!.Title);
         Assert.IsType<ReplaceRuleEditorViewModel>(viewModel.Editor);
 
-        // The original Remove rule stays in the list.
         Assert.Equal("Remove", viewModel.Rules[0].Title);
     }
 
@@ -319,9 +317,9 @@ public class RuleWindowViewModel_Tests
         foreach (var kind in RuleKinds.All)
             viewModel.AddRule(kind);
 
-        Assert.Equal(5, viewModel.Rules.Count);
+        Assert.Equal(7, viewModel.Rules.Count);
         Assert.Equal(
-            new[] { "Remove", "Insert", "Replace", "Case", "Exclude" },
+            new[] { "Remove", "Insert", "Replace", "Case", "Exclude", "Trim", "Date" },
             viewModel.Rules.Select(x => x.Title).ToArray());
     }
 
@@ -353,6 +351,26 @@ public class RuleWindowViewModel_Tests
         viewModel.AddRule(RuleKinds.FindByTitle("Exclude"));
 
         Assert.IsType<ExcludeRuleEditorViewModel>(viewModel.Editor);
+    }
+
+    [Fact]
+    public void TheEditorOfTheTrimKind_IsThePanelOfTheTrim()
+    {
+        var viewModel = new RuleWindowViewModel([]);
+
+        viewModel.AddRule(RuleKinds.FindByTitle("Trim"));
+
+        Assert.IsType<TrimRuleEditorViewModel>(viewModel.Editor);
+    }
+
+    [Fact]
+    public void TheEditorOfTheDateKind_IsThePanelOfTheDate()
+    {
+        var viewModel = new RuleWindowViewModel([]);
+
+        viewModel.AddRule(RuleKinds.FindByTitle("Date"));
+
+        Assert.IsType<DateRuleEditorViewModel>(viewModel.Editor);
     }
 
     [Fact]

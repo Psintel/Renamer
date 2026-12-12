@@ -25,6 +25,12 @@
         <DataTemplate DataType="vm:ExcludeRuleEditorViewModel">
             <views:ExcludeRuleEditorView />
         </DataTemplate>
+        <DataTemplate DataType="vm:TrimRuleEditorViewModel">
+            <views:TrimRuleEditorView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:DateRuleEditorViewModel">
+            <views:DateRuleEditorView />
+        </DataTemplate>
     </Window.DataTemplates>
 
     <Grid RowDefinitions="*,Auto">
@@ -43,7 +49,6 @@
                                Text="The kinds of the rules"
                                FontWeight="SemiBold"/>
 
-                    <!-- Picking a kind adds a rule of that kind right away. -->
                     <ListBox Grid.Row="1"
                              ItemsSource="{Binding AvailableKinds}"
                              SelectedItem="{Binding SelectedKind, Mode=TwoWay}">
