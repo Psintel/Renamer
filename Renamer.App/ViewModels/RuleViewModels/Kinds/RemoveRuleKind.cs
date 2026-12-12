@@ -8,6 +8,7 @@ public class RemoveRuleKind : IRuleKind
 {
     public string Key => "remove";
     public string Title => "Remove";
+    public string Summary => "Removes a part of the name";
 
     public IRuleOptions CreateOptions() => new RemoveRuleOptions();
 

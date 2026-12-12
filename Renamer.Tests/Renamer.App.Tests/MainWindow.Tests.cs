@@ -243,7 +243,10 @@ public class MainWindow_Tests
                 {
                     "AddFileCommand",
                     "AddFolderCommand",
+                    "DeleteRuleCommand",
                     "ExecuteCommand",
+                    "MoveRuleDownCommand",
+                    "MoveRuleUpCommand",
                     "RemoveFilesCommand",
                     "ToggleThemeCommand"
                 },
@@ -356,7 +359,10 @@ public class MainWindow_Tests
         ["AddFileCommand"] = "Add Files",
         ["AddFolderCommand"] = "Add Folder",
         ["RemoveFilesCommand"] = "Remove File",
-        ["ExecuteCommand"] = "Rename"
+        ["ExecuteCommand"] = "Rename",
+        ["DeleteRuleCommand"] = "Delete",
+        ["MoveRuleUpCommand"] = "Up",
+        ["MoveRuleDownCommand"] = "Down"
     };
 
     /// <summary>

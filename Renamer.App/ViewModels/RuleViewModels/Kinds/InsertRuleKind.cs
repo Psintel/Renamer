@@ -8,6 +8,7 @@ public class InsertRuleKind : IRuleKind
 {
     public string Key => "insert";
     public string Title => "Insert";
+    public string Summary => "Inserts a text into the name";
 
     public IRuleOptions CreateOptions() => new InsertRuleOptions();
 

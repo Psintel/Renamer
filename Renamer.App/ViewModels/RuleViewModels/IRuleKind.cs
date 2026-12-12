@@ -20,6 +20,11 @@ public interface IRuleKind
     string Title { get; }
 
     /// <summary>
+    /// One line about the kind for the user: what the rule of this kind does.
+    /// </summary>
+    string Summary { get; }
+
+    /// <summary>
     /// The settings of a new rule of this kind.
     /// </summary>
     IRuleOptions CreateOptions();

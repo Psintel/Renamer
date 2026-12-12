@@ -1,6 +1,6 @@
 using System.Linq;
-using Avalonia.Controls;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -46,7 +46,7 @@ public class RuleWindow_Tests
             var viewModel = new RuleWindowViewModel([]);
 
             // The rule without the text is not ready.
-            viewModel.AddRule("Insert");
+            viewModel.AddRule(RuleKinds.FindByTitle("Insert"));
 
             var window = new RuleWindow(viewModel);
 
@@ -72,7 +72,7 @@ public class RuleWindow_Tests
     {
         _fixture.Run(() =>
         {
-            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()], 0);
 
             var window = new RuleWindow(viewModel);
 
@@ -97,7 +97,7 @@ public class RuleWindow_Tests
     {
         _fixture.Run(() =>
         {
-            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()], 0);
 
             var window = new RuleWindow(viewModel);
 
@@ -120,7 +120,7 @@ public class RuleWindow_Tests
         {
             var viewModel = new RuleWindowViewModel([]);
 
-            viewModel.AddRule("Insert");
+            viewModel.AddRule(RuleKinds.FindByTitle("Insert"));
 
             var window = new RuleWindow(viewModel);
 
@@ -134,13 +134,11 @@ public class RuleWindow_Tests
     }
 
     [Fact]
-    public void TheListOfTheRules_ShowsEveryRule()
+    public void TheListOfTheAvailableRules_OffersEveryKind()
     {
         _fixture.Run(() =>
         {
-            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
-
-            viewModel.AddRule("Insert");
+            var viewModel = new RuleWindowViewModel([]);
 
             var window = new RuleWindow(viewModel);
 
@@ -153,7 +151,7 @@ public class RuleWindow_Tests
                 .FirstOrDefault();
 
             Assert.NotNull(list);
-            Assert.Equal(2, list!.ItemsSource?.Cast<object>().Count());
+            Assert.Equal(3, list!.ItemsSource?.Cast<object>().Count());
         });
     }
 
@@ -162,7 +160,7 @@ public class RuleWindow_Tests
     {
         _fixture.Run(() =>
         {
-            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()], 0);
 
             var window = new RuleWindow(viewModel);
 
@@ -196,7 +194,7 @@ public class RuleWindow_Tests
     {
         _fixture.Run(() =>
         {
-            var viewModel = new RuleWindowViewModel([CreateRemoveRule()]);
+            var viewModel = new RuleWindowViewModel([CreateRemoveRule()], 0);
 
             var window = new RuleWindow(viewModel);
 

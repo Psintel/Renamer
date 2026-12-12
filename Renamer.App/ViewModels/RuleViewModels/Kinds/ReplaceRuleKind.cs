@@ -8,6 +8,7 @@ public class ReplaceRuleKind : IRuleKind
 {
     public string Key => "replace";
     public string Title => "Replace";
+    public string Summary => "Replaces a text in the name";
 
     public IRuleOptions CreateOptions() => new ReplaceRuleOptions();
 
