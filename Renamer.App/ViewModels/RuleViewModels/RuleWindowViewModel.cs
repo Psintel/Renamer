@@ -31,13 +31,15 @@ public class RuleWindowViewModel : ViewModelBase
 
     private IRuleKind? _selectedKind;
 
+    private bool _isInitialized;
+
     /// <param name="rules">
     /// The rules of the rename: the window works with its own copy of them.
     /// </param>
     /// <param name="selectedIndex">
     /// The rule whose settings are shown when the window opens. The rule is not
-    /// chosen when the index is not given: the window waits for the user to add
-    /// a rule of the chosen kind.
+    /// chosen when the index is not given: the window waits for the user to pick
+    /// a kind on the left.
     /// </param>
     public RuleWindowViewModel(IEnumerable<RuleDto> rules, int? selectedIndex = null)
     {
@@ -62,12 +64,19 @@ public class RuleWindowViewModel : ViewModelBase
         {
             SelectedKind = AvailableKinds.FirstOrDefault();
         }
+
+        _isInitialized = true;
     }
 
     public ReadOnlyObservableCollection<RuleItemViewModel> Rules { get; }
 
     public IReadOnlyList<IRuleKind> AvailableKinds { get; }
 
+    /// <summary>
+    /// The kind of the rule that the catalogue on the left shows. Picking a kind
+    /// adds a rule of that kind to the rename right away: there is no separate
+    /// Add button. The catalogue always has a chosen kind.
+    /// </summary>
     public IRuleKind? SelectedKind
     {
         get => _selectedKind;
@@ -76,7 +85,11 @@ public class RuleWindowViewModel : ViewModelBase
             if (value is null)
                 return;
 
-            SetField(ref _selectedKind, value);
+            if (!SetField(ref _selectedKind, value))
+                return;
+
+            if (_isInitialized)
+                AddRule(value);
         }
     }
 
@@ -148,7 +161,7 @@ public class RuleWindowViewModel : ViewModelBase
         get
         {
             if (_rules.Count == 0)
-                return "Add a rule to the rename";
+                return "Pick a kind on the left to add a rule";
 
             var invalid = _rules.FirstOrDefault(x => x.Editor.HasErrors);
 

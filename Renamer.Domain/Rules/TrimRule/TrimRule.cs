@@ -79,6 +79,7 @@ public class TrimRule : RenameRuleBase
             || code == 0x200D
             || code == 0x20E3;
 
+
     private static string RemoveDiacritics(string value)
     {
         var normalized = value.Normalize(NormalizationForm.FormD);
