@@ -85,7 +85,7 @@ public class ExcludeRule_Tests
 
         var result = ApplyRule("Document.docx", options);
 
-        Assert.Equal("ument.", result.File.Name);
+        Assert.Equal("ument.x", result.File.Name);
     }
 
     [Fact]
@@ -98,9 +98,25 @@ public class ExcludeRule_Tests
             WholeWord = true
         };
 
+        var result = ApplyRule("cat-dog.txt", options);
+
+        Assert.Equal("-dog.txt", result.File.Name);
+    }
+
+    [Fact]
+    public void WholeWord_DoesNotExcludeAWordInsideAnotherWord()
+    {
+        var options = new ExcludeRuleOptions
+        {
+            Pattern = "cat",
+            Occurrence = ExcludeOccurrence.All,
+            WholeWord = true
+        };
+
         var result = ApplyRule("cat_category.txt", options);
 
-        Assert.Equal("_category.txt", result.File.Name);
+        Assert.Equal(RenameStatus.Skipped, result.Status);
+        Assert.Equal("cat_category.txt", result.File.Name);
     }
 
     [Fact]
