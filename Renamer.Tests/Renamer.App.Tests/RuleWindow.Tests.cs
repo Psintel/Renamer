@@ -151,7 +151,7 @@ public class RuleWindow_Tests
                 .FirstOrDefault();
 
             Assert.NotNull(list);
-            Assert.Equal(3, list!.ItemsSource?.Cast<object>().Count());
+            Assert.Equal(5, list!.ItemsSource?.Cast<object>().Count());
         });
     }
 
