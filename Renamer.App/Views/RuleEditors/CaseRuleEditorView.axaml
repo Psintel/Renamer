@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Renamer.App.Views.RuleEditors.CaseRuleEditorView"
+             xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
+             xmlns:views="using:Renamer.App.Views.RuleEditors"
+             x:DataType="vm:CaseRuleEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="16">
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Mode"
+                           FontWeight="SemiBold" />
+
+                <StackPanel Orientation="Vertical"
+                            Spacing="6">
+                    <RadioButton Content="Capitalize every word"
+                                 GroupName="CaseMode"
+                                 IsChecked="{Binding IsTitleCase}"/>
+
+                    <RadioButton Content="All lowercase"
+                                 GroupName="CaseMode"
+                                 IsChecked="{Binding IsLowerCase}"/>
+
+                    <RadioButton Content="All uppercase"
+                                 GroupName="CaseMode"
+                                 IsChecked="{Binding IsUpperCase}"/>
+
+                    <RadioButton Content="Invert the case"
+                                 GroupName="CaseMode"
+                                 IsChecked="{Binding IsInvertCase}"/>
+
+                    <RadioButton Content="Capitalize the first letter"
+                                 GroupName="CaseMode"
+                                 IsChecked="{Binding IsFirstCapital}"/>
+
+                    <RadioButton Content="Extension uppercase"
+                                 GroupName="CaseMode"
+                                 IsChecked="{Binding IsExtensionUpper}"/>
+
+                    <RadioButton Content="Extension lowercase"
+                                 GroupName="CaseMode"
+                                 IsChecked="{Binding IsExtensionLower}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Spacing="6"
+                        IsVisible="{Binding !IsExtensionMode}">
+                <TextBlock Text="Options"
+                           FontWeight="SemiBold" />
+
+                <views:SkipExtensionView />
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
