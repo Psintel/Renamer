@@ -68,16 +68,17 @@ public class TrimRule : RenameRuleBase
 
         return builder.ToString();
     }
-
-    private static bool IsEmoji(int code)
+    
+        private static bool IsEmoji(int code)
         => code is >= 0x1F300 and <= 0x1F9FF
             or >= 0x1FA00 and <= 0x1FAFF
             or >= 0x2600 and <= 0x27BF
             or >= 0x2300 and <= 0x23FF
             or >= 0x2B50 and <= 0x2BFF
-            or code == 0xFE0F
-            or code == 0x200D
-            or code == 0x20E3;
+            or 0xFE0F
+            or 0x200D
+            or 0x20E3;
+
 
     private static string RemoveDiacritics(string value)
     {
