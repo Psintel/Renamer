@@ -21,7 +21,11 @@ public static class InsertRuleDescription
             _ => "unknown"
         };
 
-        var description = $"Insert {FormatText(options.Text)} {where}";
+        var what = options.UseRandomText
+            ? FormatRandom(options)
+            : FormatText(options.Text);
+
+        var description = $"Insert {what} {where}";
 
         var modifiers = new List<string>();
 
@@ -32,6 +36,26 @@ public static class InsertRuleDescription
             description += " · " + string.Join(" · ", modifiers);
 
         return description;
+    }
+
+    private static string FormatRandom(InsertRuleOptions options)
+    {
+        var sources = new List<string>();
+
+        if (options.RandomLetters)
+            sources.Add("letters");
+
+        if (options.RandomDigits)
+            sources.Add("digits");
+
+        if (!string.IsNullOrEmpty(options.RandomCustom))
+            sources.Add($"\"{options.RandomCustom}\"");
+
+        var sourceText = sources.Count > 0
+            ? string.Join(", ", sources)
+            : "no characters";
+
+        return $"a random text of {options.RandomLength} characters ({sourceText})";
     }
 
     private static string FormatText(string? text)

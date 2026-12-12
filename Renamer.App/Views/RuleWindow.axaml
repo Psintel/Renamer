@@ -9,11 +9,6 @@
         MinWidth="700" MinHeight="440"
         WindowStartupLocation="CenterOwner">
 
-    <!--
-        Every kind of the rule has its own panel of the settings. The window chooses the
-        panel by the kind of the rule that is being changed, so a new kind of the rule
-        does not change the window.
-    -->
     <Window.DataTemplates>
         <DataTemplate DataType="vm:RemoveRuleEditorViewModel">
             <views:RemoveRuleEditorView />
@@ -27,15 +22,15 @@
         <DataTemplate DataType="vm:CaseRuleEditorViewModel">
             <views:CaseRuleEditorView />
         </DataTemplate>
+        <DataTemplate DataType="vm:ExcludeRuleEditorViewModel">
+            <views:ExcludeRuleEditorView />
+        </DataTemplate>
     </Window.DataTemplates>
 
     <Grid RowDefinitions="*,Auto">
 
         <Grid Grid.Row="0" ColumnDefinitions="260,*">
 
-            <!-- ========================= -->
-            <!-- COLUMN 0 — the kinds of the rules that the application knows -->
-            <!-- ========================= -->
             <Border Grid.Column="0"
                     BorderThickness="0,0,1,0"
                     BorderBrush="{DynamicResource AppDividerBrush}">
@@ -48,7 +43,6 @@
                                Text="The kinds of the rules"
                                FontWeight="SemiBold"/>
 
-                    <!-- The kinds of the rules: the chosen one is added to the rename. -->
                     <ListBox Grid.Row="1"
                              ItemsSource="{Binding AvailableKinds}"
                              SelectedItem="{Binding SelectedKind, Mode=TwoWay}">
@@ -81,12 +75,8 @@
                 </Grid>
             </Border>
 
-            <!-- ========================= -->
-            <!-- COLUMN 1 — the settings of the rule that is being changed -->
-            <!-- ========================= -->
             <Grid Grid.Column="1" RowDefinitions="Auto,*">
 
-                <!-- The rule of the rename that is being changed and its description. -->
                 <Grid Grid.Row="0"
                       ColumnDefinitions="Auto,*"
                       ColumnSpacing="8"
@@ -94,6 +84,7 @@
 
                     <ComboBox Grid.Column="0"
                               MinWidth="180"
+                              IsEnabled="{Binding HasRules}"
                               ItemsSource="{Binding Rules}"
                               SelectedItem="{Binding SelectedRule, Mode=TwoWay}">
 
@@ -127,9 +118,6 @@
             </Grid>
         </Grid>
 
-        <!-- ========================= -->
-        <!-- ROW 1 — the buttons of the window -->
-        <!-- ========================= -->
         <Border Grid.Row="1"
                 BorderThickness="0,1,0,0"
                 BorderBrush="{DynamicResource AppDividerBrush}"
@@ -140,7 +128,6 @@
                 HorizontalAlignment="Right"
                 Spacing="8">
 
-                <!-- The Apply button is blocked while a rule is not ready: the reason is shown here. -->
                 <TextBlock
                     x:Name="ApplyBlockReasonText"
                     Text="{Binding ApplyBlockReason}"

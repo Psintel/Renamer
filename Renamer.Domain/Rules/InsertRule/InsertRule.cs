@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Text;
 using Renamer.Domain.Enums;
 using Renamer.Domain.Models;
 using Renamer.Domain.Rules.InsertRule.Modes;
@@ -26,7 +27,9 @@ public class InsertRule : RenameRuleBase
             return RuleResult.Failed(file, Name, validationError);
         }
 
-        if (string.IsNullOrEmpty(_options.Text))
+        var text = GetText();
+
+        if (string.IsNullOrEmpty(text))
         {
             return RuleResult.Skipped(file, Name);
         }
@@ -39,7 +42,6 @@ public class InsertRule : RenameRuleBase
 
         if (index is null)
         {
-            // The separator is not in the name: there is nothing to do with this file.
             return RuleResult.Skipped(file, Name);
         }
 
@@ -53,7 +55,7 @@ public class InsertRule : RenameRuleBase
                     "The position is outside the file name"));
         }
 
-        var newName = workingName.Insert(index.Value, _options.Text) + extension;
+        var newName = workingName.Insert(index.Value, text) + extension;
 
         if (string.IsNullOrEmpty(newName))
         {
@@ -68,10 +70,50 @@ public class InsertRule : RenameRuleBase
         return RuleResult.Success(file.WithName(newName), Name);
     }
 
-    /// <summary>
-    /// The place of the insertion in the name. It is null when the separator of the rule
-    /// is not in the name.
-    /// </summary>
+    private string GetText()
+    {
+        if (!_options.UseRandomText)
+            return _options.Text;
+
+        return GenerateRandomText();
+    }
+
+    private string GenerateRandomText()
+    {
+        var pool = BuildCharacterPool();
+
+        if (pool.Length == 0)
+            return string.Empty;
+
+        var length = _options.RandomLength ?? 0;
+
+        if (length <= 0)
+            return string.Empty;
+
+        var builder = new StringBuilder(length);
+
+        for (var i = 0; i < length; i++)
+            builder.Append(pool[Random.Shared.Next(pool.Length)]);
+
+        return builder.ToString();
+    }
+
+    private string BuildCharacterPool()
+    {
+        var builder = new StringBuilder();
+
+        if (_options.RandomLetters)
+            builder.Append("abcdefghijklmnopqrstuvwxyz");
+
+        if (_options.RandomDigits)
+            builder.Append("0123456789");
+
+        if (!string.IsNullOrEmpty(_options.RandomCustom))
+            builder.Append(_options.RandomCustom);
+
+        return builder.ToString();
+    }
+
     private int? CalculateIndex(string name)
     {
         switch (_options.Mode)
@@ -94,10 +136,6 @@ public class InsertRule : RenameRuleBase
         }
     }
 
-    /// <summary>
-    /// The position is counted from the chosen edge of the name: the first position is
-    /// the edge itself.
-    /// </summary>
     private int CalculatePositionIndex(string name)
     {
         var position = _options.Position!.Value;
@@ -137,6 +175,23 @@ public class InsertRule : RenameRuleBase
             return new RuleError(
                 RuleErrorCode.InvalidSeparator,
                 "Separator cannot be empty");
+        }
+
+        if (_options.UseRandomText)
+        {
+            if (_options.RandomLength is null || _options.RandomLength < 1)
+            {
+                return new RuleError(
+                    RuleErrorCode.InvalidRange,
+                    "The length of the random text must be at least 1");
+            }
+
+            if (BuildCharacterPool().Length == 0)
+            {
+                return new RuleError(
+                    RuleErrorCode.InvalidSearch,
+                    "At least one character source must be selected");
+            }
         }
 
         return null;

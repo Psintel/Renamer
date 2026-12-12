@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Renamer.App.Views.RuleEditors.ExcludeRuleEditorView"
+             xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
+             xmlns:views="using:Renamer.App.Views.RuleEditors"
+             x:DataType="vm:ExcludeRuleEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="16">
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Exclude"
+                           FontWeight="SemiBold" />
+
+                <TextBox Text="{Binding Pattern}"
+                         PlaceholderText="Pattern to exclude"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Occurrence"
+                           FontWeight="SemiBold" />
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="16">
+                    <RadioButton Content="All"
+                                GroupName="ExcludeOccurrence"
+                                IsChecked="{Binding ExcludeAll}"/>
+
+                    <RadioButton Content="The first"
+                                GroupName="ExcludeOccurrence"
+                                IsChecked="{Binding ExcludeFirst}"/>
+
+                    <RadioButton Content="The last"
+                                GroupName="ExcludeOccurrence"
+                                IsChecked="{Binding ExcludeLast}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Options"
+                           FontWeight="SemiBold" />
+
+                <CheckBox IsChecked="{Binding MatchCase}"
+                          Content="Match the case"/>
+
+                <CheckBox IsChecked="{Binding WholeWord}"
+                          Content="Whole word only"/>
+
+                <views:SkipExtensionView />
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

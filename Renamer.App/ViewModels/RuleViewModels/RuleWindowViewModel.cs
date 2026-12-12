@@ -56,40 +56,23 @@ public class RuleWindowViewModel : ViewModelBase
         {
             SelectedRule = _rules[selectedIndex.Value];
 
-            // The catalogue shows the kind of the rule that is being changed: the
-            // user sees which kind of the rule the settings belong to.
             SelectedKind = RuleKinds.Find(_rules[selectedIndex.Value].Options.Key);
         }
         else
         {
-            // The catalogue always has a chosen kind: the first one of the list.
             SelectedKind = AvailableKinds.FirstOrDefault();
         }
     }
 
-    /// <summary>
-    /// The rules of the rename that the window works with. The table of the main
-    /// window shows them, the window of the rules changes them.
-    /// </summary>
     public ReadOnlyObservableCollection<RuleItemViewModel> Rules { get; }
 
-    /// <summary>
-    /// The kinds of the rules that the application knows: the catalogue on the left
-    /// offers them, a rule of the chosen kind is added to the rename.
-    /// </summary>
     public IReadOnlyList<IRuleKind> AvailableKinds { get; }
 
-    /// <summary>
-    /// The kind of the rule that the button of the catalogue adds. The catalogue
-    /// always has a chosen kind: the first one of the list when the user has not
-    /// chosen any.
-    /// </summary>
     public IRuleKind? SelectedKind
     {
         get => _selectedKind;
         set
         {
-            // The list can lose its choice when it is filled: the chosen kind stays.
             if (value is null)
                 return;
 
@@ -97,9 +80,6 @@ public class RuleWindowViewModel : ViewModelBase
         }
     }
 
-    /// <summary>
-    /// The rule whose settings are shown on the right.
-    /// </summary>
     public RuleItemViewModel? SelectedRule
     {
         get => _selectedRule;
@@ -126,9 +106,6 @@ public class RuleWindowViewModel : ViewModelBase
         }
     }
 
-    /// <summary>
-    /// The description of the rule follows its settings: the window shows the new one.
-    /// </summary>
     private void OnSelectedRulePropertyChanged(
         object? sender,
         PropertyChangedEventArgs e)
@@ -137,35 +114,24 @@ public class RuleWindowViewModel : ViewModelBase
             OnPropertyChanged(nameof(CurrentRuleDescription));
     }
 
-    /// <summary>
-    /// The editor of the settings of the selected rule. The panel of the editor is
-    /// chosen by the kind of the rule.
-    /// </summary>
     public IRuleEditorViewModel? Editor
     {
         get => _editor;
         private set => SetField(ref _editor, value);
     }
 
-    /// <summary>
-    /// There is a panel of the settings only when a rule is being changed.
-    /// </summary>
     public bool HasEditor => Editor is not null;
 
     /// <summary>
-    /// The name of the kind of the rule that is being changed.
+    /// There is at least one rule in the rename. The selector of the rules is
+    /// available only when there is a rule to choose.
     /// </summary>
+    public bool HasRules => _rules.Count > 0;
+
     public string CurrentRuleTitle => SelectedRule?.Title ?? string.Empty;
 
-    /// <summary>
-    /// The description of the settings of the rule that is being changed. The
-    /// description follows the settings: it changes with them.
-    /// </summary>
     public string CurrentRuleDescription => SelectedRule?.Description ?? string.Empty;
 
-    /// <summary>
-    /// How many rules the rename has.
-    /// </summary>
     public string RulesSummary =>
         _rules.Count == 1
             ? "1 rule in the rename"
@@ -173,16 +139,17 @@ public class RuleWindowViewModel : ViewModelBase
 
     /// <summary>
     /// Every rule of the rename has to be ready: a rule that is not ready blocks Apply.
+    /// The rename has to have at least one rule.
     /// </summary>
-    public bool CanApply => _rules.All(x => !x.Editor.HasErrors);
+    public bool CanApply => _rules.Count > 0 && _rules.All(x => !x.Editor.HasErrors);
 
-    /// <summary>
-    /// The reason why Apply is blocked. It is empty when every rule is ready.
-    /// </summary>
     public string ApplyBlockReason
     {
         get
         {
+            if (_rules.Count == 0)
+                return "Add a rule to the rename";
+
             var invalid = _rules.FirstOrDefault(x => x.Editor.HasErrors);
 
             if (invalid is null)
@@ -196,19 +163,10 @@ public class RuleWindowViewModel : ViewModelBase
         }
     }
 
-    /// <summary>
-    /// The reason of the blocked Apply is shown only when there is a reason.
-    /// </summary>
     public bool HasApplyBlockReason => !string.IsNullOrEmpty(ApplyBlockReason);
 
-    /// <summary>
-    /// Adds a rule of the chosen kind to the rename.
-    /// </summary>
     public ICommand AddRuleCommand { get; }
 
-    /// <summary>
-    /// The rules of the rename for the application: the settings of the rules are copied.
-    /// </summary>
     public IReadOnlyList<RuleDto> GetRules()
     {
         return _rules
@@ -216,9 +174,6 @@ public class RuleWindowViewModel : ViewModelBase
             .ToList();
     }
 
-    /// <summary>
-    /// Adds a rule of the kind to the rename and shows its settings.
-    /// </summary>
     public void AddRule(IRuleKind? kind)
     {
         if (kind is null)
@@ -235,6 +190,7 @@ public class RuleWindowViewModel : ViewModelBase
         SelectedRule = item;
 
         OnPropertyChanged(nameof(RulesSummary));
+        OnPropertyChanged(nameof(HasRules));
 
         RaiseApplyBlockReasonChanged();
     }
@@ -245,6 +201,8 @@ public class RuleWindowViewModel : ViewModelBase
         item.Editor.ErrorsChanged += OnEditorErrorsChanged;
 
         _rules.Add(item);
+
+        OnPropertyChanged(nameof(HasRules));
     }
 
     private void AddSelectedKind()
@@ -262,10 +220,6 @@ public class RuleWindowViewModel : ViewModelBase
         RaiseApplyBlockReasonChanged();
     }
 
-    /// <summary>
-    /// The validators of the settings tell that they have changed through the event
-    /// of the errors: the window follows it, so the Apply button is never wrong.
-    /// </summary>
     private void OnEditorErrorsChanged(
         object? sender,
         DataErrorsChangedEventArgs e)
