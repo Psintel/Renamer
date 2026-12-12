@@ -9,3 +9,5 @@ TestRunner
 .DS_Store
 Thumbs.db
 .helix
+
+publish/
