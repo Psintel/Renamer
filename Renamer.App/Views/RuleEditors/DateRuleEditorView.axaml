@@ -1,0 +1,80 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Renamer.App.Views.RuleEditors.DateRuleEditorView"
+             xmlns:vm="using:Renamer.App.ViewModels.RuleViewModels"
+             xmlns:views="using:Renamer.App.Views.RuleEditors"
+             x:DataType="vm:DateRuleEditorViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="16" Spacing="16">
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Patterns"
+                           FontWeight="SemiBold" />
+
+                <Grid ColumnDefinitions="Auto,*"
+                      RowDefinitions="Auto,Auto"
+                      ColumnSpacing="12"
+                      RowSpacing="6">
+
+                    <TextBlock Grid.Row="0"
+                               Grid.Column="0"
+                               Text="Find"
+                               VerticalAlignment="Center"/>
+
+                    <TextBox Grid.Row="0"
+                             Grid.Column="1"
+                             Text="{Binding FindPattern}"
+                             PlaceholderText="YYYY-MM-DD"/>
+
+                    <TextBlock Grid.Row="1"
+                               Grid.Column="0"
+                               Text="Replace"
+                               VerticalAlignment="Center"/>
+
+                    <TextBox Grid.Row="1"
+                             Grid.Column="1"
+                             Text="{Binding ReplacePattern}"
+                             PlaceholderText="DD.MM.YYYY"/>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Tokens: YYYY YY MM DD HH MI SS"
+                           FontSize="11"
+                           Foreground="{DynamicResource AppMutedTextBrush}"/>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Occurrence"
+                           FontWeight="SemiBold" />
+
+                <StackPanel Orientation="Horizontal"
+                            Spacing="16">
+                    <RadioButton Content="The first"
+                                GroupName="DateOccurrence"
+                                IsChecked="{Binding IsFirst}"/>
+
+                    <RadioButton Content="The last"
+                                GroupName="DateOccurrence"
+                                IsChecked="{Binding IsLast}"/>
+
+                    <RadioButton Content="All"
+                                GroupName="DateOccurrence"
+                                IsChecked="{Binding IsAll}"/>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <TextBlock Text="Options"
+                           FontWeight="SemiBold" />
+
+                <CheckBox IsChecked="{Binding WholeWord}"
+                          Content="Whole word only"/>
+
+                <views:SkipExtensionView />
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

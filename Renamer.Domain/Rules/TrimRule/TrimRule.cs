@@ -12,7 +12,16 @@ public class TrimRule : RenameRuleBase
     private readonly TrimRuleOptions _options;
 
     private static readonly Regex EmojiPattern = new(
-        @"[ἰ0-ᾟFᾠ0-ᾯF☀-➿️‍⃣⌀-⏿⭐-⯿]",
+        "[" +
+        char.ConvertFromUtf32(0x1F300) + "-" + char.ConvertFromUtf32(0x1F9FF) +
+        char.ConvertFromUtf32(0x1FA00) + "-" + char.ConvertFromUtf32(0x1FAFF) +
+        char.ConvertFromUtf32(0x2600) + "-" + char.ConvertFromUtf32(0x27BF) +
+        char.ConvertFromUtf32(0x2300) + "-" + char.ConvertFromUtf32(0x23FF) +
+        char.ConvertFromUtf32(0x2B50) + "-" + char.ConvertFromUtf32(0x2BFF) +
+        char.ConvertFromUtf32(0xFE0F) +
+        char.ConvertFromUtf32(0x200D) +
+        char.ConvertFromUtf32(0x20E3) +
+        "]",
         RegexOptions.Compiled);
 
     private static readonly Regex MultiSpace = new(@"\s+", RegexOptions.Compiled);
