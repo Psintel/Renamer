@@ -30,6 +30,12 @@ public class RemoveRule : RenameRuleBase
         if (range.Status == RangeStatus.Failed)
             return RuleResult.Failed(file, Name, range.RuleError!);
 
+        if (range.Start is null || range.Length is null)
+            return RuleResult.Failed(
+                file,
+                Name,
+                new RuleError(RuleErrorCode.InvalidRange, "Computed range is missing start or length"));
+
         var newName = file.Name.Remove(range.Start.Value, range.Length.Value);
 
         if (string.IsNullOrEmpty(newName))
@@ -96,10 +102,10 @@ public class RemoveRule : RenameRuleBase
         return _options.ModeTo switch
         {
             RemoveModeTo.Count =>
-                start + (_options.Count ?? 0),
+                (start ?? 0) + (_options.Count ?? 0),
 
             RemoveModeTo.Separator =>
-                GetEndSeparatorIndex(name, start.Value),
+                GetEndSeparatorIndex(name, start ?? 0),
 
             RemoveModeTo.ToTheEnd =>
                 name.Length,

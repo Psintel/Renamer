@@ -25,8 +25,8 @@ public class RemoveRule_Tests
         };
         var result = ApplyRule("Doc.docx", options);
         
-        Assert.Equal(RuleErrorCode.InvalidRange, result.Error.Code);
-        Assert.Equal("Start index is outside the file name", result.Error.Message);
+        Assert.Equal(RuleErrorCode.InvalidRange, result.Error!.Code);
+        Assert.Equal("Start index is outside the file name", result.Error!.Message);
     }
 
     [Fact]
@@ -56,8 +56,8 @@ public class RemoveRule_Tests
         };
         var result = ApplyRule("Document.docx", options);
         
-        Assert.Equal(RuleErrorCode.InvalidSeparator, result.Error.Code);
-        Assert.Equal("Start separator cannot be empty", result.Error.Message);
+        Assert.Equal(RuleErrorCode.InvalidSeparator, result.Error!.Code);
+        Assert.Equal("Start separator cannot be empty", result.Error!.Message);
     }
 
     [Fact]
@@ -72,8 +72,8 @@ public class RemoveRule_Tests
         };
         var result = ApplyRule("Document.docx", options);
         
-        Assert.Equal(RuleErrorCode.InvalidRange, result.Error.Code);
-        Assert.Equal("Count cannot be negative", result.Error.Message);
+        Assert.Equal(RuleErrorCode.InvalidRange, result.Error!.Code);
+        Assert.Equal("Count cannot be negative", result.Error!.Message);
     }
 
     [Fact]
@@ -281,8 +281,8 @@ public class RemoveRule_Tests
         var result = ApplyRule("Document.docx", options);
 
         Assert.Equal(RenameStatus.Failed, result.Status);
-        Assert.Equal(RuleErrorCode.InvalidRange, result.Error.Code);
-        Assert.Equal("End index is outside the valid range", result.Error.Message);
+        Assert.Equal(RuleErrorCode.InvalidRange, result.Error!.Code);
+        Assert.Equal("End index is outside the valid range", result.Error!.Message);
     }
 
     [Fact]
@@ -297,6 +297,6 @@ public class RemoveRule_Tests
         var result = ApplyRule("Document.docx", options);
 
         Assert.Equal(RenameStatus.Failed, result.Status);
-        Assert.Equal(RuleErrorCode.EmptyResult, result.Error.Code);
+        Assert.Equal(RuleErrorCode.EmptyResult, result.Error!.Code);
     }
 }
