@@ -6,9 +6,17 @@ namespace Renamer.App.Views;
 
 public partial class RuleWindow : Window
 {
-    public RuleWindow(RuleWindowViewModel viewModel)
+    // Parameterless constructor is required so the XAML resource stays reachable
+    // via the runtime loader (Avalonia warning AVLN3001). Instances are always
+    // created with a view model explicitly from code.
+    public RuleWindow()
     {
         InitializeComponent();
+    }
+
+    public RuleWindow(RuleWindowViewModel viewModel)
+        : this()
+    {
         DataContext = viewModel;
     }
 
