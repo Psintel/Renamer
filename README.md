@@ -41,6 +41,15 @@ Unzip `Renamer-win-x64.zip` and run `Renamer.App.exe`.
 
 The builds are self-contained — the .NET runtime is bundled inside the executable, nothing else needs to be installed.
 
+## Arch Linux packages
+
+Two separate binary package recipes are provided and can be installed together:
+
+- `PKGBUILD`: `renamer-bin`, the desktop GUI, launched with `renamer`.
+- `packaging/renamer-tui-bin/PKGBUILD`: `renamer-tui-bin`, the terminal UI, launched with `renamer-tui`.
+
+In the directory containing the desired recipe, run `makepkg -si`. These recipes download the x86-64 release archives rather than compiling from source. Before packaging, update `pkgver` to a release that includes the relevant archive and replace `SKIP` in `sha256sums` with its SHA-256 checksum. In particular, the existing v1.0.0 release predates the TUI archive; the TUI recipe needs a newer release before it can be built.
+
 ## Building from source
 
 Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
