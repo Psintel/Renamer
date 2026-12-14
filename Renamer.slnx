@@ -3,6 +3,5 @@
   <Project Path="Renamer.Application/Renamer.Application.csproj" />
   <Project Path="Renamer.Domain/Renamer.Domain.csproj" />
   <Project Path="Renamer.Infrastructure/Renamer.Infrastructure.csproj" />
-  <Project Path="Renamer.Tui/Renamer.Tui.csproj" />
   <Project Path="Renamer.Tests/Renamer.Tests.csproj" />
 </Solution>
