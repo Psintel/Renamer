@@ -56,7 +56,7 @@ EOF
     cat > "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE" <<'EOF'
 MIT License
 
-Copyright (c) Psintel
+Copyright (c) 2026 Psintel
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
