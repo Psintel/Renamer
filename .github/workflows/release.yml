@@ -11,32 +11,15 @@ permissions:
 jobs:
   publish:
     strategy:
-      fail-fast: false
       matrix:
         include:
           - rid: linux-x64
             os: ubuntu-latest
-            project: Renamer.App
             exe: Renamer.App
-            package: Renamer-linux-x64
             archive: tar.gz
           - rid: win-x64
             os: windows-latest
-            project: Renamer.App
             exe: Renamer.App.exe
-            package: Renamer-win-x64
-            archive: zip
-          - rid: linux-x64
-            os: ubuntu-latest
-            project: Renamer.Tui
-            exe: Renamer.Tui
-            package: Renamer-Tui-linux-x64
-            archive: tar.gz
-          - rid: win-x64
-            os: windows-latest
-            project: Renamer.Tui
-            exe: Renamer.Tui.exe
-            package: Renamer-Tui-win-x64
             archive: zip
 
     runs-on: ${{ matrix.os }}
@@ -48,29 +31,30 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
-      - name: Publish ${{ matrix.project }} (${{ matrix.rid }})
+      - name: Publish (${{ matrix.rid }})
         run: >
-          dotnet publish ${{ matrix.project }}/${{ matrix.project }}.csproj
+          dotnet publish Renamer.App/Renamer.App.csproj
           -c Release
           -r ${{ matrix.rid }}
           --self-contained true
           -p:PublishSingleFile=true
           -p:EnableCompressionInSingleFile=true
           -p:IncludeNativeLibrariesForSelfExtract=true
-          -o publish/${{ matrix.project }}/${{ matrix.rid }}
+          -o publish/${{ matrix.rid }}
 
       - name: Archive (linux)
         if: matrix.archive == 'tar.gz'
         run: |
-          cd publish/${{ matrix.project }}/${{ matrix.rid }}
+          cd publish/${{ matrix.rid }}
           chmod +x ${{ matrix.exe }}
-          tar -czf ../../../${{ matrix.package }}.tar.gz ${{ matrix.exe }}
+          tar -czf ../../Renamer-${{ matrix.rid }}.tar.gz ${{ matrix.exe }}
 
       - name: Archive (windows)
         if: matrix.archive == 'zip'
-        run: Compress-Archive -Path publish/${{ matrix.project }}/${{ matrix.rid }}/${{ matrix.exe }} -DestinationPath ${{ matrix.package }}.zip
+        run: Compress-Archive -Path publish/${{ matrix.rid }}/${{ matrix.exe }} -DestinationPath Renamer-${{ matrix.rid }}.zip
 
       - name: Release
         uses: softprops/action-gh-release@v2
         with:
-          files: ${{ matrix.package }}.${{ matrix.archive }}
+          files: |
+            Renamer-${{ matrix.rid }}.${{ matrix.archive }}
